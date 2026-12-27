@@ -1,5 +1,5 @@
 // Primero la red, para mostrar siempre la última versión. Si no hay conexión, usa la copia guardada.
-const COPIA='recetario-v25';
+const COPIA='recetario-v26';
 const ARCHIVOS=['./','manifest.webmanifest','icono-180.png','icono-192.png','icono-512.png'];
 self.addEventListener('install',ev=>{self.skipWaiting();ev.waitUntil(caches.open(COPIA).then(c=>c.addAll(ARCHIVOS)))});
 self.addEventListener('activate',ev=>ev.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('recetario-')&&k!==COPIA).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
