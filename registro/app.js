@@ -215,6 +215,8 @@ $("enviar").onclick=()=>{suelta();envia()};
 $("lista").onclick=e=>{const b=e.target.closest("button");if(!b)return;const id=b.dataset.abre||b.dataset.borra,[f,d]=id.split("_");
  if(b.dataset.abre){st.tab="hoy";return ve(f,+d)}
  if(st.arm===id){st.arm="";guarda("sesiones/"+id,{...st.S[id],ej:[],borrada:true,sync:false});pintaProg()}else{st.arm=id;pintaProg();setTimeout(()=>{if(st.arm===id){st.arm="";if(st.tab==="prog")pintaProg()}},5000)}};
+// Una liga de conexión abre directo su sección
+const vaSin=()=>{suelta();st.tab="prog";pinta();$("sincro").closest("section").scrollIntoView({block:"start"})};addEventListener("hashchange",()=>{if(window.CONECTA&&CONECTA.mira())vaSin()});setTimeout(()=>{if(window.CONECTA&&CONECTA.va)vaSin()},400);addEventListener("conectado",()=>RESPALDO.pinta());
 addEventListener("respaldo",()=>aviso("Respaldo guardado.",4000));addEventListener("storage",e=>{if(e.key==="jesus-metas")metasWeb()});
 const ro=new ResizeObserver(()=>{if(st.tab==="prog")pintaProg()});ro.observe(document.body);
 addEventListener("pagehide",suelta);

@@ -12,7 +12,7 @@ const ultima=n=>{const q=norm(ini(n));for(const s of ses().reverse())for(const x
 const reciente=()=>{const s=ses().at(-1);return s?{f:s.fecha,n:DN[s.d-1]||"Entrenamiento",ej:s.ej.length,se:s.ej.reduce((a,x)=>a+sets(x).length,0)}:null};
 // Cardio de la semana de lunes a domingo que contiene ese día
 const cardio=hoy=>{const D=lee().dias,[a,b,c]=hoy.split("-").map(Number),u=Date.UTC(a,b-1,c)/864e5,l=u-(u+3)%7;let n=0,m=0;for(let i=0;i<7;i++){const k=(D[new Date((l+i)*864e5).toISOString().slice(0,10)]||{}).cardio;if(Array.isArray(k))for(const x of k)if(num(x.m)>0){n++;m+=+x.m}}return{n,m}};
-// Un ícono de pantalla de inicio guarda aparte de Safari: ahí no llega lo del atajo
-const icono=!!navigator.standalone||matchMedia("(display-mode: standalone)").matches;
+// En el iPhone, una app web de la pantalla de inicio guarda aparte de Safari: sin sincronizar, ahí no llega lo del atajo
+const conectado=()=>{try{return!!JSON.parse(localStorage.getItem("nube-jesus")).u}catch{return false}};
 const oye=fn=>{addEventListener("storage",e=>{if(e.key===K||e.key===null)fn()});document.addEventListener("visibilitychange",()=>{if(!document.hidden)fn()})};
-return{K,cardio,dias,entrenos,ultima,reciente,icono,oye}})();
+return{K,cardio,dias,entrenos,ultima,reciente,conectado,get icono(){return navigator.standalone===true&&!conectado()},oye}})();

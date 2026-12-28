@@ -1,6 +1,6 @@
 // La página se pide a la red, pero si tarda más de 3 segundos o no hay conexión se abre la copia guardada.
-const COPIA='nutricion-68cfa3a495';
-const ARCHIVOS=["./", "web.js?v=68cfa3a495", "enlace.js?v=68cfa3a495", "calculo.js?v=68cfa3a495", "tendencia.js?v=68cfa3a495", "consolidado.js?v=68cfa3a495", "app.js?v=68cfa3a495", "manifest.webmanifest", "icono-180.png", "icono-192.png"];
+const COPIA='nutricion-73c642fede';
+const ARCHIVOS=["./", "web.js?v=73c642fede", "enlace.js?v=73c642fede", "nube.js?v=73c642fede", "calculo.js?v=73c642fede", "tendencia.js?v=73c642fede", "consolidado.js?v=73c642fede", "app.js?v=73c642fede", "manifest.webmanifest", "icono-180.png", "icono-192.png"];
 self.addEventListener('install',ev=>{self.skipWaiting();ev.waitUntil(caches.open(COPIA).then(c=>c.addAll(ARCHIVOS.map(f=>new Request(f,{cache:'reload'})))))});
 self.addEventListener('activate',ev=>ev.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('nutricion-')&&k!==COPIA).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 const guardado=r=>caches.open(COPIA).then(c=>c.match(r));

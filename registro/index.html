@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Registro de Jesús</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="description" content="Registro diario de peso, comida, pasos, sueño y entrenamientos.">
 <meta name="theme-color" content="#14161a">
+<meta name="apple-mobile-web-app-title" content="Registro">
 <link rel="apple-touch-icon" href="icono-180.png">
 <link rel="icon" type="image/png" href="icono-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -68,7 +69,7 @@ label{display:block;font-weight:500}small,.mut{color:var(--mut);font-size:15px}
 .dos button{min-height:56px;line-height:1.2}
 .btn input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}.btn:focus-within{outline:3px solid var(--link);outline-offset:2px}
 </style>
-<div class="in"><p class="aviso" id="icono" hidden>Abriste Registro desde su ícono. Tu atajo guarda en Safari, así que aquí no verás esos datos. Ábrelo en Safari.</p><div id="primera" hidden style="margin-bottom:14px"></div></div>
+<div class="in"><p class="aviso" id="icono" hidden>Este ícono guarda aparte de Safari, donde tu atajo deja los datos. Para verlos aquí, conéctalo en Progreso, en «Sincronizar mis aparatos».</p><div id="primera" hidden style="margin-bottom:14px"></div></div>
 <div id="v-hoy">
 <div class="in" id="puente" hidden><input id="pega-s" autocomplete="off" aria-label="Datos de Salud" placeholder="Pega aquí los datos de Salud"><button class="ancho" id="salud" aria-expanded="false" style="margin:8px 0 16px">Cómo preparar el atajo</button>
 <div class="guia" id="atajo" hidden style="margin:0 0 16px"><p>Se prepara una sola vez, en la app Atajos del iPhone. Después, un toque llena pasos, sueño, proteína, grasa y carbohidratos.</p>
@@ -135,7 +136,7 @@ details{border-top:1px solid var(--line);padding-block:12px}summary{cursor:point
 <form id="k-f" novalidate><label>Tipo<select id="k-t"><option>Caminata</option><option>Correr</option><option>Elíptica</option><option>Bicicleta</option><option>Escaladora</option><option>Remo</option><option>Natación</option><option>HIIT</option><option>Otro</option></select></label><label>Minutos<input id="k-m" inputmode="numeric" autocomplete="off" enterkeyhint="done"></label><p class="mut" id="k-e" role="alert" hidden>Escribe los minutos, por ejemplo 30.</p><button>Agregar cardio</button></form>
 <p class="aviso" id="k-s"></p>
 </div></section>
-</div>
+<p class="mut" id="nube-s" hidden></p></div>
 <div id="v-prog" hidden>
 <style>
 .t>div{display:grid;grid-template-columns:42px 1.05fr 1.2fr 1fr .95fr 1fr .9fr 1.05fr;text-align:center;align-items:center;min-height:38px;border-top:1px solid var(--line);font:600 17px/1 "Barlow Condensed","Arial Narrow",sans-serif}
@@ -146,11 +147,12 @@ svg{display:block;width:100%;height:220px;overflow:visible}svg text{font:14px Ba
 .cg{border-bottom:1px solid var(--line);padding-block:10px}.cg b{display:block;font:700 21px/1.15 "Barlow Condensed","Arial Narrow",sans-serif}
 </style>
 <div class="in"><a class="btn resu" href="../nutricion/">Ver mi resumen</a><a class="btn otra" href="../rutinas/">Ver mis rutinas</a></div>
-<style>.resu,.otra{display:grid;place-items:center;min-height:50px}.otra{border:2px solid var(--box);border-radius:8px;text-decoration:none;color:var(--ink);font-weight:600;margin-bottom:16px}#respaldo{display:grid;gap:10px;padding-block:12px 4px}#respaldo .ancho,#primera .ancho{margin-top:0}#primera .btn{margin-top:10px;background:var(--bg)}#respaldo .aviso,.elige{display:grid;gap:10px}#respaldo .aviso{margin:0}#primera .elige{padding:12px 0 0;margin:0}#primera .elige button{margin:0;background:var(--bg)}.resu{background:var(--ink);color:var(--bg);border-radius:8px;font-weight:600;text-decoration:none;margin-block:4px 10px}</style>
+<style>.resu,.otra{display:grid;place-items:center;min-height:50px}.otra{border:2px solid var(--box);border-radius:8px;text-decoration:none;color:var(--ink);font-weight:600;margin-bottom:16px}#sincro{display:grid;gap:10px;padding-block:12px 4px}#sincro .ancho{margin-top:0}#sincro label+.ancho{margin-top:0}#sincro .aviso{margin:0}#sincro input,#sincro textarea{margin-top:6px}#sincro details{border-top:1px solid var(--box);padding-top:6px}#sincro summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}#sincro ol{padding-left:22px;margin:8px 0 0;display:grid;gap:14px}#sincro li .ancho,#sincro li label{margin-top:10px}#nube-s{text-align:center;padding:14px 16px 20px;margin:0}#respaldo{display:grid;gap:10px;padding-block:12px 4px}#respaldo .ancho,#primera .ancho{margin-top:0}#primera .btn{margin-top:10px;background:var(--bg)}#respaldo .aviso,.elige{display:grid;gap:10px}#respaldo .aviso{margin:0}#primera .elige{padding:12px 0 0;margin:0}#primera .elige button{margin:0;background:var(--bg)}.resu{background:var(--ink);color:var(--bg);border-radius:8px;font-weight:600;text-decoration:none;margin-block:4px 10px}</style>
 <section class="s azul"><header><div class="in"><h2>Tu semana</h2><span id="p-sem"></span></div></header><div class="in"><div class="t" id="tabla"></div><small id="nota" hidden>Resta: lo que toca por día para cerrar la semana en tu meta.</small>
 <div class="big" id="big"></div><svg id="chart" role="img" aria-label="Peso diario y promedio semanal"></svg><small id="chn"></small></div></section>
 <section class="s rojo"><header><div class="in"><h2>Cargas y siguiente paso</h2></div></header><div class="in"><div id="cargas"></div></div></section>
 <section class="s rojo"><header><div class="in"><h2>Sesiones guardadas</h2></div></header><div class="in"><div id="lista"></div></div></section>
+<section class="s azul"><header><div class="in"><h2>Sincronizar mis aparatos</h2></div></header><div class="in"><div id="sincro"></div></div></section>
 <section class="s azul"><header><div class="in"><h2>Respaldo</h2></div></header><div class="in"><div id="respaldo"></div></div></section>
 <section class="s ama"><header><div class="in"><h2>Mis metas</h2></div></header><div class="in"><div class="fila">Carbohidratos<output id="m-c"></output><small>g</small></div><div class="fila">Grasa<output id="m-g"></output><small>g</small></div><div class="fila">Proteína<output id="m-p"></output><small>g</small></div><div class="fila">Calorías<output id="m-kcal"></output><small>kcal</small></div><label class="fila">Pasos al día<input id="m-pasos" inputmode="numeric" placeholder="–"><small></small></label><p class="aviso" id="m-de"></p></div></section>
 </div>
@@ -163,5 +165,5 @@ body{padding-bottom:84px}
 @media(max-width:700px){body:has(input:not([type=checkbox],[type=file],[type=date]):focus,textarea:focus) .send{display:none}}
 </style>
 <div class="send" id="pie"><div class="in"><span id="estado" role="status">Abriendo tus datos…</span><button id="respalda" hidden>Respaldar</button><button id="enviar" hidden>Enviar al documento</button></div></div>
-<script src="web.js?v=bc72da65e1"></script><script src="enlace.js?v=bc72da65e1"></script><script src="logic.js?v=bc72da65e1"></script><script src="respaldo.js?v=bc72da65e1"></script><script src="app.js?v=bc72da65e1"></script>
+<script src="web.js?v=fb5c65d560"></script><script src="enlace.js?v=fb5c65d560"></script><script src="nube.js?v=fb5c65d560"></script><script src="logic.js?v=fb5c65d560"></script><script src="respaldo.js?v=fb5c65d560"></script><script src="app.js?v=fb5c65d560"></script><script src="conecta.js?v=fb5c65d560"></script>
 </body></html>
