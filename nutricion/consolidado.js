@@ -22,7 +22,9 @@ function consolida(s,r,q,hoy){const H=dnum(hoy),dias=Array.from({length:7},(_,i)
  const falta=[];if(!dias.some(f=>hay("k",f)))falta.push("comida");if(!dias.some(f=>hay("s",f)))falta.push("pasos");if(!dias.some(f=>hay("z",f)))falta.push("sueño");if(!dias.some(f=>en.has(f)))falta.push("entrenos");
  // Lo que se mide solo sustituye a lo que se contesta a mano
  const ck=s.ck&&H-dnum(s.ck.f)<=9?{...s.ck}:{f:hoy};if(fz.v)ck.fza=fz.v;const S2={...s,ck,d:{...s.d,sueno:Z.n>=3?Z.v:s.d.sueno,pasos:Pa.n>=3?Math.round(Pa.v):s.d.pasos}};
- return{dias,filas:FILAS.map(([k,t])=>({k,t,x:dias.map(f=>hay(k,f))})),T,falta,cuida:T.filter(x=>x.e==="ojo").map(x=>x.t.toLowerCase()),fz,S2}}
+ // Semana de calendario, de lunes a domingo. El día 0 de dnum fue jueves
+ const lu=H-(H+3)%7,S7=Array.from({length:7},(_,i)=>dfec(lu+i));
+ return{dias,sem:S7,filas:FILAS.map(([k,t])=>({k,t,x:S7.map(f=>hay(k,f))})),pend:FILAS.filter(([k])=>k!=="e"&&!hay(k,hoy)).map(x=>x[1].toLowerCase()),T,falta,cuida:T.filter(x=>x.e==="ojo").map(x=>x.t.toLowerCase()),fz,S2}}
 // Con 7 días o más, los pasos y el sueño del Diario sustituyen a los escritos a mano
 function habitos(s,hoy){const H=dnum(hoy),L=(s.dz||[]).filter(z=>dnum(z.f)>H-15&&z.f<hoy),o={};for(const[k,q,paso,dif]of[["s","pasos",500,1000],["z","sueno",.5,.5]]){const v=L.map(z=>z[k]).filter(x=>x!=null);if(v.length<7)continue;const m=Math.round(v.reduce((a,b)=>a+b)/v.length/paso)*paso;if(Math.abs(m-s.d[q])>=dif)o[q]=k==="z"?Math.min(11,Math.max(4,m)):Math.min(25000,Math.max(1000,m))}return o}
 if(typeof module!=="undefined")module.exports={leeDiario,leeEntrenos,fuerza,consolida,habitos,nsh,fsh};
