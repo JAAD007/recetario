@@ -122,7 +122,22 @@ const filaDia=(f,d)=>[[f,d.peso??""],[d.p??"",d.g??"",d.c??"",kcalDe(d)??"",d.pa
 // El Atajo del iPhone abre la página con #salud-20261228-pasos-8432-s-432-p-160-g-68-c-240 (s = sueño).
 // La duración del sueño puede llegar en segundos, minutos u horas según el iPhone: se distingue por su tamaño.
 const horas=n=>{const h=n>1440?n/3600:n>24?n/60:n;return h<=24?Math.round(h*100)/100:0};
-function leeSalud(h,hoy){h=String(h||"");try{h=decodeURIComponent(h)}catch{}const m=/salud-(?:(\d{4})(\d{2})(\d{2}))?(-.+)$/i.exec(h.replace(/\s/g,"").replace(/[–—]/g,"--"));if(!m)return null;
+// Cardio del Apple Watch: "tipo|duración" por entrenamiento, separados por ; o por renglón. Las pesas y los estiramientos no cuentan.
+const NOCARDIO=/fuerza|strength|pesas|weight|core|abdom|flexib|estira|stretch|yoga|pilates|mente|mind|enfria|cool ?down|calenta|preparaci/i,
+ TIPOS=[[/camin|walk/i,"Caminata"],[/corr|run|carrera/i,"Correr"],[/el[ií]pt|ellipt/i,"Elíptica"],[/bici|cicl|cycl|bike|spin/i,"Bicicleta"],[/escal[oó]n|escalera|stair|step/i,"Escaladora"],[/remo|row/i,"Remo"],[/nata|nado|swim/i,"Natación"],[/hiit|interval/i,"HIIT"],[/cuerda|rope/i,"Cuerda"],[/sender|hik/i,"Senderismo"]];
+const tipoC=t=>{t=String(t||"").replace(/\s+/g," ").trim().slice(0,40);const x=TIPOS.find(([r])=>r.test(t));return x?x[1]:t?t[0].toUpperCase()+t.slice(1):"Otro"};
+// Acepta 0:45:12, 45:12, "45 min", "1 h 5 min", segundos o minutos sueltos. Devuelve minutos
+function duraC(x){x=String(x??"").trim().toLowerCase();if(!x)return 0;const n=v=>Number(String(v).replace(/,(?=\d{3}(\D|$))/g,"").replace(",","."))||0;let m;
+ if(/^\d+(:\d+){1,2}([.,]\d+)?$/.test(x)){const p=x.split(":").map(n);m=p.length===3?p[0]*60+p[1]+p[2]/60:p[0]+p[1]/60}
+ else if(/[a-z]/.test(x)){const u=r=>{const q=x.match(r);return q?n(q[1]):0};m=u(/([\d.,]+)\s*h/)*60+u(/([\d.,]+)\s*m/)+u(/([\d.,]+)\s*s/)/60}
+ else{const v=n(x);m=v>300?v/60:v}
+ m=Math.round(m);return m>=1&&m<=600?m:0}
+const leeCardio=t=>String(t||"").split(/[;\n]+/).map(l=>l.split("|")).filter(p=>p.length>1&&!NOCARDIO.test(p[0])).map(p=>({t:tipoC(p[0]),m:duraC(p[1]),de:"atajo"})).filter(c=>c.m).slice(0,8);
+// Lo del reloj sustituye a lo que mandó antes; lo escrito a mano se queda, salvo que sea la misma sesión
+const uneCardio=(a,n)=>{const q=[...n];return[...(a||[]).filter(c=>{if(c.de==="atajo")return false;const i=q.findIndex(x=>x.t===c.t&&Math.abs(x.m-c.m)<=5);if(i<0)return true;q.splice(i,1);return false}),...n]};
+// Huella corta de lo recibido, para no guardar dos veces lo mismo
+const huella=h=>{if(h.length<=220)return h;let x=5381;for(let i=0;i<h.length;i++)x=(x*33^h.charCodeAt(i))>>>0;return h.slice(0,200)+"~"+x.toString(36)};
+function leeSalud(h,hoy){h=String(h||"");try{h=decodeURIComponent(h)}catch{}const ik=h.search(/-k-/i),cardio=ik<0?null:leeCardio(h.slice(ik+3));if(ik>=0)h=h.slice(0,ik)+"-";const m=/salud-(?:(\d{4})(\d{2})(\d{2}))?(-.+)$/i.exec(h.replace(/\s/g,"").replace(/[–—]/g,"--"));if(!m)return null;
  const kg=/-b-(\d{2,3})(?:-(\d))?(?:-|$)/i.exec(m[4]),f=m[1]?m[1]+"-"+m[2]+"-"+m[3]:hoy,v={},n={}; // sin fecha: es de hoy
  if(f>hoy||f<add(hoy,-31)||iso(mk(f))!==f)return null;
  for(const[,k0,q]of m[4].matchAll(/-(pasos|kcal|p|g|c|s|w|x|y|i|o|u)-(\d[\d.,:]*)/gi)){const k=k0.toLowerCase(),t=q.split(":").map(Number),x=Math.round(Number(q.replace(/[.,](?=\d{3}(\D|$))/g,"").replace(",",".")));
@@ -132,5 +147,5 @@ function leeSalud(h,hoy){h=String(h||"");try{h=decodeURIComponent(h)}catch{}cons
   if(x>0)v[k]=x}
  if(!v.pasos&&(n.i||n.o))v.pasos=Math.max(n.i||0,n.o||0); // sin reloj: la fuente más completa, nunca la suma
  if(kg){const q=+kg[1]+(+kg[2]||0)/10;if(q>=40&&q<=250)v.peso=q}
- return Object.keys(v).length?{f,v,n}:null}
-if(typeof module!=="undefined")module.exports={leeSalud,filaDia,leeStrong,aLb,plan,filasSesion,RUT,fechaDe,diaDe,lunes,add,norm};
+ return Object.keys(v).length||cardio&&cardio.length?{f,v,n,cardio}:null}
+if(typeof module!=="undefined")module.exports={leeCardio,duraC,uneCardio,huella,leeSalud,filaDia,leeStrong,aLb,plan,filasSesion,RUT,fechaDe,diaDe,lunes,add,norm};

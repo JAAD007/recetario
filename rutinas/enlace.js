@@ -10,7 +10,9 @@ const dias=hoy=>Object.entries(lee().dias).filter(([f,d])=>F.test(f)&&f<=hoy&&d)
 const entrenos=hoy=>{const M=new Map();for(const s of ses()){if(s.fecha>hoy)continue;const e=M.get(s.fecha)||{f:s.fecha,n:0,x:[]};for(const x of s.ej){const L=sets(x);if(!L.length)continue;e.n+=L.length;e.x.push([ini(CN[norm(x.s)]||x.s).slice(0,60),Math.round(Math.max(...L.map(z=>z.w?z.w*(1+Math.min(z.r,20)/30):z.r))*10)/10])}if(e.n)M.set(s.fecha,e)}return[...M.values()]};
 const ultima=n=>{const q=norm(ini(n));for(const s of ses().reverse())for(const x of s.ej)if(norm(ini(CN[norm(x.s)]||x.s))===q||norm(x.s)===q){const L=sets(x);if(L.length)return{f:s.fecha,sets:L}}return null};
 const reciente=()=>{const s=ses().at(-1);return s?{f:s.fecha,n:DN[s.d-1]||"Entrenamiento",ej:s.ej.length,se:s.ej.reduce((a,x)=>a+sets(x).length,0)}:null};
+// Cardio de la semana de lunes a domingo que contiene ese día
+const cardio=hoy=>{const D=lee().dias,[a,b,c]=hoy.split("-").map(Number),u=Date.UTC(a,b-1,c)/864e5,l=u-(u+3)%7;let n=0,m=0;for(let i=0;i<7;i++){const k=(D[new Date((l+i)*864e5).toISOString().slice(0,10)]||{}).cardio;if(Array.isArray(k))for(const x of k)if(num(x.m)>0){n++;m+=+x.m}}return{n,m}};
 // Un ícono de pantalla de inicio guarda aparte de Safari: ahí no llega lo del atajo
 const icono=!!navigator.standalone||matchMedia("(display-mode: standalone)").matches;
 const oye=fn=>{addEventListener("storage",e=>{if(e.key===K||e.key===null)fn()});document.addEventListener("visibilitychange",()=>{if(!document.hidden)fn()})};
-return{K,dias,entrenos,ultima,reciente,icono,oye}})();
+return{K,cardio,dias,entrenos,ultima,reciente,icono,oye}})();

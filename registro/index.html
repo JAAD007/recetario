@@ -111,7 +111,7 @@ label{display:block;font-weight:500}small,.mut{color:var(--mut);font-size:15px}
 details{border-top:1px solid var(--line);padding-block:12px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}summary::before{content:"+";font-size:24px;width:26px}details[open]>summary::before{content:"–"}
 .tres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end;margin-block:6px 10px}.tres label{font-size:15px}
 </style>
-<section class="s rojo" id="rutina"><header><div class="in"><h2>Entrenamiento</h2><span id="e-c"></span></div></header><div class="in">
+<section class="s rojo" id="rutina"><header><button id="h-c" aria-expanded="true" aria-controls="s-c"><div class="in"><h2>Entrenamiento</h2><span id="e-c"></span></div></button></header><div class="in" id="s-c">
 <select id="cual" aria-label="Rutina de este día"></select>
 <button class="ancho" id="pegar" aria-expanded="false" style="margin-block:10px 4px">Traer entrenamiento de Strong</button>
 <div class="guia" id="pega" hidden style="margin-block:6px 10px"><textarea id="txt" rows="3" aria-label="Texto del entrenamiento de Strong" placeholder="Pega aquí el texto del entrenamiento"></textarea>
@@ -121,6 +121,19 @@ details{border-top:1px solid var(--line);padding-block:12px}summary{cursor:point
 <div id="prev-s"></div>
 <p class="mut" id="pista" style="margin-block:8px">Toca el círculo si lo hiciste como dice. Toca el nombre para cambiar peso o repeticiones.</p>
 <div id="ses"></div>
+</div></section>
+<style>
+.verde{--c:#0b7347}.sem u.d{background:light-dark(#0b7347,#3fc487)}
+.s>header button .in::after{content:"";flex:none;width:9px;height:9px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform .15s}.s>header button[aria-expanded=true] .in::after{transform:translateY(2px) rotate(-135deg)}.s>header button .in span{margin-left:auto}
+.kc{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:0 10px;align-items:center;border-bottom:1px solid var(--line);padding:9px 0;font-size:18px}.kc b{font-weight:600}.kc .num{font-size:24px}.kc small{grid-column:1/-1}.kc button{border:0;background:none;padding:0;color:var(--mut);display:grid;place-items:center}.kc svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#k-f{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px;margin-top:14px;align-items:end}#k-f button{grid-column:1/-1}#k-e{grid-column:1/-1}#k-s{margin-top:14px}
+@media(max-width:350px){.fila{grid-template-columns:minmax(0,1fr) 92px 66px;gap:8px}}
+@media(prefers-reduced-motion:reduce){.s>header button .in::after{transition:none}}
+</style>
+<section class="s verde"><header><button id="h-d" aria-expanded="false" aria-controls="s-d"><div class="in"><h2>Cardio</h2><span id="e-d"></span></div></button></header><div class="in" id="s-d" hidden>
+<div id="k-l"></div>
+<form id="k-f" novalidate><label>Tipo<select id="k-t"><option>Caminata</option><option>Correr</option><option>Elíptica</option><option>Bicicleta</option><option>Escaladora</option><option>Remo</option><option>Natación</option><option>HIIT</option><option>Otro</option></select></label><label>Minutos<input id="k-m" inputmode="numeric" autocomplete="off" enterkeyhint="done"></label><p class="mut" id="k-e" role="alert" hidden>Escribe los minutos, por ejemplo 30.</p><button>Agregar cardio</button></form>
+<p class="aviso" id="k-s"></p>
 </div></section>
 </div>
 <div id="v-prog" hidden>
@@ -150,5 +163,5 @@ body{padding-bottom:84px}
 @media(max-width:700px){body:has(input:not([type=checkbox],[type=file],[type=date]):focus,textarea:focus) .send{display:none}}
 </style>
 <div class="send" id="pie"><div class="in"><span id="estado" role="status">Abriendo tus datos…</span><button id="respalda" hidden>Respaldar</button><button id="enviar" hidden>Enviar al documento</button></div></div>
-<script src="web.js?v=cd0fce50c5"></script><script src="enlace.js?v=cd0fce50c5"></script><script src="logic.js?v=cd0fce50c5"></script><script src="respaldo.js?v=cd0fce50c5"></script><script src="app.js?v=cd0fce50c5"></script>
+<script src="web.js?v=319b0977c1"></script><script src="enlace.js?v=319b0977c1"></script><script src="logic.js?v=319b0977c1"></script><script src="respaldo.js?v=319b0977c1"></script><script src="app.js?v=319b0977c1"></script>
 </body></html>

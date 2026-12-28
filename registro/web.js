@@ -8,7 +8,9 @@ const db={collection:c=>({onSnapshot:f=>{const g=()=>f(col(c));sub.push(g);setTi
 addEventListener("storage",e=>{if(e.key===K||e.key===null)emite()});document.addEventListener("visibilitychange",()=>{if(!document.hidden)emite()});
 window.claude={use:async n=>n==="db"?db:null};
 const metas=()=>{try{const m=JSON.parse(localStorage.getItem("jesus-metas"));return["p","g","c"].every(k=>m[k]>0&&m[k]<1500)?{p:m.p,g:m.g,c:m.c}:null}catch{return null}};
-return{K,lee,metas,cargas:lee().ajustes.cargas||{}}})();
+// Días y minutos de cardio que escribiste en Nutrición
+const plan=()=>{try{const d=JSON.parse(localStorage.getItem("nutricion-jesus")).S.d;return d.cd>0&&d.cm>0?{d:+d.cd,m:+d.cm}:null}catch{return null}};
+return{K,lee,metas,plan,cargas:lee().ajustes.cargas||{}}})();
 window.REGISTRO_EN_LINEA=1;
 // Pide que el navegador conserve los datos y guarda copia de las tres apps para abrir sin conexión.
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
