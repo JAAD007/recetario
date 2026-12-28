@@ -1,10 +1,13 @@
-// Primero la red, para mostrar siempre la última versión. Si no hay conexión, usa la copia guardada.
-const COPIA='nutricion-a089ca3681';
-const ARCHIVOS=['./',...['web','calculo','tendencia','app'].map(f=>f+'.js?v=a089ca3681'),'manifest.webmanifest','icono-180.png','icono-192.png'];
+// La página se pide a la red, pero si tarda más de 3 segundos o no hay conexión se abre la copia guardada.
+const COPIA='nutricion-21aa42b339';
+const ARCHIVOS=["./", "web.js?v=21aa42b339", "enlace.js?v=21aa42b339", "calculo.js?v=21aa42b339", "tendencia.js?v=21aa42b339", "consolidado.js?v=21aa42b339", "app.js?v=21aa42b339", "manifest.webmanifest", "icono-180.png", "icono-192.png"];
 self.addEventListener('install',ev=>{self.skipWaiting();ev.waitUntil(caches.open(COPIA).then(c=>c.addAll(ARCHIVOS.map(f=>new Request(f,{cache:'reload'})))))});
 self.addEventListener('activate',ev=>ev.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('nutricion-')&&k!==COPIA).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+const guardado=r=>caches.open(COPIA).then(c=>c.match(r));
 self.addEventListener('fetch',ev=>{
- const url=new URL(ev.request.url),nav=ev.request.mode==='navigate';
+ const url=new URL(ev.request.url);
  if(ev.request.method!=='GET'||url.origin!==location.origin)return;
- ev.respondWith(fetch(nav?url.href:ev.request,{cache:'no-cache'}).catch(()=>caches.open(COPIA).then(c=>c.match(nav?'./':ev.request)).then(r=>r||Response.error())));
+ if(ev.request.mode!=='navigate'){ev.respondWith(guardado(ev.request).then(r=>r||fetch(ev.request)).catch(()=>Response.error()));return}
+ const red=fetch(url.href,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r}),lento=new Promise((s,n)=>setTimeout(n,3000));
+ ev.respondWith(Promise.race([red,lento]).catch(()=>guardado('./').then(r=>r||red)).catch(()=>Response.error()));
 });

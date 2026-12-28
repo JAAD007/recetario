@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Registro de Jesús</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="description" content="Registro diario de peso, comida, pasos, sueño y entrenamientos.">
+<meta name="theme-color" content="#14161a">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="icon" type="image/png" href="icono-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(barlow-400.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(barlow-500.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(barlow-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(barlow-condensed-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(barlow-condensed-700.woff2) format("woff2")}
+
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111317);--ink:light-dark(#14161a,#f1f2f4);--mut:light-dark(#5a6069,#a8aeb8);--line:light-dark(#d9dce1,#31353c);--soft:light-dark(#eff1f4,#22262d);--box:light-dark(#8a93a1,#6d7684);--blue:#0047bb;--link:light-dark(#0047bb,#8fb6ff);--yel:#ffcd00;--red:#c8102e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h2{font-size:28px}h3{font-size:22px}p{margin:0}a{color:var(--link)}
+.in{max-width:640px;margin:0 auto;padding-inline:16px}
+button,.btn,input,select,textarea{font:inherit;color:var(--ink)}
+button,.btn{min-height:48px;border-radius:8px;border:2px solid var(--box);background:var(--bg);padding:8px 14px;font-weight:600;cursor:pointer}
+button.pri{background:var(--red);border-color:var(--red);color:#fff}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+input,select,textarea{width:100%;min-height:48px;font-size:17px;border:2px solid var(--box);border-radius:8px;background:var(--bg);padding:8px 10px}
+label{display:block;font-weight:500}small,.mut{color:var(--mut);font-size:15px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block:10px}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.top button{flex:none}
+.sem{display:grid;grid-template-columns:30px repeat(7,minmax(0,1fr)) 30px;gap:2px;align-items:stretch}
+.sem button{border:0;padding:6px 0 7px;min-height:66px;font-weight:500;font-size:14px;line-height:1.15;border-radius:10px;color:var(--mut);background:none}
+.sem .fl{font-size:28px;color:var(--ink)}
+.sem b{display:block;font:700 24px/1.05 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--ink)}
+.sem [aria-pressed=true]{background:var(--ink);color:var(--bg)}.sem [aria-pressed=true] b{color:var(--bg)}
+.sem i{display:flex;justify-content:center;gap:3px;height:10px;margin-top:4px}
+.sem u{width:7px;height:10px;border-radius:2px;background:light-dark(#d5d9df,#3a3f48)}
+.sem u.a{background:light-dark(#0047bb,#4f8cff)}.sem u.b{background:var(--yel)}.sem u.c{background:light-dark(#c8102e,#ff4d63)}
+.sem{margin-bottom:12px}
+.fecha{position:relative;display:block;font:700 25px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}
+.fecha input{position:absolute;inset:0;opacity:0;cursor:pointer}.fecha:focus-within{outline:3px solid var(--link);border-radius:4px}
+</style>
+<header class="in"><h1 class="oculto">Registro de Jesús</h1><div class="top"><label class="fecha"><span id="flab"></span><input type="date" id="fecha" aria-label="Elegir fecha"></label><button id="vista">Progreso</button></div>
+<div id="cal"><div class="sem"><button class="fl" id="prev" aria-label="Semana anterior">‹</button><div id="dias" style="display:contents"></div><button class="fl" id="next" aria-label="Semana siguiente">›</button></div></div></header>
+<main>
+<style>
+.s>header{color:#fff;background:var(--c)}.s>header button{all:unset;box-sizing:border-box;cursor:pointer;width:100%}.s>header button:focus-visible{outline:3px solid var(--ink);outline-offset:-4px}
+.s>header .in{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px}
+.s>header h2{flex:none;max-width:70%}.s>header h2:only-child{max-width:none}.s>header span{font-weight:600;font-size:16px;text-align:end}
+.s>.in{padding-block:8px 30px}
+.azul{--c:var(--blue)}.ama{--c:var(--yel)}.ama>header{color:#14161a}.rojo{--c:var(--red)}
+.fila{display:grid;grid-template-columns:minmax(0,1fr) 116px 74px;gap:10px;align-items:center;min-height:66px;border-bottom:1px solid var(--line);font-size:18px;font-weight:600}
+.fila input,.fila output{font:700 28px/1 "Barlow Condensed","Arial Narrow",sans-serif;text-align:center;height:50px}
+.fila output{display:grid;place-items:center}.fila small{font-weight:500}
+.total{border:0}.barra{height:12px;border-radius:4px;background:var(--soft);overflow:hidden}.barra i{display:block;height:100%;background:var(--yel)}
+.ancho{width:100%;margin-top:14px}
+.guia{background:var(--soft);border-radius:8px;padding:14px;margin-top:12px;font-size:16px}
+.guia ol{margin:8px 0;padding-inline-start:22px;display:grid;gap:8px}
+.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-block:10px 4px}
+.btn{position:relative;display:grid;place-items:center;text-align:center;min-height:56px;line-height:1.2}
+.dos button{min-height:56px;line-height:1.2}
+.btn input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}.btn:focus-within{outline:3px solid var(--link);outline-offset:2px}
+</style>
+<div class="in"><p class="aviso" id="icono" hidden>Abriste Registro desde su ícono. Tu atajo guarda en Safari, así que aquí no verás esos datos. Ábrelo en Safari.</p><div id="primera" hidden style="margin-bottom:14px"></div></div>
+<div id="v-hoy">
+<div class="in" id="puente" hidden><input id="pega-s" autocomplete="off" aria-label="Datos de Salud" placeholder="Pega aquí los datos de Salud"><button class="ancho" id="salud" aria-expanded="false" style="margin:8px 0 16px">Cómo preparar el atajo</button>
+<div class="guia" id="atajo" hidden style="margin:0 0 16px"><p>Se prepara una sola vez, en la app Atajos del iPhone. Después, un toque llena pasos, sueño, proteína, grasa y carbohidratos.</p>
+<h3 style="margin-top:14px">1. Pasos y comida</h3><p>Agrega estas dos acciones cuatro veces, una vez por dato, en este orden: <b>Pasos, Proteínas, Grasas totales, Carbohidratos</b>.</p>
+<ol><li><b>Buscar muestras de salud.</b> Tipo: el dato. Fecha de inicio: es hoy. Agrupar por: Día.</li><li><b>Redondear número.</b> Usa el resultado de la acción anterior.</li></ol>
+<h3 style="margin-top:14px">2. Sueño</h3><p>Agrega estas acciones una sola vez:</p>
+<ol><li><b>Ajustar fecha.</b> Obtener inicio del día de Fecha actual.</li><li><b>Ajustar fecha.</b> Restar 6 horas a la fecha anterior.</li><li><b>Buscar muestras de salud.</b> Tipo: Sueño. Fecha de inicio: está entre la fecha ajustada y Fecha actual. Valor: no es Despierto. Valor: no es En la cama.</li><li><b>Obtener detalles de muestras de salud.</b> Duración.</li><li><b>Calcular estadísticas.</b> Suma.</li><li><b>Redondear número.</b></li></ol>
+<h3 style="margin-top:14px">3. Arma la dirección</h3><p>Agrega la acción <b>Texto</b> y pega esto:</p>
+<textarea id="liga" readonly rows="4" aria-label="Texto para el atajo" style="margin-top:8px;overflow-wrap:anywhere"></textarea><button class="ancho" id="copialiga" style="margin-top:8px">Copiar texto</button>
+<p style="margin-top:10px">Cambia cada palabra en mayúsculas por su variable, sin dejar espacios:</p>
+<ol><li><b>FECHA:</b> Fecha actual, con formato personalizado yyyyMMdd.</li><li><b>PASOS, SUENO, PROTE, GRASA y CARBO:</b> el número redondeado de cada dato.</li></ol>
+<h3 style="margin-top:14px">4. Abre el registro</h3><p>Agrega la acción <b>Abrir URL</b> con ese texto. Guarda el atajo y agrégalo a tu pantalla de inicio.</p>
+<p class="mut" style="margin-top:10px">Úsalo al final del día. Si lo repites, los datos se actualizan. En MacroFactor debe estar activo el envío de nutrición a Salud.</p></div></div>
+<section class="s azul"><header><button id="h-a" aria-expanded="true" aria-controls="s-a"><div class="in"><h2>Cuerpo</h2><span id="e-a"></span></div></button></header><div class="in" id="s-a">
+<label class="fila">Peso<input id="d-peso" inputmode="decimal" autocomplete="off" enterkeyhint="next"><small>kg</small></label>
+<label class="fila">Pasos<input id="d-pasos" inputmode="numeric" autocomplete="off" enterkeyhint="next"><small id="u-pasos"></small></label>
+<label class="fila">Sueño<input id="d-sueno" inputmode="decimal" autocomplete="off" enterkeyhint="next"><small id="u-sueno"></small></label>
+</div></section>
+<section class="s ama"><header><button id="h-b" aria-expanded="true" aria-controls="s-b"><div class="in"><h2>Comida</h2><span id="e-b"></span></div></button></header><div class="in" id="s-b">
+<label class="fila">Carbohidratos<input id="d-c" inputmode="decimal" autocomplete="off" enterkeyhint="next"><small id="u-c"></small></label>
+<label class="fila">Grasa<input id="d-g" inputmode="decimal" autocomplete="off" enterkeyhint="next"><small id="u-g"></small></label>
+<label class="fila">Proteína<input id="d-p" inputmode="decimal" autocomplete="off" enterkeyhint="done"><small id="u-p"></small></label>
+<div class="fila total">Calorías<output id="kcal"></output><small id="u-kcal"></small></div><div class="barra"><i id="kbar"></i></div>
+<button class="ancho" id="copia" hidden></button>
+</div></section>
+<style>
+#cual{font:700 26px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin-top:8px}
+.ej{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;border-bottom:1px solid var(--line);align-items:center;padding-block:6px}
+.ck{width:48px;padding:0;border-radius:50%;color:transparent;font-size:22px}
+.ck[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.nom{border:0;background:none;text-align:start;padding:8px 0;font-weight:400;font-size:16px;color:var(--mut);min-height:60px}
+.nom b{display:block;font:700 22px/1.15 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--ink)}
+.ed{grid-column:1/-1;background:var(--soft);border-radius:8px;padding:12px;margin-bottom:8px}
+.set{display:grid;grid-template-columns:18px minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:center;margin-top:8px}
+.set button{padding:0;color:var(--mut);border:0;background:none;font-size:22px}
+.cabs{font-size:14px;color:var(--mut)}
+.acc{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:end}.acc label{width:80px;font-size:14px}
+.aviso{background:var(--soft);border-radius:8px;padding:12px 14px;margin-top:10px}
+details{border-top:1px solid var(--line);padding-block:12px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}summary::before{content:"+";font-size:24px;width:26px}details[open]>summary::before{content:"–"}
+.tres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end;margin-block:6px 10px}.tres label{font-size:15px}
+</style>
+<section class="s rojo" id="rutina"><header><div class="in"><h2>Entrenamiento</h2><span id="e-c"></span></div></header><div class="in">
+<select id="cual" aria-label="Rutina de este día"></select>
+<button class="ancho" id="pegar" aria-expanded="false" style="margin-block:10px 4px">Traer entrenamiento de Strong</button>
+<div class="guia" id="pega" hidden style="margin-block:6px 10px"><textarea id="txt" rows="3" aria-label="Texto del entrenamiento de Strong" placeholder="Pega aquí el texto del entrenamiento"></textarea>
+<label class="btn ancho">O elige el archivo CSV<input type="file" id="csv" accept=".csv,.txt,text/csv,text/comma-separated-values,text/plain"></label>
+<details style="border:0;margin-top:8px;padding:0"><summary>Más opciones</summary><div class="tres"><label>Traer desde<input type="date" id="desde"></label><label>Si falta la unidad<select id="uni"><option value="lb">Está en lb</option><option value="kg">Está en kg</option></select></label></div>
+<label style="display:flex;gap:10px;align-items:center;font-size:16px"><input type="checkbox" id="fix" checked style="width:24px;min-height:24px;flex:none">Corregir las cargas que Strong marcaba en kg pero eran lb</label></details></div>
+<div id="prev-s"></div>
+<p class="mut" id="pista" style="margin-block:8px">Toca el círculo si lo hiciste como dice. Toca el nombre para cambiar peso o repeticiones.</p>
+<div id="ses"></div>
+</div></section>
+</div>
+<div id="v-prog" hidden>
+<style>
+.t>div{display:grid;grid-template-columns:42px 1.05fr 1.2fr 1fr .95fr 1fr .9fr 1.05fr;text-align:center;align-items:center;min-height:38px;border-top:1px solid var(--line);font:600 17px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+.t>div:first-child{border:0;font:500 13px/1 Barlow,sans-serif;color:var(--mut)}.t b{text-align:start;font-size:14px;white-space:nowrap}.t .m{border-top:2px solid var(--ink)}
+.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;margin-block:16px}.big .num{font-size:36px;display:block}
+svg{display:block;width:100%;height:220px;overflow:visible}svg text{font:14px Barlow,sans-serif;fill:var(--mut)}
+.gs{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-block:12px}
+.cg{border-bottom:1px solid var(--line);padding-block:10px}.cg b{display:block;font:700 21px/1.15 "Barlow Condensed","Arial Narrow",sans-serif}
+</style>
+<div class="in"><a class="btn resu" href="../nutricion/">Ver mi resumen</a><a class="btn otra" href="../rutinas/">Ver mis rutinas</a></div>
+<style>.resu,.otra{display:grid;place-items:center;min-height:50px}.otra{border:2px solid var(--box);border-radius:8px;text-decoration:none;color:var(--ink);font-weight:600;margin-bottom:16px}#respaldo{display:grid;gap:10px;padding-block:12px 4px}#respaldo .ancho,#primera .ancho{margin-top:0}#primera .btn{margin-top:10px;background:var(--bg)}#respaldo .aviso{display:grid;gap:10px;margin:0}.resu{background:var(--ink);color:var(--bg);border-radius:8px;font-weight:600;text-decoration:none;margin-block:4px 10px}</style>
+<section class="s azul"><header><div class="in"><h2>Tu semana</h2><span id="p-sem"></span></div></header><div class="in"><div class="t" id="tabla"></div><small id="nota" hidden>Resta: lo que toca por día para cerrar la semana en tu meta.</small>
+<div class="big" id="big"></div><svg id="chart" role="img" aria-label="Peso diario y promedio semanal"></svg><small id="chn"></small></div></section>
+<section class="s rojo"><header><div class="in"><h2>Cargas y siguiente paso</h2></div></header><div class="in"><div id="cargas"></div></div></section>
+<section class="s rojo"><header><div class="in"><h2>Sesiones guardadas</h2></div></header><div class="in"><div id="lista"></div></div></section>
+<section class="s azul"><header><div class="in"><h2>Respaldo</h2></div></header><div class="in"><div id="respaldo"></div></div></section>
+<section class="s ama"><header><div class="in"><h2>Mis metas</h2></div></header><div class="in"><div class="fila">Carbohidratos<output id="m-c"></output><small>g</small></div><div class="fila">Grasa<output id="m-g"></output><small>g</small></div><div class="fila">Proteína<output id="m-p"></output><small>g</small></div><div class="fila">Calorías<output id="m-kcal"></output><small>kcal</small></div><label class="fila">Pasos al día<input id="m-pasos" inputmode="numeric" placeholder="–"><small></small></label><p class="aviso" id="m-de"></p></div></section>
+</div>
+</main>
+<style>
+body{padding-bottom:84px}
+.send{position:fixed;inset:auto 0 0;background:light-dark(#14161a,#2b3038);color:#fff;z-index:3}
+.send{padding-bottom:env(safe-area-inset-bottom,0px)}.send .in{display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:68px;padding-block:8px;font-size:16px;line-height:1.3}
+.send button{flex:none;background:#fff;border-color:#fff;color:#14161a}
+@media(max-width:700px){body:has(input:not([type=checkbox],[type=file],[type=date]):focus,textarea:focus) .send{display:none}}
+</style>
+<div class="send" id="pie"><div class="in"><span id="estado" role="status">Abriendo tus datos…</span><button id="respalda" hidden>Respaldar</button><button id="enviar" hidden>Enviar al documento</button></div></div>
+<script src="web.js?v=57a063b8c2"></script><script src="enlace.js?v=57a063b8c2"></script><script src="logic.js?v=57a063b8c2"></script><script src="respaldo.js?v=57a063b8c2"></script><script src="app.js?v=57a063b8c2"></script>
+</body></html>

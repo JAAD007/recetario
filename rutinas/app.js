@@ -39,7 +39,7 @@ function pHome(){const L=Object.entries(st.R).sort((a,b)=>(b[1].mod||0)-(a[1].mo
  if(u.length){const[id,r]=u[0],i=r.dias.findIndex(d=>d.w===hoyW());
   h+=`<div class="sem">${[1,2,3,4,5,6,7].map(w=>{const k=r.dias.findIndex(d=>d.w===w);return`<div ${k>=0?`style="${col(k)}"`:""} class="${w===hoyW()?"hoy":""}" aria-label="${SEM[w]}: ${k>=0?esc(r.dias[k].n):"descanso"}${w===hoyW()?", hoy":""}">${SEM[w].slice(0,2)}<i></i></div>`}).join("")}</div>`;
   h+=i>=0?`<div class="caja" style="${col(i)}"><small>Hoy, ${SEM[hoyW()].toLowerCase()}</small><div class="big">${esc(r.dias[i].n)}</div><p>${eje(r.dias[i].e.length)} · ${minutos(r.dias[i])} min</p><button class="pri" style="margin-top:12px" data-a="entrenar" data-id="${esc(id)}" data-d="${i}">${enCurso(id,i)?"Continuar":"Entrenar"}</button></div>`:`<div class="caja"><small>Hoy, ${SEM[hoyW()].toLowerCase()}</small><div class="big">Descanso</div></div>`;
-  h+=`<p class="gr">En uso</p><ul class="lista rs">${u.map(fila).join("")}</ul>`}
+  h+=recTxt();h+=`<p class="gr">En uso</p><ul class="lista rs">${u.map(fila).join("")}</ul>`}
  if(o.length)h+=`<p class="gr">Guardadas</p><ul class="lista rs">${o.map(fila).join("")}</ul>`;
  if(!L.length)h=st.listo||!st.db?`<h2>Crea tu primera rutina</h2><p>Elige días, objetivo y tiempo. La app propone los ejercicios y tú cambias lo que quieras.</p><button class="pri" data-a="ir" data-v="crear" style="margin-top:16px">Crear rutina</button>`:`<p class="mut">Cargando tus rutinas…</p>`;
  const n=Object.keys(st.pend).length;
@@ -58,6 +58,9 @@ function pCrear(){const f=st.f;return[tit("Crear rutina"),`
 <div class="campo tc" style="--k:var(--d6)"><b>Ejercicios que ya haces</b>${op("mios",{true:"Preferirlos",false:"Variar"})}<p class="mut" style="margin-top:6px">Conservarlos te deja comparar tus cargas anteriores.</p></div>
 <div class="campo"><button data-a="blanco" style="width:100%">Empezar en blanco</button></div>`,`<button class="pri" data-a="crear">Crear mi rutina</button>`]}
 
+// Lo que ya hiciste, según Registro. Solo en la versión en línea, donde las apps comparten el navegador
+const fcorta=f=>new Date(f+"T12:00:00").toLocaleDateString("es-MX",{day:"numeric",month:"short"}),ultTxt=e=>{const u=WEB&&ENLACE.ultima(e.n);return u?`<div class="nota ult"><small>Última vez, ${fcorta(u.f)}</small><b>${u.sets.map(z=>(z.w?z.w.toLocaleString("es-MX")+" lb × ":"")+z.r).join(", ")}</b></div>`:""};
+const recTxt=()=>{if(!WEB)return"";const u=ENLACE.reciente();return`<div class="nota ult"><small>${ENLACE.icono?"Abriste esta app desde su ícono, y ahí no llega lo que guardas en Registro. Ábrela en Safari.":u?`Último entrenamiento, ${fcorta(u.f)}`:"Tus entrenamientos"}</small>${ENLACE.icono?"":u?`<b>${esc(u.n)}: ${ser(u.se)} en ${eje(u.ej)}</b>`:"<b>Pégalos desde Strong en Registro</b>"}<a href="../registro/">Abrir Registro</a></div>`};
 const linea=x=>`${x.s} × ${repsTxt(x)} · RIR ${esc(x.rir)} · ${descTxt(x.d)}`;
 function pVer(){const r=rut();if(st.d>=r.dias.length)st.d=Math.max(0,r.dias.length-1);const d=r.dias[st.d];let h=`<div class="chips" style="margin-bottom:16px">${[["dias","Días"],["vol","Volumen"],["mas","Opciones"]].map(([k,n])=>`<button data-a="tab" data-v="${k}" class="${st.tab===k?"on":""}">${n}</button>`).join("")}</div>`,pie="";
  if(st.tab==="dias"){h+=`<div class="dias">${r.dias.map((x,i)=>`<button data-a="dia" data-d="${i}" style="${col(i)}" class="dx ${i===st.d?"on":""}">${SEM[x.w].slice(0,3)}<small>${esc(x.n)}</small></button>`).join("")}<button data-a="masdia" aria-label="Agregar día">+</button></div>${r.dias.length?tarjeta(r):""}`;
@@ -146,10 +149,10 @@ let tr;function pEntrena(){const r=rut(),i=r.dias.findIndex(d=>d.w===st.T.w),d=r
  if(st.T.x>=d.e.length)st.T.x=d.e.length-1;const x=d.e[st.T.x],e=EJ.get(x.id),h=st.T.h[x.id]||[],tot=d.e.reduce((a,y)=>a+y.s,0),ok=d.e.reduce((a,y)=>a+(st.T.h[y.id]||[]).filter(k=>k<y.s).length,0),fin=ok===tot,ult=st.T.x===d.e.length-1;
  const b=`<div class="fila"><b>Ejercicio ${st.T.x+1} de ${d.e.length}</b><small class="f0">${ok} de ${ser(tot)}</small></div><div class="barra" style="margin-bottom:20px"><i style="width:${ok/tot*100}%"></i></div>
 <h2 style="font-size:23px;margin:0">${esc(e.n)}</h2><p class="mut">${esc(e.m)}</p>${foto(e)}
-${cifras([["Repeticiones",repsTxt(x),0],["RIR",esc(x.rir),2],["Carga",esc(x.c||"Libre"),1]])}
+${ultTxt(e)}${cifras([["Repeticiones",repsTxt(x),0],["RIR",esc(x.rir),2],["Carga",esc(x.c||"Libre"),1]])}
 ${e.nota?`<p style="margin-bottom:8px">${esc(e.nota)}</p>`:""}${st.T.x===0&&!h.length?`<p class="mut">Antes de la primera serie, haz 2 o 3 series ligeras subiendo el peso.</p>`:""}
 ${Array.from({length:x.s},(_,k)=>`<button class="set ${h.includes(k)?"hecha":""}" data-a="serie" data-v="${k}" aria-pressed="${h.includes(k)}"><i>${h.includes(k)?"✓":""}</i>Serie ${k+1} · ${repsTxt(x)} reps</button>`).join("")}
-${fin?`<div class="caja" style="margin-top:20px"><h3>Sesión completa</h3><p>Anota cargas y repeticiones en tu ${REGISTRO?`<a href="${REGISTRO}" target="_blank" rel="noopener">Registro</a>`:"Registro"}.</p></div>`:""}
+${fin?`<div class="caja" style="margin-top:20px"><h3>Sesión completa</h3><p>${WEB?'Copia tu entrenamiento de Strong y pégalo en <a href="../registro/">Registro</a>.':`Anota cargas y repeticiones en tu <a href="${REGISTRO}" target="_blank" rel="noopener">Registro</a>.`}</p></div>`:""}
 <h2>Toda la sesión</h2><ul class="lista">${d.e.map((y,k)=>{const n=(st.T.h[y.id]||[]).filter(q=>q<y.s).length;return`<li><button data-a="salta" data-v="${k}" ${k===st.T.x?'aria-current="step"':""}><span class="num">${n>=y.s?"✓":k+1}</span><span class="cu">${k===st.T.x?"<b>":""}${esc(EJ.get(y.id).n)}${k===st.T.x?"</b>":""}</span><span class="der">${n}/${y.s}</span></button></li>`}).join("")}</ul>`;
  return[cab(d.n,`${SEM[d.w]} · ${minutos(d)} min`),b,`<div class="reloj" id="reloj" hidden></div><div class="fila"><button class="f0" data-a="salta" data-v="${st.T.x-1}" ${st.T.x?"":"disabled"} aria-label="Ejercicio anterior">‹</button><button class="pri" data-a="${ult?"termina":"salta"}" data-v="${st.T.x+1}">${ult?"Terminar":"Siguiente ejercicio"}</button></div>`]}
 function reloj(){clearTimeout(tr);const o=$("reloj");if(!o||st.v!=="entrena")return;const z=st.T.z;if(!z){o.hidden=true;return}const s=Math.ceil((z-Date.now())/1000);if(s<-120){st.T.z=0;o.hidden=true;return}
@@ -221,6 +224,7 @@ try{const l=JSON.parse(localStorage.getItem(LOCAL)||"{}");st.R=l.R||{};st.pend=l
 const vuelve=s=>{if(s&&s.v){Object.assign(st,{v:s.v,id:s.id,d:s.d,tab:s.tab,f:s.f||st.f,T:s.T||st.T});if(st.v==="entrena"&&!st.T)st.v="home"}pinta();reloj()};
 const hot=window.claude&&window.claude.hot;hot&&hot.snapshot&&hot.snapshot(()=>({v:st.v,id:st.id,d:st.d,tab:st.tab,f:st.f,T:st.T}));
 pinta();if(hot&&hot.ready)hot.ready(vuelve);
+if(WEB){const re=()=>{const a=document.activeElement;if(!$("dlg").open&&!(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)))pinta()};ENLACE.oye(re);addEventListener("storage",e=>{if(e.key!==LOCAL)return;try{const l=JSON.parse(e.newValue||"{}");st.R=l.R||{};st.pend=l.pend||{};st.T=l.T||null;re()}catch{}})}
 (async()=>{const C=window.claude;if(!C||!C.use){st.nube="local";return pinta()}
  C.use("mcp").then(m=>{st.mcp=m});const t=setTimeout(()=>{if(!st.listo){st.nube="falla";if(st.v==="home")pinta()}},12000);
  const db=await C.use("db");if(!db){clearTimeout(t);st.nube="local";return pinta()}st.db=db;

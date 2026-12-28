@@ -1,0 +1,223 @@
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const DM=["dom","lun","mar","mié","jue","vie","sáb"],DL=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"],ML=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"],MS=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const corta=f=>{const d=mk(f);return DM[d.getDay()]+" "+d.getDate()+" "+MS[d.getMonth()]};
+const hoy=()=>iso(new Date()),n1=x=>x.toLocaleString("es-MX",{maximumFractionDigits:1});
+const WEB=!!window.REGISTRO_WEB,METAS=WEB?{p:0,g:0,c:0}:{p:160,g:50,c:190};
+// En la versión en línea las cargas de la rutina llegan con el respaldo, no con el código
+if(WEB)for(const r of RUT)r.ej.forEach((e,i)=>{const c=REGISTRO_WEB.cargas[r.d+"_"+i];if(c)[e.w0,e.w1]=c});
+const st={fecha:hoy(),dsel:0,ed:null,tab:"hoy",D:{},S:{},M:{...METAS},db:null,mcp:null,listo:false,falla:"",imp:[],msg:"",ver:{},mios:new Set(),auto:true};
+const tecleando=()=>/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)&&document.activeElement.id!=="fecha";
+const ses=()=>Object.values(st.S).filter(s=>!s.borrada);
+const dir=x=>{const[c,i]=x.split("/");return c==="dias"?st.D:c==="sesiones"?st.S:null};
+
+/* ---------- guardar: una escritura a la vez por documento ---------- */
+const cola={};
+function guarda(path,data){const o=dir(path),id=path.split("/")[1];if(WEB&&o)data={...data,sync:true};if(!st.env)st.msg="";if(o)o[id]=data;else st.M=data;
+ if(o&&!data.sync){st.mios.add(path);programa(6000)}
+ cola[path]=cola[path]||{};cola[path].d=data;vacia(path);cab()}
+async function vacia(path){const q=cola[path];if(!st.db||q.on||!q.d)return;q.on=true;
+ while(q.d){const d=q.d;q.d=null;try{await st.db.doc(path).set(d);st.falla=""}catch(e){if(!q.d)q.d=d;st.falla=e.code==="quota_exceeded"?"El almacenamiento está lleno.":"No se pudo guardar. Se reintenta con tu siguiente cambio.";break}}
+ q.on=false;cab()}
+const ocupado=path=>cola[path]&&(cola[path].on||cola[path].d);
+const pend=()=>[Object.entries(st.D).filter(([,d])=>!d.sync),Object.entries(st.S).filter(([,s])=>!s.sync)];
+
+/* ---------- semana, fecha y barra de envío ---------- */
+const semana=()=>Array.from({length:7},(_,i)=>add(lunes(st.fecha),i)),entreno=f=>ses().find(s=>s.fecha===f&&s.ej.length);
+function cab(){document.querySelector("main").inert=!st.listo;$("fecha").value=st.fecha;const x=mk(st.fecha);
+ $("flab").textContent=st.tab==="prog"?"Tu progreso":(st.fecha===hoy()?"Hoy, "+DL[x.getDay()].toLowerCase():DL[x.getDay()])+" "+x.getDate()+" "+MS[x.getMonth()];
+ $("dias").innerHTML=semana().map(f=>{const d=st.D[f]||{},A=d.peso!=null,B=kcalDe(d)!=null,C=!!entreno(f);return`<button data-dia="${f}" aria-pressed="${f===st.fecha}" aria-label="${corta(f)}. ${[A&&"peso",B&&"comida",C&&"entrenamiento"].filter(Boolean).join(", ")||"Sin registros"}">${DM[mk(f).getDay()]}<b>${mk(f).getDate()}</b><i><u class="${A?"a":""}"></u><u class="${B?"b":""}"></u><u class="${C?"c":""}"></u></i></button>`}).join("");
+ const[a,b]=pend(),n=a.length+b.length,resp=WEB&&st.listo?window.RESPALDO&&RESPALDO.toca(st.D,st.S):"";
+ $("estado").textContent=st.msg||st.falla||(!st.listo?"Abriendo tus datos…":!st.db?"Aquí no se puede guardar. Abre el artefacto en claude.ai con tu cuenta.":n?[a.length&&a.length+(a.length>1?" días":" día"),b.length&&b.length+(b.length>1?" sesiones":" sesión")].filter(Boolean).join(" y ")+" por enviar":WEB?resp||"Guardado en este dispositivo":"Todo enviado");if($("respalda"))$("respalda").hidden=!resp||!!st.msg||!!st.falla;
+ const solo=st.auto&&!!st.mcp;$("enviar").hidden=!n||!st.listo||!!st.env||solo;$("pie").hidden=st.listo&&!!st.db&&(!n||solo)&&!st.msg&&!st.falla&&!resp}
+function dia(){if(st.dsel)return st.dsel;const s=ses().find(s=>s.fecha===st.fecha);return s?s.d:diaDe(st.fecha)}
+
+/* ---------- peso, pasos y comida del día ---------- */
+const CAMPOS=["peso","pasos","sueno","c","g","p"],MAC=["c","g","p"];
+function metas(){const{p,g,c}=st.M;return{kcal:p*4+g*9+c*4,p,g,c}}
+function pintaDia(){const d=st.D[st.fecha]||{},m=metas(st.fecha),k=kcalDe(d);
+ for(const c of CAMPOS)if(document.activeElement!==$("d-"+c))$("d-"+c).value=d[c]??"";
+ for(const c of MAC)$("u-"+c).textContent=m[c]?"de "+m[c]+" g":"g";
+ $("u-pasos").textContent=st.M.pasos?"de "+n1(st.M.pasos):"";
+ $("u-sueno").textContent=d.sueno==null?"horas":Math.floor(Math.round(d.sueno*60)/60)+" h "+Math.round(d.sueno*60)%60+" m";
+ $("kcal").textContent=k==null?"–":n1(k);$("u-kcal").textContent=m.kcal?"de "+n1(m.kcal):"kcal";$("kbar").style.width=m.kcal?Math.min(100,(k||0)/m.kcal*100)+"%":0;
+ const f=[d.peso==null&&"peso",d.pasos==null&&"pasos",d.sueno==null&&"sueño"].filter(Boolean),n=MAC.filter(c=>d[c]!=null).length;
+ const la=!f.length,lb=n===3,va=st.ver.a??!la,vb=st.ver.b??!lb;
+ $("e-a").textContent=la?(va?"✓ Listo":"✓ "+n1(d.peso)+" kg · "+n1(d.pasos)+" · "+n1(d.sueno)+" h"):f.length===3?"Falta":f.length===2?"Faltan 2":"Falta "+f[0];
+ $("e-b").textContent=lb?(vb?"✓ Listo":"✓ "+n1(k)+" kcal · "+n1(d.p)+" g prot"):n?n+" de 3":"Falta";
+ for(const[q,v]of[["a",va],["b",vb]]){$("s-"+q).hidden=!v;$("h-"+q).setAttribute("aria-expanded",v)}
+ const y=add(st.fecha,-1),a=st.D[y];$("copia").hidden=!(a&&MAC.some(c=>a[c]!=null)&&n===0);$("copia").textContent="Copiar la comida del "+corta(y);
+ $("puente").hidden=Object.values(st.D).some(d=>d.auto&&d.auto.de&&d.auto.via!=="pega")}
+function gDia(){const f=st.fecha,a=st.D[f]||{},v={...a,sync:false};for(const c of CAMPOS){const x=num($("d-"+c).value);if(x!=null)v[c]=x;else delete v[c]}
+ if(CAMPOS.every(c=>(a[c]??null)===(v[c]??null)))return;if(MAC.some(c=>(a[c]??null)!==(v[c]??null)))delete v.kcal;guarda("dias/"+f,v);pintaDia()}
+
+/* ---------- tabla de la semana, solo lectura ---------- */
+function pintaSemana(){const F=semana(),K=["c","g","p","kcal"],V=(f,c)=>c==="kcal"?kcalDe(st.D[f]||{}):(st.D[f]||{})[c],pr=c=>{const v=F.map(f=>V(f,c)).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b)/v.length:null},h=hoy();
+ const con=F.filter(f=>V(f,"kcal")!=null),falta=F.filter(f=>f>=h&&V(f,"kcal")==null),m=metas(st.fecha),P=pr("peso"),Q=pr("pasos"),Z=pr("sueno"),hay=con.length&&falta.length&&m.kcal;
+ const resta=c=>Math.round((con.concat(falta).reduce((a,f)=>a+metas(f)[c],0)-con.reduce((a,f)=>a+(V(f,c)||0),0))/falta.length);
+ const L=(t,a,k="")=>`<div class="${k}"><b>${t}</b>${a.map(x=>`<span>${x??""}</span>`).join("")}</div>`;
+ $("tabla").innerHTML=L("",["Peso","Pasos","Sueño","Carb","Grasa","Prot","kcal"])+F.map(f=>L(DM[mk(f).getDay()]+" "+mk(f).getDate(),["peso","pasos","sueno",...K].map(c=>c==="sueno"&&V(f,c)!=null?V(f,c).toFixed(1):V(f,c)))).join("")+L("Prom.",[P&&P.toFixed(1),Q&&Math.round(Q),Z&&Z.toFixed(1),...K.map(c=>pr(c)&&Math.round(pr(c)))],"m")+L("Meta",["",st.M.pasos||"","",...K.map(c=>m[c]||"")])+(hay?L("Resta",["","","",...K.map(resta)]):"");
+ $("nota").hidden=!hay;$("p-sem").textContent=corta(F[0]).slice(4)+" a "+corta(F[6]).slice(4)}
+
+/* ---------- Salud: los datos llegan en la dirección que abre el Atajo ---------- */
+const PRE=(WEB?location.origin+location.pathname:"")+"#salud-";
+function salud(pegado){if(!st.db||!st.listo)return;const pega=typeof pegado==="string",h=pega?pegado.trim():location.hash,R=leeSalud(h,hoy());
+ if(!R){if(/salud/i.test(h)||pega&&h)aviso("Llegó un texto de Salud, pero no lo pude leer: "+h.slice(-90));return}
+ suelta();const a=st.D[R.f]||{};if(!pega&&Object.values(st.D).some(d=>d.auto&&d.auto.de===h.slice(-220))){if(WEB){limpiaLiga();aviso("Esos datos ya estaban guardados.",4000)}return}llena(R.f,R.v,h,pega);if(!pega)limpiaLiga();st.fecha=R.f;st.dsel=0;st.ed=null;st.tab="hoy";cierra();pinta();const y=Object.keys(R.v),com=y.some(c=>MAC.includes(c)||c==="kcal"),si=[y.includes("peso")&&"peso",y.includes("pasos")&&"pasos",y.includes("sueno")&&"sueño",com&&"comida"].filter(Boolean),no=[!y.includes("pasos")&&"pasos",!y.includes("sueno")&&(R.n.x>0?"sueño (Salud tiene registros, pero ninguno de tiempo dormido)":"sueño"),!com&&(R.n.y==null?"comida":R.n.y>0?"comida de hoy (sí hay de otros días)":"comida (Salud no tiene proteína en 7 días)")].filter(Boolean);
+ aviso("Salud: "+(si.length===1&&si[0]!=="pasos"?"llegó ":"llegaron ")+si.join(", ")+(no.length?". Sin datos: "+no.join(", "):""))}
+const limpiaLiga=()=>{if(WEB)history.replaceState(null,"",location.pathname)};
+addEventListener("hashchange",()=>salud());
+$("pega-s").addEventListener("input",e=>{clearTimeout(st.tp);st.tp=setTimeout(()=>{const t=e.target.value;if(!t.trim())return;e.target.value="";e.target.blur();salud(t)},250)});
+// Solo llena lo vacío o lo que ya venía de Salud; nunca pisa lo que escribiste.
+function llena(f,V,de,pega){const a=st.D[f]||{},v={...a,auto:{...a.auto},sync:false};let n=0;if(de){v.auto.de=de.slice(-220);v.auto.via=pega?"pega":"liga"}
+ for(const c in V)if((a[c]==null||(a.auto&&a.auto[c]===a[c]))&&a[c]!==V[c]){v[c]=v.auto[c]=V[c];n++}
+ if(n||de)guarda("dias/"+f,v);return n}
+
+/* ---------- sesión del día ---------- */
+const carga=w=>w===0?"peso corporal":w==null?"carga por encontrar":n1(w)+" lb";
+const series=x=>x.sets.map(z=>(z.w?n1(z.w)+"×":"")+z.r).join(", ");
+const idSes=()=>st.fecha+"_"+dia();
+function proxima(d,desde){let f=desde<ARRANQUE?ARRANQUE:desde;for(let i=0;i<8;i++,f=add(f,1))if(d?diaDe(f)===d:diaDe(f))return f}
+const deSes=()=>{const s=st.S[idSes()];return s&&!s.borrada?s:null},deEj=(s,e)=>s&&s.ej.find(y=>norm(y.s)===norm(e.s));
+const cabEj=(e,i,p,x)=>`<button class="ck" data-ok="${i}" aria-pressed="${!!x}" aria-label="${esc(e.s)}: ${x?"hecho, abrir":"marcar como hecho"}">✓</button><button class="nom" data-ed="${i}" aria-expanded="${st.ed===i}"><b>${esc(e.s)}</b>${x?series(x)+(x.rir!=null?" · RIR "+x.rir:""):p.n+" × "+p.r+" · "+carga(p.w)+" · RIR "+p.rir}</button>`;
+function pintaSes(){const d=dia(),box=$("ses");$("cual").innerHTML=(d?"":`<option value="0">${st.fecha<ARRANQUE?"Sin rutina":"Descanso"}</option>`)+RUT.map(r=>`<option value="${r.d}"${r.d===d?" selected":""}>${r.n}</option>`).join("");
+ if(!d){const f=proxima(0,st.fecha);$("e-c").textContent=st.fecha<ARRANQUE?"Empiezas el 28":"Descanso";$("pista").hidden=true;box.innerHTML=`<p class="mut" style="margin-top:8px">Sigue ${RUT[diaDe(f)-1].n}, ${corta(f)}. Si entrenas este día, elige la rutina arriba.</p>`;return}
+ const r=RUT[d-1],s=deSes(),S=ses(),extra=s?s.ej.filter(x=>!r.ej.some(e=>norm(e.s)===norm(x.s))):[];
+ box.innerHTML=r.ej.map((e,i)=>{const p=plan(e,st.fecha,S),x=deEj(s,e);let ed="";
+  if(st.ed===i){const u=ultima(S,e,st.fecha),n=Math.max(p.n,x?x.sets.length:0);
+   ed=`<div class="ed"><small>${x?`Plan: ${p.n} × ${p.r} · ${carga(p.w)} · RIR ${p.rir}. `:""}Descanso ${e.desc>=120?n1(e.desc/60)+" min":e.desc+" s"}. ${st.fecha<NORMAL?"":esc(p.por)+". "}${u?"Última vez, "+corta(u.fecha)+": "+series(u)+".":""}</small><div class="set cabs"><span></span><span>Peso (lb)</span><span>Reps</span></div><div class="sets">${Array.from({length:n},(_,k)=>filaSet(i,k,p,x&&x.sets[k])).join("")}</div>
+   <div class="acc"><label>RIR final<input inputmode="numeric" id="rir-${i}" value="${x&&x.rir!=null?x.rir:""}"></label><button data-mas="${i}"${n>=4?" hidden":""}>Otra serie</button>${x?`<button data-quita="${i}">Quitar</button>`:""}</div></div>`}
+  return`<div class="ej" data-i="${i}">${cabEj(e,i,p,x)}${ed}</div>`}).join("")+(extra.length?`<p class="aviso">También guardado: ${extra.map(x=>esc(x.s)+" ("+series(x)+")").join("; ")}. ${WEB?"No está en la rutina de este día.":"No está en la rutina, así que no va al documento."}</p>`:"");cuenta()}
+const cuenta=()=>{const r=RUT[dia()-1],s=deSes();const n=r.ej.filter(e=>deEj(s,e)).length,t=r.ej.length;$("e-c").textContent=n===t?"✓ Listo":n+" de "+t+" hechos";$("pista").hidden=n>0};
+const filaSet=(i,k,p,z)=>`<div class="set"><span class="num">${k+1}</span><input inputmode="decimal" id="w-${i}-${k}" aria-label="Carga en lb, serie ${k+1}" placeholder="${p.w?p.w+" lb":p.w===0?"corporal":"lb"}" value="${z&&z.w?z.w:""}"><input inputmode="numeric" id="r-${i}-${k}" aria-label="Repeticiones, serie ${k+1}" placeholder="${p.r} reps" value="${z?z.r:""}"><button data-x="${i}-${k}" aria-label="Borrar serie ${k+1}">×</button></div>`;
+// Guarda un ejercicio de la sesión abierta. sets vacío = quitarlo.
+function ponEj(i,sets,rir){const d=dia(),e=RUT[d-1].ej[i],id=idSes(),v=st.S[id],s=deSes(),x=deEj(s,e);
+ if(!sets.length&&!x)return;if(x&&JSON.stringify([x.sets,x.rir??null])===JSON.stringify([sets,rir??null]))return;
+ const N=x=>norm(x.s),ord=RUT[d-1].ej.map(N),ej=[...(s?s.ej:[]).filter(y=>N(y)!==norm(e.s)),...(sets.length?[{s:e.s,sets,rir:rir??null}]:[])].sort((a,b)=>(ord.indexOf(N(a))+99)%99-(ord.indexOf(N(b))+99)%99);
+ guarda("sesiones/"+id,ej.length?{fecha:st.fecha,d,ej,sync:false}:{fecha:st.fecha,d,ej:[],borrada:true,sync:false});cuenta();
+ // Actualiza el renglón un poco después, para no quitarle el botón a un toque en curso.
+ const n=$("ses").querySelector(`.ej[data-i="${i}"] .nom`),k=$("ses").querySelector(`.ej[data-i="${i}"] .ck`);
+ setTimeout(()=>{if(!n||!n.isConnected||idSes()!==id)return;const y=deEj(deSes(),e),t=document.createElement("div");t.innerHTML=cabEj(e,i,plan(e,st.fecha,ses()),y);n.innerHTML=t.lastChild.innerHTML;k.setAttribute("aria-pressed",!!y)},350)}
+function juntaEj(completa){const i=st.ed,d=dia();if(i==null||!d||!$("r-"+i+"-0"))return;const e=RUT[d-1].ej[i],p=plan(e,st.fecha,ses()),sets=[];
+ for(let k=0;$("r-"+i+"-"+k);k++){const R=num($("r-"+i+"-"+k).value);let w=num($("w-"+i+"-"+k).value);if(!R)continue;if(w==null){w=p.w??0;if(completa&&w)$("w-"+i+"-"+k).value=w}sets.push({w,r:R})}
+ ponEj(i,sets,num($("rir-"+i).value))}
+
+/* ---------- Strong ---------- */
+function revisa(t){t=t||$("txt").value;const b=$("prev-s");if(!t.trim()){st.imp=[];b.innerHTML="";return}
+ st.imp=leeStrong(t,{desde:$("desde").value,uni:$("uni").value,fix:$("fix").checked,fecha:st.fecha});
+ if(!st.imp.length){b.innerHTML=`<p class="aviso">No encontré entrenamientos de Strong ahí. El texto debe traer líneas como «Serie 1: 260 lb × 8»; el archivo debe ser el CSV que exporta Strong.</p>`;return}
+ const ok=st.imp.filter(s=>s.d);
+ const caja=st.imp.map(s=>`<div class="aviso"><h3>${s.d?RUT[s.d-1].n:esc(s.nombre)} · ${corta(s.fecha)}</h3>${s.d?"":"<p>No coincide con tus cinco rutinas, así que no se guarda.</p>"}<p>${st.imp.length>2?s.ej.reduce((a,e)=>a+e.sets.length,0)+" series en "+s.ej.length+" ejercicios":s.ej.map(x=>`${esc(x.s)}: ${series(x)}${x.fix?" <b>(corregido a lb)</b>":""}`).join("<br>")}</p></div>`).join("");
+ b.innerHTML=(ok.length?`<p style="margin-top:12px;font-weight:600">Encontré ${ok.length} ${ok.length===1?"sesión":"sesiones"}</p>${WEB?'<button class="pri ancho" id="g" style="margin-top:8px">Guardar</button>':'<button class="pri ancho" id="g-env" style="margin-top:8px">Guardar y enviar</button><button class="ancho" id="g" style="margin-top:8px">Solo guardar</button>'}`:"")+caja}
+function importa(){const v=st.imp.filter(s=>s.d);for(const s of v){const id=s.fecha+"_"+s.d,a=st.S[id],ant=a&&!a.borrada?a.ej:[],eq=(x,y)=>norm(x.s)===norm(y.s);
+  // Strong manda en lo que trae; se conserva el RIR y los ejercicios que solo se anotaron aquí.
+  guarda("sesiones/"+id,{fecha:s.fecha,d:s.d,ej:[...s.ej.map(x=>({s:x.s,sets:x.sets,rir:x.rir??(ant.find(y=>eq(x,y))||{}).rir??null})),...ant.filter(y=>!s.ej.some(x=>eq(x,y)))],sync:false})}
+ st.imp=[];$("txt").value="";$("csv").value="";$("prev-s").innerHTML="";abrePega(false);st.fecha=v[0].fecha;st.dsel=v[0].d;st.ed=null;pinta();aviso(v.length===1?"Sesión guardada":v.length+" sesiones guardadas")}
+
+/* ---------- Google Sheets ---------- */
+const GS="Google Sheets",REG="'Registro'",DIA="'Diario'";
+const saca=r=>{let p=r&&r.payload;if(typeof p==="string")try{p=JSON.parse(p)}catch{p=null}if(p&&!p.values&&!p.range&&p.content)p=p.content;if(!p||!(p.values||p.range))throw{code:"lectura"};return p.values||[]};
+const lee=async rg=>saca(await st.mcp.callTool(GS,"get_values",{spreadsheetId:SHEET,range:rg}));
+const pon=(rg,v)=>st.mcp.callTool(GS,"update_values",{spreadsheetId:SHEET,range:rg,values:v});
+const fHoja=t=>{const m=String(t||"").match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);return m?(m[3].length===2?"20"+m[3]:m[3])+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0"):String(t||"").slice(0,10)};
+const ERR={needs_reauth:"Google Sheets pide que vuelvas a conectarlo en los conectores de Claude.",server_not_connected:"Conecta Google Sheets en los conectores de Claude y vuelve a intentar.",approval_required:"No se envió: falta tu permiso para escribir en Google Sheets.",not_granted:"No se envió: falta tu permiso para usar Google Sheets.",blocked_by_policy:"Tu cuenta no permite que esta página use Google Sheets."};
+// Envío automático: 6 s después del último cambio hecho aquí. Si algo falla, se detiene y aparece el botón.
+let tp;function programa(ms){clearTimeout(tp);tp=setTimeout(()=>{if(!st.auto||!st.listo||!st.mcp||document.hidden)return;if(st.env)return programa(3000);envia(true)},ms)}
+async function envia(solo){if(st.env)return;if(!st.mcp){aviso("Google Sheets no está disponible en esta vista. Abre el artefacto en claude.ai.");return}
+ if(!solo)st.msg="Enviando al documento…";st.env=true;cab();
+ try{const[dd,ss]=pend();if(!dd.length&&!ss.length){st.env=false;return cab()}
+  if(ss.length){const F=await lee(REG+"!A8:M1507"),fila=new Map();let fin=0;F.forEach((r,i)=>{if(r.slice(0,3).some(Boolean))fin=i+1;if(String(r[12]||"").startsWith("app "))fila.set(r[12],i+8)});
+   const nuevas=[];
+   for(const[id,s]of ss){const V=s.borrada?[]:filasSesion(id,s),K=new Set(V.map(v=>v[12]));
+    for(const[k,n]of fila)if(k.startsWith("app "+id+"_")&&!K.has(k))await pon(`${REG}!A${n}:M${n}`,[Array(13).fill("")]);
+    for(const v of V){const n=fila.get(v[12]);if(n)await pon(`${REG}!A${n}:M${n}`,[v]);else nuevas.push(v)}}
+   if(nuevas.length){const a=fin+8;if(a+nuevas.length>1508)throw{code:"lleno"};await pon(`${REG}!A${a}:M${a+nuevas.length-1}`,nuevas)}}
+  if(dd.length){const F=await lee(DIA+"!A6:A405"),fila=new Map();let fin=0;F.forEach((r,i)=>{if(r[0]){fin=i+1;fila.set(fHoja(r[0]),i+6)}});
+   const nuevas=[];for(const[f,d]of dd.sort((a,b)=>a[0]<b[0]?-1:1)){const v=filaDia(f,d),n=fila.get(f);if(n)await ponDia(n,[v]);else nuevas.push(v)}
+   if(nuevas.length){const a=fin+6;if(a+nuevas.length>406)throw{code:"lleno"};await ponDia(a,nuevas)}}
+  for(const[c,L,O]of[["dias",dd,st.D],["sesiones",ss,st.S]])for(const[id,x]of L)if(O[id]===x)guarda(c+"/"+id,{...x,sync:true});
+  st.env=false;st.auto=true;aviso("Guardado en tu documento",3000)
+ }catch(e){st.env=false;st.auto=false;aviso(e.code==="lectura"?"No pude leer el documento, así que no escribí nada en él.":e.code==="lleno"?"La pestaña del documento ya no tiene filas libres.":ERR[e.code]||"No se completó el envío. Intenta de nuevo: no se duplica nada.")}
+ if(tecleando())cab();else pinta()}
+const ponDia=async(a,V)=>{const z=a+V.length-1;await pon(`${DIA}!A${a}:B${z}`,V.map(v=>v[0]));await pon(`${DIA}!D${a}:I${z}`,V.map(v=>v[1]))};
+let td,ts,tm;function aviso(t,ms=9000){st.msg=t;cab();clearTimeout(tm);tm=setTimeout(()=>{st.msg="";cab()},ms)}
+
+/* ---------- progreso ---------- */
+function pintaProg(){pintaSemana();const P=Object.entries(st.D).filter(([,d])=>d.peso).sort((a,b)=>a[0]<b[0]?-1:1),W=new Map();for(const[f,d]of P){const l=lunes(f);(W.get(l)||W.set(l,[]).get(l)).push(d.peso)}
+ const A=[...W].map(([l,v])=>[l,v.reduce((a,b)=>a+b)/v.length,v.length]),ult=A.at(-1),pre=A.at(-2),h=hoy(),d7=Object.entries(st.D).filter(([f])=>f>add(h,-7)&&f<=h).map(x=>x[1]),prom=g=>{const v=d7.map(g).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b)/v.length):null};
+ const z7=d7.map(d=>d.sueno).filter(x=>x!=null),zs=z7.length?n1(z7.reduce((a,b)=>a+b)/z7.length)+" h":"–",k=prom(kcalDe),p=prom(d=>d.p),q=prom(d=>d.pasos),sm=new Set(ses().filter(s=>lunes(s.fecha)===lunes(h)&&s.ej.length).map(s=>s.d)).size;
+ $("big").innerHTML=[[ult?n1(ult[1])+" kg":"–","peso promedio de la semana"+(ult&&pre?` (${ult[1]>pre[1]?"+":""}${n1(ult[1]-pre[1])} kg)`:"")],[k==null?"–":n1(k),"kcal por día, últimos 7 días"],[p==null?"–":p+" g","proteína por día, últimos 7 días"],[q==null?"–":n1(q),"pasos por día, últimos 7 días"],[zs,"sueño por noche, últimos 7 días"],[sm+" de 5","sesiones esta semana"]].map(([a,b])=>`<div><span class="num">${a}</span><small>${b}</small></div>`).join("");
+ const sv=$("chart");sv.style.display=P.length>1?"":"none";$("chn").textContent=P.length>1?"Puntos: cada pesaje. Línea: promedio semanal. Decide con dos o tres semanas de tendencia, no con un solo día.":"La gráfica aparece cuando registres al menos dos pesajes. ";
+ if(P.length>1&&sv.clientWidth){const w=sv.clientWidth,H=220,t0=+mk(P[0][0]),t1=Math.max(+mk(P.at(-1)[0]),t0+12096e5),v=P.map(x=>x[1].peso),lo=Math.floor(Math.min(...v)-.5),hi=Math.ceil(Math.max(...v)+.5),X=f=>44+(+mk(f)-t0)/(t1-t0)*(w-60),Y=q=>12+(hi-q)/(hi-lo)*(H-44),paso=Math.max(1,Math.ceil((hi-lo)/4));let g="";
+  for(let q=lo;q<=hi;q+=paso)g+=`<line x1="44" x2="${w}" y1="${Y(q)}" y2="${Y(q)}" stroke="var(--line)"/><text x="0" y="${Y(q)+5}">${q} kg</text>`;
+  const pt=A.map(([l,m])=>{const f=add(l,3);return[Math.min(w-8,Math.max(44,X(f))),Y(m)]});
+  g+=`<polyline fill="none" stroke="var(--link)" stroke-width="4" stroke-linejoin="round" points="${pt.map(q=>q.join()).join(" ")}"/>`+P.map(([f,d])=>`<circle cx="${X(f)}" cy="${Y(d.peso)}" r="5" fill="var(--yel)" stroke="var(--ink)"/>`).join("")+`<text x="44" y="${H-4}">${corta(P[0][0])}</text><text x="${w-4}" y="${H-4}" text-anchor="end">${corta(iso(new Date(t1)))}</text>`;sv.innerHTML=g}
+ const S=ses(),vis=new Set();$("cargas").innerHTML=RUT.flatMap(r=>r.ej.map(e=>{if(vis.has(e.s))return"";vis.add(e.s);const u=ultima(S,e),f=proxima(r.d,u&&u.fecha>=h?add(u.fecha,1):h),q=plan(e,f,S);return`<div class="cg"><b>${esc(e.s)}</b>Próxima vez: ${q.n} × ${q.r} · ${carga(q.w)}<br><small>${esc(q.por)}${u?". Último, "+corta(u.fecha)+": "+series(u):""}</small></div>`})).join("");
+ $("lista").innerHTML=S.sort((a,b)=>a.fecha<b.fecha?1:-1).slice(0,40).map(s=>`<div class="gs"><div><h3>${RUT[s.d-1].n} · ${corta(s.fecha)}</h3><small>${s.ej.reduce((a,e)=>a+e.sets.length,0)} series en ${s.ej.length} ejercicios${s.sync?"":" · sin enviar"}</small></div><div class="acc" style="margin:0"><button data-abre="${s.fecha}_${s.d}">Abrir</button><button data-borra="${s.fecha}_${s.d}">${st.arm===s.fecha+"_"+s.d?"Toca otra vez para borrar":"Borrar"}</button></div></div>`).join("")||`<p class="aviso">Todavía no hay sesiones. Regístralas en Hoy o tráelas de Strong.</p>`}
+
+/* ---------- navegación ---------- */
+function pinta(){suelta();const act=document.activeElement,sel=act&&act.dataset&&Object.entries(act.dataset).map(([k,v])=>`[data-${k}="${v}"]`).join("");cab();for(const t of["hoy","prog"])$("v-"+t).hidden=st.tab!==t;$("vista").textContent=st.tab==="prog"?"Registro":"Progreso";$("cal").hidden=st.tab==="prog";
+ if(st.tab==="hoy"){pintaDia();pintaSes()}else if(st.tab==="prog"){pintaProg();pintaMetas()}
+ if(sel&&!act.isConnected){const n=document.querySelector(sel);n&&n.focus({preventScroll:true})}}
+const cierra=()=>{const d=st.D[st.fecha]||{};st.ver={a:["peso","pasos","sueno"].some(c=>d[c]==null),b:MAC.some(c=>d[c]==null)}};
+const ve=(f,d=0)=>{suelta();st.fecha=f;st.dsel=d;st.ed=null;cierra();pinta()};
+function suelta(){if(td){clearTimeout(td);td=0;gDia()}if(ts){clearTimeout(ts);ts=0;juntaEj(true)}}
+$("vista").onclick=()=>{suelta();st.tab=st.tab==="prog"?"hoy":"prog";pinta();scrollTo(0,0)};
+const abrePega=v=>{$("pega").hidden=!v;$("pegar").setAttribute("aria-expanded",v)};
+$("prev").onclick=()=>ve(add(st.fecha,-7));$("next").onclick=()=>ve(add(st.fecha,7));$("fecha").onchange=e=>e.target.value&&ve(e.target.value);
+for(const q of["a","b"])$("h-"+q).onclick=()=>{suelta();st.ver[q]=$("s-"+q).hidden;pintaDia()};
+$("dias").onclick=e=>{const b=e.target.closest("[data-dia]");if(b)ve(b.dataset.dia)};
+for(const c of CAMPOS){const q=$("d-"+c);q.addEventListener("input",()=>{clearTimeout(td);td=setTimeout(()=>{td=0;gDia()},700)});q.addEventListener("change",()=>{clearTimeout(td);td=0;gDia()});
+ q.addEventListener("focus",()=>q.select());q.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const n=CAMPOS[CAMPOS.indexOf(c)+1];if(n)$("d-"+n).focus();else q.blur()})}
+$("pegar").onclick=()=>{const v=$("pega").hidden;abrePega(v);if(v)$("txt").focus()};
+$("cual").onchange=e=>{suelta();st.dsel=+e.target.value;st.ed=null;pinta()};
+$("copia").onclick=()=>{suelta();const a=st.D[add(st.fecha,-1)],v={...st.D[st.fecha],sync:false};for(const c of[...MAC,"kcal"])if(a[c]!=null)v[c]=a[c];guarda("dias/"+st.fecha,v);pintaDia()};
+const PLAN="https://docs.google.com/spreadsheets/d/"+SHEET+"/edit#gid=9004";
+const pintaMetas=()=>{for(const k of MAC)$("m-"+k).textContent=st.M[k]||"–";$("m-kcal").textContent=metas().kcal?n1(metas().kcal):"–";if(document.activeElement!==$("m-pasos"))$("m-pasos").value=st.M.pasos||"";
+ $("m-de").innerHTML=WEB?'Los macros se cambian en tu <a href="../nutricion/">app de nutrición</a>.':(st.mm===false?"No pude leer tu documento; estas son las últimas metas guardadas. ":"")+`Los macros se cambian en la <a href="${PLAN}" target="_blank" rel="noopener">hoja Plan</a>.`};
+$("m-pasos").onchange=e=>{guarda("ajustes/metas",{...st.M,pasos:num(e.target.value)||0});pintaMetas();pintaSemana()};
+function metasWeb(){const m=REGISTRO_WEB.metas();if(!m||!st.listo||["p","g","c"].every(k=>m[k]===st.M[k]))return;guarda("ajustes/metas",{...st.M,...m});if(!tecleando())pinta()}
+// Las metas viven en la hoja Plan del constructor; aquí solo queda copia para cuando no hay conexión.
+async function leeMetas(){if(WEB)return metasWeb();if(!st.mcp||!st.db||!st.listo||st.lm)return;st.lm=true;
+ try{const r=(await lee("'Plan'!A6:C6"))[0]||[],[p,g,c]=r.slice(0,3).map(x=>Number(String(x).replace(",",".")));if(![p,g,c].every(x=>x>0&&x<1000))throw 0;
+  st.mm=true;if(p!==st.M.p||g!==st.M.g||c!==st.M.c){guarda("ajustes/metas",{...st.M,p,g,c});if(!tecleando())pinta()}
+ }catch(e){st.mm=false}
+ st.lm=false;if(st.tab==="prog")pintaMetas()}
+$("ses").addEventListener("input",()=>{clearTimeout(ts);ts=setTimeout(()=>{ts=0;juntaEj()},700)});
+$("ses").addEventListener("change",()=>{clearTimeout(ts);ts=0;juntaEj(true)});
+$("ses").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const x=b.dataset;
+ suelta();const abre=(i,foco)=>{st.ed=i;pintaSes();const q=$(foco||"");q&&q.focus()};
+ if(x.ok){const i=+x.ok,ej=RUT[dia()-1].ej[i],p=plan(ej,st.fecha,ses());if(deEj(deSes(),ej))return abre(st.ed===i?null:i);
+  if(p.w===null)return abre(i,"w-"+i+"-0");ponEj(i,Array.from({length:p.n},()=>({w:p.w,r:p.r})),null);pintaSes()}
+ if(x.ed){const i=+x.ed;abre(st.ed===i?null:i)}
+ if(x.quita){ponEj(+x.quita,[]);abre(null)}
+ if(x.mas){const i=+x.mas,c=b.closest(".ej").querySelector(".sets"),k=c.children.length;c.insertAdjacentHTML("beforeend",filaSet(i,k,plan(RUT[dia()-1].ej[i],st.fecha,ses())));b.hidden=k>=3;$("w-"+i+"-"+k).focus()}
+ if(x.x){$("w-"+x.x).value=$("r-"+x.x).value="";juntaEj(true)}});
+$("salud").onclick=()=>{const v=$("atajo").hidden;$("atajo").hidden=!v;$("salud").setAttribute("aria-expanded",v)};
+$("liga").value=PRE+"FECHA-pasos-PASOS-s-SUENO-p-PROTE-g-GRASA-c-CARBO";$("copialiga").onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText($("liga").value)}catch{ok=false;$("liga").select()}$("copialiga").textContent=ok?"Texto copiado":"Cópiala a mano"};
+let tt;$("txt").addEventListener("input",()=>{clearTimeout(tt);tt=setTimeout(revisa,300)});
+$("csv").onchange=async e=>{const f=e.target.files[0];if(f){const t=await f.text();revisa(t);e.target.value="";$("prev-s").scrollIntoView({block:"center"})}};
+$("desde").value="2026-12-01";
+$("prev-s").onclick=e=>{if(e.target.id==="g")importa();if(e.target.id==="g-env"){importa();envia()}};
+$("enviar").onclick=()=>{suelta();envia()};
+$("lista").onclick=e=>{const b=e.target.closest("button");if(!b)return;const id=b.dataset.abre||b.dataset.borra,[f,d]=id.split("_");
+ if(b.dataset.abre){st.tab="hoy";return ve(f,+d)}
+ if(st.arm===id){st.arm="";guarda("sesiones/"+id,{...st.S[id],ej:[],borrada:true,sync:false});pintaProg()}else{st.arm=id;pintaProg();setTimeout(()=>{if(st.arm===id){st.arm="";if(st.tab==="prog")pintaProg()}},5000)}};
+addEventListener("respaldo",()=>aviso("Respaldo guardado.",4000));addEventListener("storage",e=>{if(e.key==="jesus-metas")metasWeb()});
+const ro=new ResizeObserver(()=>{if(st.tab==="prog")pintaProg()});ro.observe(document.body);
+addEventListener("pagehide",suelta);
+addEventListener("visibilitychange",()=>{if(document.hidden)return;leeMetas();if(pend().flat().length)programa(2000)});
+const inicio=x=>{if(x&&x.fecha){Object.assign(st,{fecha:x.fecha,dsel:x.dsel,tab:x.tab==="prog"?"prog":"hoy",ed:x.ed??null});$("txt").value=x.txt||"";abrePega(!!x.txt)}pinta()};
+const hot=window.claude&&window.claude.hot;hot&&hot.snapshot&&hot.snapshot(()=>{suelta();return{fecha:st.fecha,dsel:st.dsel,tab:st.tab,ed:st.ed,txt:$("txt").value}});
+pinta();if(hot&&hot.ready)hot.ready(inicio);else if(hot&&hot.data)inicio(hot.data);
+
+/* ---------- datos ---------- */
+(async()=>{const C=window.claude,usa=n=>C&&C.use?C.use(n).catch(()=>null):null;
+ Promise.resolve(usa("mcp")).then(m=>{st.mcp=m;cab();programa(5000);leeMetas()});
+ const db=await usa("db");if(!db){st.listo=true;pinta();return}st.db=db;
+ let faltan=3;const t=setTimeout(()=>{if(!st.listo){st.falla="No se alcanzan tus datos todavía. Revisa tu conexión.";cab()}},10000);
+ const oye=(q,fn)=>{let v=false;q.onSnapshot(s=>{fn(s);if(!v){v=true;if(!--faltan){st.listo=true;st.falla="";clearTimeout(t);for(const p in cola)vacia(p);cierra();const m=RESPALDO.mensaje();if(m)aviso(m);salud();leeMetas()}}if(tecleando()){cab();if(st.tab==="hoy")pintaDia()}else pinta()},()=>{clearTimeout(t);st.falla="Se perdió la conexión con tus datos. Vuelve a abrir la página.";cab()})};
+ for(const[c,O]of[["dias",st.D],["sesiones",st.S]])oye(db.collection(c),s=>{const hay=new Set(s.docs.map(x=>x.id));for(const x of s.docs)if(!ocupado(c+"/"+x.id))O[x.id]=x.data();for(const k in O)if(!hay.has(k)&&!ocupado(c+"/"+k))delete O[k]});
+ oye(db.doc("ajustes/metas"),s=>{if(s.exists&&!ocupado("ajustes/metas"))st.M={...METAS,...s.data()}});
+ for(const p in cola)vacia(p)})();
+}

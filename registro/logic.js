@@ -1,0 +1,136 @@
+// Rutina, lectura de Strong y reglas de progresión. Sin acceso a la página: se puede probar aparte.
+const SHEET="",ARRANQUE="2026-12-28",NORMAL="2027-01-04";
+// s: nombre en Strong · c: nombre en el constructor · w0/r0: semana de reinicio · w1: carga desde el 4 de enero (0 = peso corporal, null = por encontrar)
+const RUT=[
+{d:1,n:"Pull",dia:"Lunes",ej:[
+ {"s": "T Bar Row", "c": "[S] Chest-Supported T-Bar Row", "n": 3, "lo": 6, "hi": 10, "rir": "1-2", "desc": 180, "w0": null, "r0": 8, "w1": null},
+ {"s": "Lat Pulldown (Cable)", "c": "[A] Medium-Grip Pronated Lat Pulldown", "n": 3, "lo": 8, "hi": 12, "rir": "1-2", "desc": 180, "w0": null, "r0": 10, "w1": null},
+ {"s": "Press Palloff", "c": "[A] Progressive Pallof Press", "n": 2, "lo": 10, "hi": 12, "rir": "1-2", "desc": 90, "w0": null, "r0": 10, "w1": null},
+ {"s": "Cable Crunch", "c": "[S] Cable Crunch", "n": 2, "lo": 8, "hi": 15, "rir": "1-2", "desc": 90, "w0": null, "r0": 10, "w1": null},
+ {"s": "Lateral Raise (Machine)", "c": "[S] Lateral Raise Machine", "n": 3, "lo": 10, "hi": 15, "rir": "1-2", "desc": 90, "w0": null, "r0": 12, "w1": null},
+ {"s": "Incline Curl (Dumbbell)", "c": "[S] Incline Dumbbell Curl", "n": 2, "lo": 8, "hi": 12, "rir": "1-2", "desc": 120, "w0": null, "r0": 10, "w1": null}]},
+{d:2,n:"Cuads",dia:"Martes",ej:[
+ {"s": "Bulgarian Split Squat", "c": "[A] Bulgarian Split Squat (Medium Stance)", "n": 2, "lo": 8, "hi": 10, "rir": "2-3", "desc": 180, "w0": null, "r0": 8, "w1": null},
+ {"s": "Leg Extension (Machine)", "c": "[S] Machine Leg Extension", "n": 3, "lo": 10, "hi": 15, "rir": "1-2", "desc": 120, "w0": null, "r0": 12, "w1": null},
+ {"s": "Seated Leg Curl (Machine)", "c": "[S] Seated Leg Curl", "n": 2, "lo": 8, "hi": 12, "rir": "1-2", "desc": 120, "w0": null, "r0": 12, "w1": null},
+ {"s": "Hip Adductor (Machine)", "c": "[S] Hip Adduction Machine", "n": 2, "lo": 12, "hi": 15, "rir": "1-2", "desc": 90, "w0": null, "r0": 12, "w1": null},
+ {"s": "Calf Press on Leg Press", "c": "[S] Leg Press Calf Raise", "n": 3, "lo": 10, "hi": 15, "rir": "1-2", "desc": 120, "w0": null, "r0": 12, "w1": null}]},
+{d:3,n:"Push",dia:"Miércoles",ej:[
+ {"s": "Knee Raise (Captain's Chair)", "c": "[A] Hanging Knee Raise with Posterior Pelvic Tilt", "n": 2, "lo": 8, "hi": 12, "rir": "1-2", "desc": 90, "w0": null, "r0": 10, "w1": null},
+ {"s": "Chest Press (Machine)", "c": "[S] Converging Machine Chest Press", "n": 2, "lo": 8, "hi": 12, "rir": "1-2", "desc": 180, "w0": null, "r0": 8, "w1": null},
+ {"s": "Incline Bench Press (Dumbbell)", "c": "[A] Incline Dumbbell Press", "n": 2, "lo": 6, "hi": 10, "rir": "1-2", "desc": 180, "w0": null, "r0": 8, "w1": null},
+ {"s": "Pec Deck (Machine)", "c": "[S] Pec Deck", "n": 2, "lo": 10, "hi": 15, "rir": "1-2", "desc": 120, "w0": null, "r0": 12, "w1": null},
+ {"s": "Reverse Fly (Machine)", "c": "[S] Reverse Pec Deck", "n": 2, "lo": 12, "hi": 20, "rir": "1-2", "desc": 90, "w0": null, "r0": 15, "w1": null},
+ {"s": "Pullover En Cable", "c": "[A] Cable Pullover", "n": 2, "lo": 10, "hi": 15, "rir": "1-2", "desc": 120, "w0": null, "r0": 10, "w1": null},
+ {"s": "Triceps Extension (Cable)", "c": "[S] Rope Overhead Triceps Extension", "n": 2, "lo": 10, "hi": 15, "rir": "1-2", "desc": 90, "w0": null, "r0": 12, "w1": null}]},
+{d:4,n:"Isquios",dia:"Viernes",ej:[
+ {"s": "Romanian Deadlift (Barbell)", "c": "[S] Romanian Deadlift", "n": 3, "lo": 6, "hi": 10, "rir": "2-3", "desc": 210, "w0": null, "r0": 8, "w1": null},
+ {"s": "Lying Leg Curl (Machine)", "c": "[A] Lying Leg Curl", "n": 2, "lo": 8, "hi": 12, "rir": "1-2", "desc": 120, "w0": null, "r0": 10, "w1": null},
+ {"s": "Leg Extension (Machine)", "c": "[S] Machine Leg Extension", "n": 3, "lo": 10, "hi": 15, "rir": "1-2", "desc": 120, "w0": null, "r0": 12, "w1": null},
+ {"s": "Hip Adductor (Machine)", "c": "[S] Hip Adduction Machine", "n": 2, "lo": 12, "hi": 15, "rir": "1-2", "desc": 90, "w0": null, "r0": 12, "w1": null},
+ {"s": "Calf Press on Seated Leg Press", "c": "[S] Seated Leg Press Calf Raise", "n": 3, "lo": 10, "hi": 15, "rir": "1-2", "desc": 120, "w0": null, "r0": 12, "w1": null}]},
+{d:5,n:"Upper",dia:"Sábado",ej:[
+ {"s": "Lat Pulldown (Single Arm)", "c": "[S] Single-Arm Cable Pulldown to Hip", "n": 3, "lo": 8, "hi": 12, "rir": "1-2", "desc": 120, "w0": null, "r0": 10, "w1": null},
+ {"s": "Iso-Lateral Row (Machine)", "c": "[S] Single-Arm Chest-Supported Row to Hip", "n": 3, "lo": 8, "hi": 12, "rir": "1-2", "desc": 150, "w0": null, "r0": 8, "w1": null},
+ {"s": "Cable Crunch", "c": "[S] Cable Crunch", "n": 2, "lo": 8, "hi": 15, "rir": "1-2", "desc": 90, "w0": null, "r0": 10, "w1": null},
+ {"s": "Ab Wheel", "c": "[A] Ab Wheel Rollout", "n": 2, "lo": 6, "hi": 12, "rir": "2-3", "desc": 120, "w0": null, "r0": 6, "w1": null},
+ {"s": "Incline Bench Press (Dumbbell)", "c": "[A] Incline Dumbbell Press", "n": 2, "lo": 8, "hi": 12, "rir": "1-2", "desc": 180, "w0": null, "r0": 8, "w1": null},
+ {"s": "Shoulder Press (Plate Loaded)", "c": "[S] Converging Machine Shoulder Press", "n": 2, "lo": 8, "hi": 12, "rir": "1-2", "desc": 150, "w0": null, "r0": 8, "w1": null},
+ {"s": "Lateral Raise (Cable)", "c": "[S] Behind-the-Back Cable Lateral Raise", "n": 2, "lo": 12, "hi": 20, "rir": "1-2", "desc": 90, "w0": null, "r0": 15, "w1": null},
+ {"s": "Reverse Fly (Machine)", "c": "[S] Reverse Pec Deck", "n": 2, "lo": 12, "hi": 20, "rir": "1-2", "desc": 90, "w0": null, "r0": 15, "w1": null}]}];
+const LB=2.2046226;
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const mk=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const add=(s,n)=>{const d=mk(s);d.setDate(d.getDate()+n);return iso(d)};
+const lunes=s=>add(s,-((mk(s).getDay()+6)%7));
+const num=v=>{if(v==null)return null;v=String(v).trim().replace(/\s/g,"");if(!v)return null;
+ if(/,\d{3}\./.test(v))v=v.replace(/,/g,"");else v=v.replace(",",".");const n=Number(v);return Number.isFinite(n)?n:null};
+const diaDe=f=>f<ARRANQUE?0:[0,1,2,3,0,4,5][mk(f).getDay()];
+const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+const TODOS=new Map(RUT.flatMap(r=>r.ej.map(e=>[norm(e.s),e])));
+// Peso leído -> lb. "fix" detecta cargas que se escribieron en lb con la etiqueta kg.
+function aLb(w,u,fix){
+ if(!w)return{w:0};const mult=(x,m,t)=>Math.abs(x-Math.round(x/m)*m)<=t;
+ if(u==="kg"){if(fix&&mult(w,2.5,.001))return{w,fix:true};return{w:Math.round(w*LB*2)/2}}
+ const k=w/LB;if(fix&&(!mult(w,2.5,.001)||w===242.5)&&mult(k,2.5,.03))return{w:Math.round(k*2)/2,fix:true};
+ return{w:Math.round(w*10)/10}}
+const MES={ene:1,jan:1,feb:2,mar:3,abr:4,apr:4,may:5,jun:6,jul:7,ago:8,aug:8,sep:9,oct:10,nov:11,dic:12,dec:12};
+function fechaDe(t){let m;
+ if(m=t.match(/(\d{4})-(\d{2})-(\d{2})/))return m[0];
+ const f=(a,b,c)=>MES[b]&&c>0&&c<32?a+"-"+String(MES[b]).padStart(2,"0")+"-"+String(c).padStart(2,"0"):null;
+ const s=norm(t);
+ if(m=s.match(/\b(\d{1,2}) (?:de )?([a-z]{3})[a-z]* (?:de |del )?(\d{4})/))return f(m[3],m[2],+m[1]);
+ if(m=s.match(/\b([a-z]{3})[a-z]* (\d{1,2}) (\d{4})/))return f(m[3],m[1],+m[2]);
+ return null}
+function filasCsv(t,sep){const R=[];let r=[],c="",q=false;for(let i=0;i<t.length;i++){const x=t[i];
+ if(q){if(x==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=x}
+ else if(x==='"')q=true;else if(x===sep){r.push(c);c=""}else if(x==="\n"){r.push(c);R.push(r);r=[];c=""}else if(x!=="\r")c+=x}
+ if(c||r.length){r.push(c);R.push(r)}return R}
+const diaNombre=n=>{const x=norm(n),r=RUT.find(r=>x.includes(norm(r.n)));return r?r.d:0};
+function agrupa(sets){ // sets: {fecha,nombre,ej,w,r,rir,fix}
+ const S=new Map();for(const s of sets){const k=s.fecha+"|"+s.nombre;if(!S.has(k))S.set(k,{fecha:s.fecha,nombre:s.nombre,ej:new Map()});
+  const E=S.get(k).ej;if(!E.has(s.ej))E.set(s.ej,{s:s.ej,sets:[],rir:null,fix:false});const e=E.get(s.ej);e.sets.push({w:s.w,r:s.r});if(s.rir!=null)e.rir=s.rir;if(s.fix)e.fix=true}
+ return[...S.values()].map(x=>{const ej=[...x.ej.values()];let d=diaNombre(x.nombre);
+  if(!d){let best=0;for(const r of RUT){const n=ej.filter(e=>r.ej.some(y=>norm(y.s)===norm(e.s))).length;if(n>best){best=n;d=r.d}}}
+  return{fecha:x.fecha,d,nombre:x.nombre,ej}}).filter(x=>x.ej.length).sort((a,b)=>a.fecha<b.fecha?1:-1)}
+function leeStrong(t,o={}){const fix=o.fix!==false,u0=o.uni||"lb";t=t.replace(/^\ufeff/,"").replace(/\u00a0/g," ");
+ const cab=t.split("\n")[0];
+ if(/exercise name|nombre del ejercicio/i.test(cab)){
+  const sep=[";","\t",","].map(s=>[cab.split(s).length,s]).sort((a,b)=>b[0]-a[0])[0][1],F=filasCsv(t,sep),h=F.shift().map(norm);
+  const col=(...n)=>h.findIndex(x=>n.some(y=>x===y||x.startsWith(y+" ")));
+  const cF=col("date","fecha"),cN=col("workout name","nombre del entrenamiento"),cE=col("exercise name","nombre del ejercicio"),cS=col("set order","orden"),cW=h.findIndex(x=>/^(weight|peso)( |$)/.test(x)&&!/unit|unidad/.test(x)),cR=col("reps","repeticiones"),cP=col("rpe"),cU=h.findIndex(x=>/unit|unidad/.test(x)&&/weight|peso/.test(x));
+  const uh=/\bkgs?\b/.test(h[cW]||"")?"kg":/\blbs?\b/.test(h[cW]||"")?"lb":u0,sets=[];
+  for(const f of F){if(f.length<3)continue;const ord=(f[cS]||"").trim();if(ord&&!/^(\d+|d|f)$/i.test(ord))continue;const r=num(f[cR]);if(!r)continue;
+   const fe=fechaDe(f[cF]||"");if(!fe||(o.desde&&fe<o.desde))continue;
+   const uf=cU>=0&&f[cU]?(/kg/i.test(f[cU])?"kg":"lb"):uh,a=aLb(num(f[cW])||0,uf,fix),p=cP>=0?num(f[cP]):null;
+   sets.push({fecha:fe,nombre:f[cN]||"Entrenamiento",ej:f[cE].trim(),w:a.w,fix:a.fix,r,rir:p?Math.max(0,10-p):null})}
+  return agrupa(sets)}
+ const sets=[],L=t.split("\n").map(x=>x.trim());let nombre=null,fecha=null,buf=[],ej=null;
+ const re=/^(?:(?:set|serie)\s*)?([a-z]?\d*)\s*[:.)]\s*\+?\s*([\d.,]+)\s*(kg|lbs?)?\s*[×x*]\s*(\d+)(?:.*?@\s*([\d.,]+))?/i,rb=/^(?:set|serie)\s*(\d+)\s*[:.]\s*(\d+)\s*(?:reps?|repeticiones|rep\.)?\s*$/i;
+ for(const l of L){if(!l){if(ej){ej=null;buf=[]}else buf.push("");continue}
+  const m=l.match(re),b=!m&&l.match(rb);
+  if(m||b){if(!ej){ej=[...buf].reverse().find(x=>x&&TODOS.has(norm(x)));
+     if(!ej){while(buf.at(-1)==="")buf.pop();ej=buf.slice(buf.lastIndexOf("")+1)[0]}buf=[]}
+   if(!ej||/^[wcp]/i.test((m||b)[1])||/\[\s*(calentamiento|warm)/i.test(l))continue; // P1, W1, C1: calentamiento
+   if(m){const a=aLb(num(m[2])||0,m[3]?(/kg/i.test(m[3])?"kg":"lb"):u0,fix),p=num(m[5]);sets.push({ej,w:a.w,fix:a.fix,r:+m[4],rir:p?Math.max(0,10-p):null})}
+   else sets.push({ej,w:0,r:+b[2],rir:null});
+   continue}
+  if(/^https?:/.test(l))continue;
+  const f=fechaDe(l);if(!fecha&&f){fecha=f;continue}
+  if(nombre===null){nombre=l;continue}
+  if(ej){ej=null;buf=[]}buf.push(l)}
+ return agrupa(sets.map(s=>({...s,nombre:nombre||"Entrenamiento",fecha:fecha||o.fecha})))}
+// Última vez de un ejercicio antes de una fecha. ses: lista de sesiones guardadas.
+function ultima(ses,e,antes){let b=null;for(const s of ses){if(s.borrada||(antes&&s.fecha>=antes))continue;const x=s.ej.find(y=>norm(y.s)===norm(e.s)&&y.sets.some(z=>z.r));if(x&&(!b||s.fecha>b.fecha))b={fecha:s.fecha,sets:x.sets.filter(z=>z.r),rir:x.rir}}return b}
+const PIERNA=/Leg|Squat|Deadlift|Calf|Adductor/;
+function plan(e,f,ses){
+ if(f<NORMAL)return{n:2,r:e.r0,w:e.w0,rir:"3",por:"Semana de reinicio"};
+ const sem=Math.floor((mk(f)-mk(NORMAL))/6048e5+.01),rir=e.rir==="2-3"||sem<1?"2-3":sem<2?"2":"1-2";
+ const u=ultima(ses,e,f);
+ if(!u||u.fecha<NORMAL){const w=e.w1??(u?u.sets[0].w:null);return{n:e.n,r:e.lo,w,rir,por:w===null?"Encuentra la carga con ese RIR":"Primera semana completa"}}
+ const w=Math.max(...u.sets.map(s=>s.w)),min=Math.min(...u.sets.map(s=>s.r)),inc=PIERNA.test(e.s)&&!/Raise/.test(e.s)?10:5,full=u.sets.length>=e.n;
+ if(w===0)return{n:e.n,r:Math.min(e.hi,min+1),w:0,rir,por:min>=e.hi?"Ya completas el rango: alarga el recorrido o baja más lento":"Busca 1 repetición más"};
+ if(full&&min>=e.hi)return{n:e.n,r:e.lo,w:w+inc,rir,por:"Subes "+inc+" lb: completaste "+e.n+" × "+e.hi};
+ if(min<e.lo)return{n:e.n,r:e.lo,w:Math.max(5,Math.round(w*.95/5)*5),rir,por:"Bajas la carga: quedaste debajo de "+e.lo+" reps"};
+ return{n:e.n,r:Math.min(e.hi,min+1),w,rir,por:"Misma carga, busca 1 repetición más"}}
+// Filas A:M de la pestaña REGISTRO. La columna M lleva una clave para actualizar sin duplicar.
+function filasSesion(id,s){return s.ej.map((x,i)=>{const e=TODOS.get(norm(x.s)),st=x.sets.filter(z=>z.r).slice(0,4);if(!e||!st.length)return null;
+ const f=[s.fecha,s.d,e.c];for(let k=0;k<4;k++)f.push(st[k]?st[k].w??"":"",st[k]?st[k].r:"");return[...f,x.rir??"","app "+id+"_"+i]}).filter(Boolean)}
+const kcalDe=d=>d.kcal??((d.p==null&&d.g==null&&d.c==null)?null:Math.round((d.p||0)*4+(d.g||0)*9+(d.c||0)*4));
+// DIARIO: columnas A:B y D:I. La C (cintura) se anota a mano en el documento y aquí nunca se toca.
+const filaDia=(f,d)=>[[f,d.peso??""],[d.p??"",d.g??"",d.c??"",kcalDe(d)??"",d.pasos??"",d.sueno??""]];
+// El Atajo del iPhone abre la página con #salud-20261228-pasos-8432-s-432-p-160-g-68-c-240 (s = sueño).
+// La duración del sueño puede llegar en segundos, minutos u horas según el iPhone: se distingue por su tamaño.
+const horas=n=>{const h=n>1440?n/3600:n>24?n/60:n;return h<=24?Math.round(h*100)/100:0};
+function leeSalud(h,hoy){h=String(h||"");try{h=decodeURIComponent(h)}catch{}const m=/salud-(?:(\d{4})(\d{2})(\d{2}))?(-.+)$/i.exec(h.replace(/\s/g,"").replace(/[–—]/g,"--"));if(!m)return null;
+ const kg=/-b-(\d{2,3})(?:-(\d))?(?:-|$)/i.exec(m[4]),f=m[1]?m[1]+"-"+m[2]+"-"+m[3]:hoy,v={},n={}; // sin fecha: es de hoy
+ if(f>hoy||f<add(hoy,-31)||iso(mk(f))!==f)return null;
+ for(const[,k0,q]of m[4].matchAll(/-(pasos|kcal|p|g|c|s|w|x|y|i|o|u)-(\d[\d.,:]*)/gi)){const k=k0.toLowerCase(),t=q.split(":").map(Number),x=Math.round(Number(q.replace(/[.,](?=\d{3}(\D|$))/g,"").replace(",",".")));
+  if(k==="x"||k==="y"){n[k]=t.some(z=>z>0)||x>0?1:0;continue} // cuántos registros de sueño (x) y de proteína en 7 días (y) hay en Salud
+  if(k==="i"||k==="o"){n[k]=x||0;continue} // pasos del iPhone y de otras apps
+  if(k==="s"||k==="w"||k==="u"){const h=t.length>1?(t[0]<=24?Math.round((t[0]+t[1]/60+(t[2]||0)/3600)*100)/100:0):x>0?horas(x):0;if(h&&(k==="s"||!v.sueno))v.sueno=h;continue} // w: plan B del sueño
+  if(x>0)v[k]=x}
+ if(!v.pasos&&(n.i||n.o))v.pasos=Math.max(n.i||0,n.o||0); // sin reloj: la fuente más completa, nunca la suma
+ if(kg){const q=+kg[1]+(+kg[2]||0)/10;if(q>=40&&q<=250)v.peso=q}
+ return Object.keys(v).length?{f,v,n}:null}
+if(typeof module!=="undefined")module.exports={leeSalud,filaDia,leeStrong,aLb,plan,filasSesion,RUT,fechaDe,diaDe,lunes,add,norm};

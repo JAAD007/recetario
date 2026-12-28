@@ -4,7 +4,7 @@ const NIVEL={nuevo:"Principiante",medio:"Intermedio",alto:"Avanzado"};
 const META={bajar:"Bajar grasa",recomp:"Recomposición",mantener:"Mantener",subir:"Ganar músculo"};
 const FORM={auto:"Automática",mifflin:"Mifflin 1990",cunningham:"Cunningham 1991 (masa magra)",henry:"Henry 2005",tenhaaf:"Ten Haaf 2014 (deportistas)"};
 const BASE={d:{sexo:"",edad:null,est:null,peso:null,cuello:null,cintura:null,cadera:null,pecho:null,brazoR:null,brazoF:null,muslo:null,nivel:"medio",trab:"oficina",trabH:8,sueno:7,pasos:7000,pd:3,pm:60,cd:0,cm:30},
- m:{obj:"",dif:null,propia:null,form:"auto",real:null,pesoMeta:null},x:{p:null,g:null,pre:"rec",n:3,peso:[1,1,1,1,1,1]},h:[],dz:[],pl:[],ck:null,gs:null,mp:null};
+ m:{obj:"",dif:null,propia:null,form:"auto",real:null,pesoMeta:null},x:{p:null,g:null,pre:"rec",n:3,peso:[1,1,1,1,1,1]},h:[],dz:[],en:[],pl:[],ck:null,gs:null,mp:null};
 const RANGO={edad:[18,90],est:[130,220],peso:[35,250],cuello:[25,65],cintura:[50,200],cadera:[60,200],pecho:[60,200],brazoR:[15,70],brazoF:[15,70],muslo:[30,110]};
 const enR=(k,v)=>Number.isFinite(v)&&v>=RANGO[k][0]&&v<=RANGO[k][1];
 const lim=(x,a,b)=>Math.min(b,Math.max(a,x)),log=Math.log10;
