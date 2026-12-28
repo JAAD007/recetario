@@ -54,9 +54,12 @@ function aplica(q,modo){const S=sombra()||{id:q.id,r:0,s:{}},s=S.s,por={},loc={}
  S.id=q.id;S.r=q.r;const cam=Object.keys(por).filter(a=>por[a].length);for(const a of cam)pon(KS[a],REC[a](lee(KS[a]),por[a]));pon(SO,S);nota();cam.sort((a,b)=>(a==="r")-(b==="r")).forEach(avisaApp);return{cam,cargas}}
 
 /* ---------- conversación con Drive ---------- */
-async function pide(c,cam,S,viva){const T=new AbortController,x=setTimeout(()=>T.abort(),30000);let r,t;
- try{r=await fetch(c.u,{method:"POST",body:JSON.stringify({k:c.k,id:S?S.id:"",r:S?S.r:0,c:cam}),credentials:"omit",referrerPolicy:"no-referrer",signal:T.signal,...(viva?{keepalive:true}:{})});t=await r.text()}catch{throw"red"}finally{clearTimeout(x)}
- let q;try{q=JSON.parse(t)}catch{throw"acceso"}if(!q.ok)throw q.e||"hoja";return q}
+// Si Google manda a iniciar sesión, la página lo bloquea y el navegador lo reporta igual que una falla de internet. Aquí se distingue
+let frenos=0;document.addEventListener("securitypolicyviolation",e=>{if(/connect-src/.test(e.effectiveDirective||e.violatedDirective))frenos++});
+async function causa(u,f0){if(navigator.onLine===false)return"red";const ya=()=>new Promise(r=>setTimeout(()=>r(frenos>f0),60));if(await ya())return"acceso";try{await fetch(u,{mode:"no-cors",credentials:"omit",cache:"no-store"});return"codigo"}catch{return await ya()?"acceso":"red"}}
+async function pide(c,cam,S,viva){const T=new AbortController,x=setTimeout(()=>T.abort(),30000),f0=frenos;let r,t;
+ try{r=await fetch(c.u,{method:"POST",body:JSON.stringify({k:c.k,id:S?S.id:"",r:S?S.r:0,c:cam}),credentials:"omit",referrerPolicy:"no-referrer",signal:T.signal,...(viva?{keepalive:true}:{})});t=await r.text()}catch{clearTimeout(x);throw T.signal.aborted?"lento":await causa(c.u,f0)}finally{clearTimeout(x)}
+ let q;try{q=JSON.parse(t)}catch{throw/accounts\.google|signin|ServiceLogin/i.test(t)?"acceso":"codigo"}if(!q.ok)throw q.e||"hoja";return q}
 let enc=false,otra=false,ult=0,antes=true,falla="",sub=[];const avisa=()=>sub.forEach(f=>{try{f()}catch{}});
 const conCerrojo=fn=>navigator.locks?navigator.locks.request("nube-jesus",{ifAvailable:true},l=>l?fn():"ocupado"):fn();
 const guardaC=x=>{const c=cfg();if(c)pon(CF,{...c,...x})};
@@ -86,7 +89,7 @@ const hay=()=>Object.keys(KS).some(a=>Object.keys(de(a)||{}).length);
 async function revisa(c){const q=await pide(c,{},null);let choca=0,trae=0;const loc={};for(const a in KS)loc[a]=de(a)||{};for(const[p,[,v]]of Object.entries(q.c)){if(v==="null"||!KS[p[0]])continue;trae++;const m=loc[p[0]][p];if(m!==undefined&&can(m)!==v)choca++}return{q,choca,trae}}
 async function conecta(c,modo,q){if(q===undefined)q=(await revisa(c)).q;pon(CF,{u:c.u,k:c.k,ok:0});localStorage.setItem(CL,c.k);localStorage.setItem("rutinas-completa","1");localStorage.removeItem(SO);aplica(q,modo);antes=false;ult=Date.now();detecta();await ciclo();if(falla)throw falla}
 function suelta(){for(const k of[CF,SO])localStorage.removeItem(k);falla="";avisa()}
-const TX={red:"Sin conexión con Google. Tus cambios están guardados aquí y se suben después.",acceso:"Google no dio acceso. Revisa que la aplicación web esté publicada para «Cualquier persona».",clave:"La clave no coincide con la del código que pegaste en Google.",ocupado:"Tu hoja está ocupada. Se vuelve a intentar en un momento.",grande:"Un dato es demasiado grande para subirse.",hoja:"Tu hoja de Google no pudo guardar. Se vuelve a intentar.",texto:"Google no entendió los datos."};
+const TX={red:"No se pudo llegar a Google. Revisa tu internet o si un bloqueador lo impide. Tus cambios están guardados aquí y se suben después.",acceso:"Google pide iniciar sesión. En Apps Script abre Implementar, Administrar implementaciones, el lápiz, y en «Quién tiene acceso» elige «Cualquier persona», no la opción que pide cuenta de Google.",codigo:"Google respondió, pero no encontró el código. Pégalo completo en Apps Script, guárdalo y publica una versión nueva en Implementar, Administrar implementaciones.",lento:"Google tardó demasiado. Se vuelve a intentar.",clave:"La clave no coincide con la del código que pegaste en Google.",ocupado:"Tu hoja está ocupada. Se vuelve a intentar en un momento.",grande:"Un dato es demasiado grande para subirse.",hoja:"Tu hoja de Google no pudo guardar. Se vuelve a intentar.",texto:"Google no entendió los datos."};
 const cuando=()=>{const c=cfg();if(!c||!c.ok)return"";const d=new Date(c.ok),h=new Date();return(d.toDateString()===h.toDateString()?"a las ":"el "+d.toLocaleDateString("es-MX",{day:"numeric",month:"short"})+" a las ")+d.toLocaleTimeString("es-MX",{hour:"numeric",minute:"2-digit"}).replace(/\.$/,"")};
 const frase=()=>!cfg()?"Tus datos se guardan solo en este dispositivo.":falla?TX[falla]||TX.hoja:enc?"Sincronizando…":cuando()?"Sincronizado "+cuando()+".":"Conectado. Falta la primera sincronización.";
 const dias=()=>{const c=cfg();return c&&c.ok?Math.floor((Date.now()-c.ok)/864e5):null};
