@@ -26,6 +26,7 @@ function sugiere(s,r,t,hoy){const w=t.w||t.prom||s.d.peso,o=r.obj,ck=s.ck&&dnum(
  const base=c?c.k:cumple==="si"?r.kcal:null;if(base)g=Math.round((base-t.b*r.dens)/10)*10;const raro=g&&g<Math.max(r.b.v*1.1,r.formula*.8);if(g&&(raro||g>r.b.v*2.8))g=null; // gasto imposible: casi siempre falta comida por anotar
  if(s.d.sueno<7&&r.saldo<-50)extra.push(["Duerme más: con déficit, dormir poco hizo perder menos grasa.",["ned"]]);
  if(ck.ham==="mucha"&&r.saldo<-50)extra.push(["Con mucha hambre puedes hacer una pausa: una semana comiendo en mantenimiento.",["peo"]]);
+ const cansado=ck.ene==="cansado"&&r.saldo<-50;if(cansado)extra.push(["Si te mareas o el cansancio no se quita, consulta a tu médico.",[]]);
  const imc=w/(s.d.est/100)**2,L=-t.pct,cerca=(x,l)=>Math.abs(x-l)<t.epct,ad=k=>Math.max(r.piso,Math.round(k/10)*10),op=(k,t)=>({a:"kcal",k:ad(k),t:`${t||"Cambiar a"} ${n(ad(k))} kcal`}),pasos=()=>({a:"pasos",v:Math.min(s.d.pasos+2000,25000),t:`Caminar ${n(Math.min(s.d.pasos+2000,25000))} pasos`});
  const paso=(meta)=>Math.min(250,Math.max(100,r50(Math.abs(meta-t.b)*r.dens))); // cambio de calorías para llegar al ritmo buscado, entre 100 y 250
  const mant=Math.round((g||r.gasto)/10)*10;
@@ -34,11 +35,12 @@ function sugiere(s,r,t,hoy){const w=t.w||t.prom||s.d.peso,o=r.obj,ck=s.ck&&dnum(
  if(o==="bajar"||o==="recomp"){const max=o==="recomp"?Math.min(.5,r.topeR):r.topeR,min=o==="recomp"?-.1:Math.min(.4,Math.max(.15,-r.ritmo*.7));
   if(L>max+.02){if(cerca(L,max))return S("espera","Vas en el límite, espera una semana",`Bajas ${kg(t.sem)} por semana. Falta un poco más de tiempo para saber si es demasiado.`,[],["gar","ors"]);
    const k=r.kcal+paso(-max*.75/100*w/7);return S("mal","Vas más rápido de lo recomendable",`Bajas ${kg(t.sem)} por semana (${L.toFixed(1)}%). Lo recomendable para ti es hasta ${max}%. Comer un poco más ayuda a cuidar tu músculo.`,[op(k,"Subir a")],["gar","mur","hel"])}
-  if(ck.fza==="baja"){const alto=r.saldo<-525;return S("ojo","Cuida tu fuerza","No quites comida. Revisa primero descanso, sueño y proteína."+(alto?" Tu déficit es alto, así que comer un poco más también ayuda.":""),alto?[op(r.kcal+150,"Subir a")]:[],["mur","bin"])}
+  if(ck.fza==="baja"){const alto=r.saldo<-525;return S("ojo",cansado?"Descansa, no recortes":"Cuida tu fuerza",(cansado?"Bajaron tu energía y tu fuerza: suele ser fatiga. No quites comida; duerme más y baja el esfuerzo una semana en el gimnasio.":"No quites comida. Revisa primero descanso, sueño y proteína.")+(alto?" Tu déficit es alto, así que comer un poco más también ayuda.":""),alto?[op(r.kcal+150,"Subir a")]:[],["mur","bin"])}
   if(L>=min-.02)return S("ok","Vas bien, no cambies nada",o==="recomp"&&Math.abs(L)<.1?"Tu peso está estable, que es lo esperado en recomposición. Fíjate en tu cintura y tu fuerza.":`Bajas ${kg(t.sem)} por semana, dentro de lo recomendable.`,[],o==="recomp"?["mur"]:["gar","hel"]);
   if(cerca(L,min))return S("espera","Aún no es claro, espera una semana",`${L>0?"Bajas "+kg(t.sem)+" por semana, un poco lento":"Tu peso casi no se mueve"}, pero puede ser agua. No ajustes todavía.`,[],["ors","san"]);
   if(!cumple)return S("falta","¿Cumpliste tus calorías?",`${L>.05?"Bajas menos de lo planeado":t.sem>.15?"Tu peso va subiendo":"Tu peso está detenido"}. Antes de sugerirte un cambio necesito saber cómo te fue.`,[],["bur"]);
   if(cumple!=="si")return S("ojo","Primero la constancia",(c?`Comes ${n(c.k)} kcal en promedio y tu meta es ${n(r.kcal)}. `:"")+"No cambies la meta todavía. Cumplirla 2 semanas te dirá si de verdad hace falta.",[],["bur"]);
+  if(cansado)return S("ojo","Descansa antes de ajustar","Vas lento, pero te sientes cansado. No quites comida ni agregues pasos esta semana; duerme mejor y revisa de nuevo en 7 días.",[],["ned"]);
   if(raro)return S("ojo","Revisa cómo anotas tu comida",`Con ${n(base)} kcal al día tu peso debería bajar. Lo más probable es que falte algo por anotar: aceite, bebidas, antojos o fin de semana. No quites comida; pesa y anota todo 2 semanas.`,s.d.pasos<12000?[pasos()]:[],["bur","san"]);
   const O=[];if(s.d.pasos<12000)O.push(pasos());const base2=r.kcal-paso(-Math.min(.6,max*.75)/100*w/7),tope=g?Math.max(base2,g-500):base2;if(tope<=r.kcal-50&&ad(tope)<r.kcal)O.push(op(tope,"Bajar a"));
   return S("lento",t.sem>.15?"Tu peso sube, ajusta una cosa":"Vas lento, ajusta una cosa",(g?`Según tu peso gastas cerca de ${n(g)} kcal. `:"")+(O.length>1?"Elige solo una opción y dale 3 semanas.":O.length?(O[0].a==="pasos"?"Tu meta ya es baja: no quites comida, muévete más.":"Dale 3 semanas al cambio."):"Tu meta y tus pasos ya son exigentes. Haz una pausa en mantenimiento y revisa cómo anotas tu comida."),O.length?O:[op(mant,"Pausa:")],["san","mur"])}
@@ -48,4 +50,8 @@ function sugiere(s,r,t,hoy){const w=t.w||t.prom||s.d.peso,o=r.obj,ck=s.ck&&dnum(
  if(G<.1&&!cerca(G,.1)){if(cumple!=="si")return S(cumple?"ojo":"falta",cumple?"Primero la constancia":"¿Cumpliste tus calorías?",cumple?"No subas la meta todavía. Cúmplela 2 semanas.":"Tu peso no sube. Antes de sugerirte un cambio necesito saber cómo te fue.",[],["bur"]);return S("lento","No estás subiendo","Come un poco más y dale 3 semanas.",[op(r.kcal+paso(max*.6/100*w/7),"Subir a")],["ira"])}
  if(G<.1)return S("espera","Aún no es claro, espera una semana","Tu peso casi no se mueve, pero puede ser agua. No ajustes todavía.",[],["ors"]);
  return S("ok","Vas bien, no cambies nada",`Tu cambio es de ${(t.sem>0?"+":"−")+kg(t.sem)} por semana, dentro de lo recomendable.`,[],["ira"])}
-if(typeof module!=="undefined")module.exports={tendencia,sugiere,pesajes,comido,dnum,dfec};
+function camino(s,r,t){if(r.obj!=="bajar")return null;const w=t.w&&!t.falta?t.w:t.prom||s.d.peso,m=s.m.pesoMeta??pesoSug(s,r);if(!m||m>=w)return null;
+ const ini=pesajes(s)[0],de=ini&&ini.p>m?ini:null,X={...s,d:{...s.d,peso:w}},sem=b=>{if(b>-.02/7)return null;const i=proyecta(X,r,r.kcal-b*r.dens,156).findIndex(x=>x<=m);return i<0?null:i};
+ const R={w,m,falta:w-m,real:!t.falta,ini:de,hecho:de?Math.max(0,de.p-w):0,av:de?Math.min(1,Math.max(0,(de.p-w)/(de.p-m))):0,plan:sem(r.sem/7)};
+ if(R.real){R.sem=sem(t.b);const a=sem(t.b-t.err/7),b=sem(t.b+t.err/7);R.min=a;R.max=b}else R.sem=R.plan;return R}
+if(typeof module!=="undefined")module.exports={camino,tendencia,sugiere,pesajes,comido,dnum,dfec};

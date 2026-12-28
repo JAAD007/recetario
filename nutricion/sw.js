@@ -1,6 +1,6 @@
 // Primero la red, para mostrar siempre la última versión. Si no hay conexión, usa la copia guardada.
-const COPIA='nutricion-4e0c6998a4';
-const ARCHIVOS=['./',...['web','calculo','tendencia','app'].map(f=>f+'.js?v=4e0c6998a4'),'manifest.webmanifest','icono-180.png','icono-192.png'];
+const COPIA='nutricion-a089ca3681';
+const ARCHIVOS=['./',...['web','calculo','tendencia','app'].map(f=>f+'.js?v=a089ca3681'),'manifest.webmanifest','icono-180.png','icono-192.png'];
 self.addEventListener('install',ev=>{self.skipWaiting();ev.waitUntil(caches.open(COPIA).then(c=>c.addAll(ARCHIVOS.map(f=>new Request(f,{cache:'reload'})))))});
 self.addEventListener('activate',ev=>ev.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('nutricion-')&&k!==COPIA).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',ev=>{
