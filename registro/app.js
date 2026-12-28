@@ -89,7 +89,7 @@ function pintaSes(){const d=dia(),box=$("ses");$("cual").innerHTML=(d?"":`<optio
    <div class="acc"><label>RIR final<input inputmode="numeric" id="rir-${i}" value="${x&&x.rir!=null?x.rir:""}"></label><button data-mas="${i}"${n>=4?" hidden":""}>Otra serie</button>${x?`<button data-quita="${i}">Quitar</button>`:""}</div></div>`}
   return`<div class="ej" data-i="${i}">${cabEj(e,i,p,x)}${ed}</div>`}).join("")+(extra.length?`<p class="aviso">También guardado: ${extra.map(x=>esc(x.s)+" ("+series(x)+")").join("; ")}. ${WEB?"No está en la rutina de este día.":"No está en la rutina, así que no va al documento."}</p>`:"");cuenta()}
 const cuenta=()=>{const r=RUT[dia()-1],s=deSes();const n=r.ej.filter(e=>deEj(s,e)).length,t=r.ej.length;$("e-c").textContent=n===t?"✓ Listo":n+" de "+t+" hechos";$("pista").hidden=n>0};
-const filaSet=(i,k,p,z)=>`<div class="set"><span class="num">${k+1}</span><input inputmode="decimal" id="w-${i}-${k}" aria-label="Carga en lb, serie ${k+1}" placeholder="${p.w?p.w+" lb":p.w===0?"corporal":"lb"}" value="${z&&z.w?z.w:""}"><span class="por" aria-hidden="true">×</span><input inputmode="numeric" id="r-${i}-${k}" aria-label="Repeticiones, serie ${k+1}" placeholder="${p.r} reps" value="${z?z.r:""}"><button data-x="${i}-${k}" aria-label="Borrar serie ${k+1}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13M10 11v5.500M14 11v5.500"/></svg></button></div>`;
+const filaSet=(i,k,p,z)=>`<div class="set${k>=p.n?" extra":""}"><span class="num">${k+1}</span><input inputmode="decimal" id="w-${i}-${k}" aria-label="Carga en lb, serie ${k+1}" placeholder="${p.w?p.w+" lb":p.w===0?"corporal":"lb"}" value="${z&&z.w?z.w:""}"><span class="por" aria-hidden="true">×</span><input inputmode="numeric" id="r-${i}-${k}" aria-label="Repeticiones, serie ${k+1}" placeholder="${p.r} reps" value="${z?z.r:""}"><button data-x="${i}-${k}" aria-label="Borrar serie ${k+1}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13M10 11v5.500M14 11v5.500"/></svg></button></div>`;
 // Guarda un ejercicio de la sesión abierta. sets vacío = quitarlo.
 function ponEj(i,sets,rir){const d=dia(),e=RUT[d-1].ej[i],id=idSes(),v=st.S[id],s=deSes(),x=deEj(s,e);
  if(!sets.length&&!x)return;if(x&&JSON.stringify([x.sets,x.rir??null])===JSON.stringify([sets,rir??null]))return;
@@ -192,7 +192,9 @@ $("ses").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
  if(x.ed){const i=+x.ed;abre(st.ed===i?null:i)}
  if(x.quita){ponEj(+x.quita,[]);abre(null)}
  if(x.mas){const i=+x.mas,c=b.closest(".ej").querySelector(".sets"),k=c.children.length;c.insertAdjacentHTML("beforeend",filaSet(i,k,plan(RUT[dia()-1].ej[i],st.fecha,ses())));b.hidden=k>=3;$("w-"+i+"-"+k).focus()}
- if(x.x){$("w-"+x.x).value=$("r-"+x.x).value="";juntaEj(true)}});
+ if(x.x){ // quita la serie y recorre las demás; nunca quedan menos renglones que los del plan
+  const[i,k]=x.x.split("-").map(Number),ej=b.closest(".ej"),c=ej.querySelector(".sets"),p=plan(RUT[dia()-1].ej[i],st.fecha,ses()),V=[...c.children].map((_,j)=>({w:$("w-"+i+"-"+j).value,r:$("r-"+i+"-"+j).value}));
+  V.splice(k,1);while(V.length<p.n)V.push(null);c.innerHTML=V.map((z,j)=>filaSet(i,j,p,z)).join("");ej.querySelector("[data-mas]").hidden=V.length>=4;juntaEj()}});
 $("salud").onclick=()=>{const v=$("atajo").hidden;$("atajo").hidden=!v;$("salud").setAttribute("aria-expanded",v)};
 $("liga").value=PRE+"FECHA-pasos-PASOS-s-SUENO-p-PROTE-g-GRASA-c-CARBO";$("copialiga").onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText($("liga").value)}catch{ok=false;$("liga").select()}$("copialiga").textContent=ok?"Texto copiado":"Cópiala a mano"};
 let tt;$("txt").addEventListener("input",()=>{clearTimeout(tt);tt=setTimeout(revisa,300)});
