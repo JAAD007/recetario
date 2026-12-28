@@ -221,10 +221,13 @@ $("dlg").addEventListener("close",()=>pinta());document.addEventListener("visibi
 
 /* ---------- inicio ---------- */
 try{const l=JSON.parse(localStorage.getItem(LOCAL)||"{}");st.R=l.R||{};st.pend=l.pend||{};st.T=l.T||null}catch{}
+// Cambio pedido por Jesús el 28 de diciembre: la rutina completa pasa a ser la actual. Se aplica una sola vez
+function cambia(){const K="rutinas-completa",c=st.R["cloud-jesus"];try{if(!WEB||!c||localStorage.getItem(K))return;for(const id in st.R)if(st.R[id].uso&&id!=="cloud-jesus")st.R[id]={...st.R[id],uso:false,mod:Date.now()};st.R["cloud-jesus"]={...c,uso:true,nota:c.nota==="Desde el 4 de enero"?"Desde el 28 de diciembre":c.nota,mod:Date.now()};local();localStorage.setItem(K,"1")}catch{}}
+cambia();
 const vuelve=s=>{if(s&&s.v){Object.assign(st,{v:s.v,id:s.id,d:s.d,tab:s.tab,f:s.f||st.f,T:s.T||st.T});if(st.v==="entrena"&&!st.T)st.v="home"}pinta();reloj()};
 const hot=window.claude&&window.claude.hot;hot&&hot.snapshot&&hot.snapshot(()=>({v:st.v,id:st.id,d:st.d,tab:st.tab,f:st.f,T:st.T}));
 pinta();if(hot&&hot.ready)hot.ready(vuelve);
-if(WEB){const re=()=>{const a=document.activeElement;if(!$("dlg").open&&!(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)))pinta()};const relee=()=>{try{const l=JSON.parse(localStorage.getItem(LOCAL)||"{}");st.R=l.R||{};st.pend=l.pend||{};st.T=l.T||null}catch{}re()};ENLACE.oye(relee);addEventListener("storage",e=>{if(e.key===LOCAL)relee()})}
+if(WEB){const re=()=>{const a=document.activeElement;if(!$("dlg").open&&!(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)))pinta()};const relee=()=>{try{const l=JSON.parse(localStorage.getItem(LOCAL)||"{}");st.R=l.R||{};st.pend=l.pend||{};st.T=l.T||null}catch{}cambia();re()};ENLACE.oye(relee);addEventListener("storage",e=>{if(e.key===LOCAL)relee()})}
 (async()=>{const C=window.claude;if(!C||!C.use){st.nube="local";return pinta()}
  C.use("mcp").then(m=>{st.mcp=m});const t=setTimeout(()=>{if(!st.listo){st.nube="falla";if(st.v==="home")pinta()}},12000);
  const db=await C.use("db");if(!db){clearTimeout(t);st.nube="local";return pinta()}st.db=db;

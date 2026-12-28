@@ -1,6 +1,6 @@
 // Rutina, lectura de Strong y reglas de progresión. Sin acceso a la página: se puede probar aparte.
-const SHEET="",ARRANQUE="2026-12-28",NORMAL="2027-01-04";
-// s: nombre en Strong · c: nombre en el constructor · w0/r0: semana de reinicio · w1: carga desde el 4 de enero (0 = peso corporal, null = por encontrar)
+const SHEET="",ARRANQUE="2026-12-28",NORMAL="2026-12-28";
+// s: nombre en Strong · c: nombre en el constructor · w0/r0: semana de reinicio · w1: carga de la rutina completa, en uso desde el 28 de diciembre (0 = peso corporal, null = por encontrar)
 const RUT=[
 {d:1,n:"Pull",dia:"Lunes",ej:[
  {"s": "T Bar Row", "c": "[S] Chest-Supported T-Bar Row", "n": 3, "lo": 6, "hi": 10, "rir": "1-2", "desc": 180, "w0": null, "r0": 8, "w1": null},
