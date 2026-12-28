@@ -71,7 +71,7 @@ function pintaSemana(){const F=semana(),K=["c","g","p","kcal"],V=(f,c)=>c==="kca
 const PRE=(WEB?location.origin+location.pathname:"")+"#salud-";
 function salud(pegado){if(!st.db||!st.listo)return;const pega=typeof pegado==="string",h=pega?pegado.trim():location.hash,R=leeSalud(h,hoy());
  if(!R){if(/salud/i.test(h)||pega&&h)aviso("Llegó un texto de Salud, pero no lo pude leer: "+h.slice(-90));return}
- suelta();const a=st.D[R.f]||{};if(!pega&&Object.values(st.D).some(d=>d.auto&&d.auto.de===huella(h))){if(WEB){limpiaLiga();aviso("Esos datos ya estaban guardados.",4000)}return}llena(R.f,R.v,h,pega,R.cardio);if(!pega)limpiaLiga();st.fecha=R.f;st.dsel=0;st.ed=null;st.tab="hoy";cierra();pinta();const y=Object.keys(R.v),com=y.some(c=>MAC.includes(c)||c==="kcal"),si=[y.includes("peso")&&"peso",y.includes("pasos")&&"pasos",y.includes("sueno")&&"sueño",com&&"comida",R.cardio&&R.cardio.length&&"cardio"].filter(Boolean),no=[!y.includes("pasos")&&"pasos",!y.includes("sueno")&&(R.n.x>0?"sueño (Salud tiene registros, pero ninguno de tiempo dormido)":"sueño"),!com&&(R.n.y==null?"comida":R.n.y>0?"comida de hoy (sí hay de otros días)":"comida (Salud no tiene proteína en 7 días)")].filter(Boolean);
+ suelta();const a=st.D[R.f]||{};if(!pega&&Object.values(st.D).some(d=>d.auto&&d.auto.de===huella(h))){if(WEB){limpiaLiga();aviso("Esos datos ya estaban guardados.",4000)}return}llena(R.f,R.v,h,pega,R.cardio);for(const f in R.otros)llena(f,{},null,pega,R.otros[f]);if(!pega)limpiaLiga();st.fecha=R.f;st.dsel=0;st.ed=null;st.tab="hoy";cierra();pinta();const y=Object.keys(R.v),com=y.some(c=>MAC.includes(c)||c==="kcal"),si=[y.includes("peso")&&"peso",y.includes("pasos")&&"pasos",y.includes("sueno")&&"sueño",com&&"comida",(R.cardio&&R.cardio.length||Object.keys(R.otros).length)&&"cardio"].filter(Boolean),no=[!y.includes("pasos")&&"pasos",!y.includes("sueno")&&(R.n.x>0?"sueño (Salud tiene registros, pero ninguno de tiempo dormido)":"sueño"),!com&&(R.n.y==null?"comida":R.n.y>0?"comida de hoy (sí hay de otros días)":"comida (Salud no tiene proteína en 7 días)")].filter(Boolean);
  aviso("Salud: "+(si.length===1&&si[0]!=="pasos"?"llegó ":"llegaron ")+si.join(", ")+(no.length?". Sin datos: "+no.join(", "):""))}
 const limpiaLiga=()=>{if(WEB)history.replaceState(null,"",location.pathname)};
 addEventListener("hashchange",()=>salud());
@@ -79,7 +79,7 @@ $("pega-s").addEventListener("input",e=>{clearTimeout(st.tp);st.tp=setTimeout(()
 // Solo llena lo vacío o lo que ya venía de Salud; nunca pisa lo que escribiste.
 function llena(f,V,de,pega,K){const a=st.D[f]||{},v={...a,auto:{...a.auto},sync:false};let n=0;if(de){v.auto.de=huella(de);v.auto.via=pega?"pega":"liga"}
  for(const c in V)if((a[c]==null||(a.auto&&a.auto[c]===a[c]))&&a[c]!==V[c]){v[c]=v.auto[c]=V[c];n++}
- if(K&&K.length)v.cardio=uneCardio(a.cardio,K);
+ if(K&&K.length){v.cardio=uneCardio(a.cardio,K);if(JSON.stringify(v.cardio)!==JSON.stringify(a.cardio))n++}
  if(n||de)guarda("dias/"+f,v);return n}
 
 /* ---------- sesión del día ---------- */

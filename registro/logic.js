@@ -124,7 +124,7 @@ const filaDia=(f,d)=>[[f,d.peso??""],[d.p??"",d.g??"",d.c??"",kcalDe(d)??"",d.pa
 const horas=n=>{const h=n>1440?n/3600:n>24?n/60:n;return h<=24?Math.round(h*100)/100:0};
 // Cardio del Apple Watch: "tipo|duración" por entrenamiento, separados por ; o por renglón. Las pesas y los estiramientos no cuentan.
 const NOCARDIO=/fuerza|strength|pesas|weight|core|abdom|flexib|estira|stretch|yoga|pilates|mente|mind|enfria|cool ?down|calenta|preparaci/i,
- TIPOS=[[/camin|walk/i,"Caminata"],[/corr|run|carrera/i,"Correr"],[/el[ií]pt|ellipt/i,"Elíptica"],[/bici|cicl|cycl|bike|spin/i,"Bicicleta"],[/escal[oó]n|escalera|stair|step/i,"Escaladora"],[/remo|row/i,"Remo"],[/nata|nado|swim/i,"Natación"],[/hiit|interval/i,"HIIT"],[/cuerda|rope/i,"Cuerda"],[/sender|hik/i,"Senderismo"]];
+ TIPOS=[[/camin|walk/i,"Caminata"],[/corr|run|carrera/i,"Correr"],[/el[ií]pt|ellipt/i,"Elíptica"],[/bici|cicl|cycl|bike|spin/i,"Bicicleta"],[/escal[oó]n|escalera|stair|step/i,"Escaladora"],[/remo|row/i,"Remo"],[/nata|nado|swim/i,"Natación"],[/hiit|interval/i,"HIIT"],[/cuerda|rope/i,"Cuerda"],[/sender|hik/i,"Senderismo"],[/danc|baile/i,"Baile"],[/mixed cardio|cardio mixto/i,"Cardio mixto"],[/^(other|otro)$/i,"Otro"]];
 const tipoC=t=>{t=String(t||"").replace(/\s+/g," ").trim().slice(0,40);const x=TIPOS.find(([r])=>r.test(t));return x?x[1]:t?t[0].toUpperCase()+t.slice(1):"Otro"};
 // Acepta 0:45:12, 45:12, "45 min", "1 h 5 min", segundos o minutos sueltos. Devuelve minutos
 function duraC(x){x=String(x??"").trim().toLowerCase();if(!x)return 0;const n=v=>Number(String(v).replace(/,(?=\d{3}(\D|$))/g,"").replace(",","."))||0;let m;
@@ -132,12 +132,17 @@ function duraC(x){x=String(x??"").trim().toLowerCase();if(!x)return 0;const n=v=
  else if(/[a-z]/.test(x)){const u=r=>{const q=x.match(r);return q?n(q[1]):0};m=u(/([\d.,]+)\s*h/)*60+u(/([\d.,]+)\s*m/)+u(/([\d.,]+)\s*s/)/60}
  else{const v=n(x);m=v>300?v/60:v}
  m=Math.round(m);return m>=1&&m<=600?m:0}
-const leeCardio=t=>String(t||"").split(/[;\n]+/).map(l=>l.split("|")).filter(p=>p.length>1&&!NOCARDIO.test(p[0])).map(p=>({t:tipoC(p[0]),m:duraC(p[1]),de:"atajo"})).filter(c=>c.m).slice(0,8);
+// Hora del reloj: 202612281830, o con a. m./p. m. si el iPhone usa 12 horas. Devuelve [día, minutos desde 1970]
+const horaC=x=>{const m=/^(\d{4})(\d{2})(\d{2})(\d{1,2}?)(\d{2})([ap])?m?$/.exec(String(x||"").toLowerCase().replace(/[^0-9apm]/g,""));if(!m)return null;let h=+m[4];if(m[6])h=h%12+(m[6]==="p"?12:0);const f=m[1]+"-"+m[2]+"-"+m[3];return h>23||+m[5]>59||iso(mk(f))!==f?null:[f,Date.UTC(+m[1],m[2]-1,+m[3],h,+m[5])/6e4]};
+// Cada renglón: "tipo|inicio|fin" (con su día) o "tipo|duración". La misma sesión guardada por dos apps cuenta una vez: queda la más larga.
+const leeCardio=t=>{const L=[];for(const p of String(t||"").split(/[;\n]+/).map(l=>l.split("|").map(z=>z.trim()))){if(p.length<2||NOCARDIO.test(p[0]))continue;if(p.length<3){const m=duraC(p[1]);if(m)L.push({t:tipoC(p[0]),m,de:"atajo"});continue}
+  const a=horaC(p[1]),b=horaC(p[2]);if(!a||!b)continue;const m=b[1]-a[1];if(m<1||m>600)continue;L.push({t:tipoC(p[0]),m,de:"atajo",f:a[0],a:a[1],b:b[1]})}
+ return L.filter((c,i)=>c.a==null||!L.some((d,k)=>k!==i&&d.a!=null&&Math.min(c.b,d.b)-Math.max(c.a,d.a)>c.m/2&&(d.m>c.m||d.m===c.m&&k<i))).sort((x,y)=>(x.a||0)-(y.a||0)).map(({t,m,de,f})=>f?{t,m,de,f}:{t,m,de})};
 // Lo del reloj sustituye a lo que mandó antes; lo escrito a mano se queda, salvo que sea la misma sesión
 const uneCardio=(a,n)=>{const q=[...n];return[...(a||[]).filter(c=>{if(c.de==="atajo")return false;const i=q.findIndex(x=>x.t===c.t&&Math.abs(x.m-c.m)<=5);if(i<0)return true;q.splice(i,1);return false}),...n]};
 // Huella corta de lo recibido, para no guardar dos veces lo mismo
 const huella=h=>{if(h.length<=220)return h;let x=5381;for(let i=0;i<h.length;i++)x=(x*33^h.charCodeAt(i))>>>0;return h.slice(0,200)+"~"+x.toString(36)};
-function leeSalud(h,hoy){h=String(h||"");try{h=decodeURIComponent(h)}catch{}const ik=h.search(/-k-/i),cardio=ik<0?null:leeCardio(h.slice(ik+3));if(ik>=0)h=h.slice(0,ik)+"-";const m=/salud-(?:(\d{4})(\d{2})(\d{2}))?(-.+)$/i.exec(h.replace(/\s/g,"").replace(/[–—]/g,"--"));if(!m)return null;
+function leeSalud(h,hoy){h=String(h||"");for(let i=0;i<2&&/%[0-9a-f]{2}/i.test(h);i++)try{h=decodeURIComponent(h)}catch{break}const ik=h.search(/-k-/i),todo=ik<0?null:leeCardio(h.slice(ik+3));if(ik>=0)h=h.slice(0,ik)+"-";const m=/salud-(?:(\d{4})(\d{2})(\d{2}))?(-.+)$/i.exec(h.replace(/\s/g,"").replace(/[–—]/g,"--"));if(!m)return null;
  const kg=/-b-(\d{2,3})(?:-(\d))?(?:-|$)/i.exec(m[4]),f=m[1]?m[1]+"-"+m[2]+"-"+m[3]:hoy,v={},n={}; // sin fecha: es de hoy
  if(f>hoy||f<add(hoy,-31)||iso(mk(f))!==f)return null;
  for(const[,k0,q]of m[4].matchAll(/-(pasos|kcal|p|g|c|s|w|x|y|i|o|u)-(\d[\d.,:]*)/gi)){const k=k0.toLowerCase(),t=q.split(":").map(Number),x=Math.round(Number(q.replace(/[.,](?=\d{3}(\D|$))/g,"").replace(",",".")));
@@ -147,5 +152,7 @@ function leeSalud(h,hoy){h=String(h||"");try{h=decodeURIComponent(h)}catch{}cons
   if(x>0)v[k]=x}
  if(!v.pasos&&(n.i||n.o))v.pasos=Math.max(n.i||0,n.o||0); // sin reloj: la fuente más completa, nunca la suma
  if(kg){const q=+kg[1]+(+kg[2]||0)/10;if(q>=40&&q<=250)v.peso=q}
- return Object.keys(v).length||cardio&&cardio.length?{f,v,n,cardio}:null}
-if(typeof module!=="undefined")module.exports={leeCardio,duraC,uneCardio,huella,leeSalud,filaDia,leeStrong,aLb,plan,filasSesion,RUT,fechaDe,diaDe,lunes,add,norm};
+ // Cada sesión va a su día; solo se aceptan las de la última semana
+ const solo=c=>({t:c.t,m:c.m,de:c.de}),cardio=todo&&todo.filter(c=>(c.f||f)===f).slice(0,8).map(solo),otros={};for(const c of todo||[])if(c.f&&c.f!==f&&c.f<=hoy&&c.f>=add(hoy,-7))(otros[c.f]=otros[c.f]||[]).push(solo(c));
+ return Object.keys(v).length||todo&&todo.length?{f,v,n,cardio,otros}:null}
+if(typeof module!=="undefined")module.exports={horaC,leeCardio,duraC,uneCardio,huella,leeSalud,filaDia,leeStrong,aLb,plan,filasSesion,RUT,fechaDe,diaDe,lunes,add,norm};
