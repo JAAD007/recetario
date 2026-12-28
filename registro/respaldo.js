@@ -11,7 +11,7 @@ function limpiaR(o){o=ob(o);const S={dias:{},sesiones:{},ajustes:{}};for(const[f
  const A=ob(o.ajustes),M=ob(A.metas),G=ob(A.cargas);if(Object.keys(M).length){S.ajustes.metas={};for(const c of["p","g","c","pasos"])if(nu(M[c])!==null)S.ajustes.metas[c]=+M[c]}if(Object.keys(G).length){S.ajustes.cargas={};for(const k in G)if(/^[1-5]_\d$/.test(k)&&Array.isArray(G[k]))S.ajustes.cargas[k]=[nu(G[k][0]),nu(G[k][1])]}return S}
 const tieneN=n=>{const d=ob(ob(ob(n).S).d);return d.peso>0&&d.edad>0&&d.est>0};
 const cuenta=D=>{const r=limpiaR(D[R]);return{d:Object.keys(r.dias).length,s:Object.values(r.sesiones).filter(s=>!s.borrada).length,n:tieneN(D[N]),u:Object.keys(ob(ob(D[U]).R)).length,c:!!D[C]}};
-const dice=q=>[pl(q.d,"día","días"),pl(q.s,"entrenamiento","entrenamientos"),q.n&&"tu plan de nutrición",q.u&&pl(q.u,"rutina","rutinas"),q.c&&"tu recetario"].filter(Boolean).join(", ");
+const dice=q=>[q.d&&pl(q.d,"día","días"),q.s&&pl(q.s,"entrenamiento","entrenamientos"),q.n&&"tu plan de nutrición",q.u&&pl(q.u,"rutina","rutinas"),q.c&&"tu recetario"].filter(Boolean).join(", ");
 const aqui=()=>{const q=cuenta({[R]:lee(R),[N]:lee(N),[U]:lee(U)});return{...q,vacio:!q.d&&!q.s&&!q.n&&!q.u}};
 function trae(todo){const D=arch.datos,pon=[],L={r:limpiaR(lee(R)),n:lee(N),u:ob(lee(U))},F=limpiaR(D[R]);
  if(D[R]){const r=todo?F:{dias:{...F.dias},sesiones:{...F.sesiones,...L.r.sesiones},ajustes:{...F.ajustes,...L.r.ajustes}};if(!todo)for(const f in L.r.dias)r.dias[f]={...F.dias[f],...L.r.dias[f]};pon.push([R,r])}
@@ -19,7 +19,8 @@ function trae(todo){const D=arch.datos,pon=[],L={r:limpiaR(lee(R)),n:lee(N),u:ob
  if(ob(D[U]).R){const A=ob(D[U].R),B=ob(L.u.R),r=todo?A:{...A};if(!todo)for(const k in B)if(!r[k]||(B[k].mod||0)>=(r[k].mod||0))r[k]=B[k];pon.push([U,{R:r,pend:{},T:todo?null:L.u.T||null}])}
  if(D[C]&&(todo||!localStorage.getItem(C)))pon.push([C,D[C]]);
  const antes={};for(const k of[R,N,U,C,"jesus-metas"])antes[k]=localStorage.getItem(k);
- try{localStorage.setItem(ANT,JSON.stringify({antes}));if(D[N])localStorage.removeItem("jesus-metas");for(const[k,v]of pon)localStorage.setItem(k,JSON.stringify(v));localStorage.setItem(ANT,JSON.stringify({antes,dia:hoy(),tras:localStorage.getItem(R)}))}
+ try{localStorage.setItem(ANT,JSON.stringify({antes}));if(D[N])localStorage.removeItem("jesus-metas");pon.sort((a,b)=>(a[0]===R)-(b[0]===R)); // Registro va al final: su aviso hace que Nutrición escriba, y para entonces ya debe ver lo nuevo
+  for(const[k,v]of pon)localStorage.setItem(k,JSON.stringify(v));localStorage.setItem(ANT,JSON.stringify({antes,dia:hoy(),tras:localStorage.getItem(R)}))}
  catch{for(const k in antes)antes[k]===null?localStorage.removeItem(k):localStorage.setItem(k,antes[k]);msg="No cupo en este dispositivo. No cambié nada.";return pinta()}
  try{sessionStorage.setItem("respaldo-msg","Listo: traje "+dice(cuenta(D))+".")}catch{}location.replace(location.pathname)}
 // Deshacer solo sirve el mismo día y si no has registrado nada después
@@ -34,9 +35,10 @@ async function abre(f){arch=null;msg="";if(f){try{const o=JSON.parse(await f.tex
 const edad=()=>{const u=localStorage.getItem(ULT);return FE.test(u||"")?dn(hoy())-dn(u):null};
 function toca(D,S){const n=Object.keys(D).length+Object.keys(S).length,e=edad();return n<3?"":e===null?"Todavía no tienes un respaldo.":e>=7?`Tu último respaldo fue hace ${e} días.`:""}
 const archivo=t=>`<label class="btn ancho">${t}<input type="file" data-arch accept=".json,application/json,text/plain"></label>`;
-function pinta(){const e=edad(),v=aqui().vacio;
- $("respaldo").innerHTML=`<p>${e===null?"Tus datos viven solo en este navegador. Guarda una copia cada semana en Archivos o iCloud.":e===0?"Tu último respaldo es de hoy.":`Tu último respaldo fue hace ${pl(e,"día","días")}.`}</p><button class="pri ancho" data-r="saca">Guardar respaldo</button>${archivo("Traer respaldo")}${arch&&!v?`<div class="aviso"><p>El archivo trae ${dice(cuenta(arch.datos))}.</p><button class="ancho" data-r="suma">Agregar lo que falta aquí</button><button class="ancho" data-r="todo">Reemplazar todo</button></div>`:""}${msg?`<p class="aviso" role="status">${msg}</p>`:""}${puede()?'<button class="ancho" data-r="deshaz">Deshacer lo último que traje</button>':""}`;
- $("primera").hidden=!v;$("primera").innerHTML=v?`<div class="aviso"><b>¿Ya tienes un respaldo?</b> Tráelo para empezar con tu plan, tus cargas y tus días anteriores.${archivo("Traer respaldo")}${msg?`<p role="status">${msg}</p>`:""}</div>`:"";
+const elige=()=>arch&&!aqui().vacio?`<div class="aviso elige"><p>El archivo trae ${dice(cuenta(arch.datos))}. En este navegador ya hay ${dice(aqui())}.</p><button class="ancho" data-r="suma">Agregar lo que falta aquí</button><button class="ancho" data-r="todo">Reemplazar todo</button></div>`:"";
+function pinta(){const e=edad(),q=aqui(),v=!q.d&&!q.s;
+ $("respaldo").innerHTML=`<p>${e===null?"Tus datos viven solo en este navegador. Guarda una copia cada semana en Archivos o iCloud.":e===0?"Tu último respaldo es de hoy.":`Tu último respaldo fue hace ${pl(e,"día","días")}.`}</p><button class="pri ancho" data-r="saca">Guardar respaldo</button>${archivo("Traer respaldo")}${elige()}${msg?`<p class="aviso" role="status">${msg}</p>`:""}${puede()?'<button class="ancho" data-r="deshaz">Deshacer lo último que traje</button>':""}`;
+ $("primera").hidden=!v;$("primera").innerHTML=v?`<div class="aviso"><b>¿Ya tienes un respaldo?</b> Tráelo para empezar con tu plan, tus cargas y tus días anteriores.${archivo("Traer respaldo")}${elige()}${msg?`<p role="status">${msg}</p>`:""}</div>`:"";
  $("icono").hidden=!ENLACE.icono}
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-r],#respalda");if(!b)return;const q=b.dataset.r||"saca";q==="saca"?saca():q==="suma"?trae(false):q==="todo"?trae(true):deshaz()});
 document.addEventListener("change",ev=>{if(ev.target.matches("[data-arch]"))abre(ev.target.files[0])});

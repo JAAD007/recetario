@@ -224,7 +224,7 @@ try{const l=JSON.parse(localStorage.getItem(LOCAL)||"{}");st.R=l.R||{};st.pend=l
 const vuelve=s=>{if(s&&s.v){Object.assign(st,{v:s.v,id:s.id,d:s.d,tab:s.tab,f:s.f||st.f,T:s.T||st.T});if(st.v==="entrena"&&!st.T)st.v="home"}pinta();reloj()};
 const hot=window.claude&&window.claude.hot;hot&&hot.snapshot&&hot.snapshot(()=>({v:st.v,id:st.id,d:st.d,tab:st.tab,f:st.f,T:st.T}));
 pinta();if(hot&&hot.ready)hot.ready(vuelve);
-if(WEB){const re=()=>{const a=document.activeElement;if(!$("dlg").open&&!(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)))pinta()};ENLACE.oye(re);addEventListener("storage",e=>{if(e.key!==LOCAL)return;try{const l=JSON.parse(e.newValue||"{}");st.R=l.R||{};st.pend=l.pend||{};st.T=l.T||null;re()}catch{}})}
+if(WEB){const re=()=>{const a=document.activeElement;if(!$("dlg").open&&!(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)))pinta()};const relee=()=>{try{const l=JSON.parse(localStorage.getItem(LOCAL)||"{}");st.R=l.R||{};st.pend=l.pend||{};st.T=l.T||null}catch{}re()};ENLACE.oye(relee);addEventListener("storage",e=>{if(e.key===LOCAL)relee()})}
 (async()=>{const C=window.claude;if(!C||!C.use){st.nube="local";return pinta()}
  C.use("mcp").then(m=>{st.mcp=m});const t=setTimeout(()=>{if(!st.listo){st.nube="falla";if(st.v==="home")pinta()}},12000);
  const db=await C.use("db");if(!db){clearTimeout(t);st.nube="local";return pinta()}st.db=db;

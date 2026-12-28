@@ -106,7 +106,9 @@ function pon(N,E){const igual=JSON.stringify([N,E])===JSON.stringify([S.dz,S.en]
   const m=sigue(),H=habitos(S,hoy()),hb=Object.keys(H).length>0;if(hb){Object.assign(S.d,H);const r=calcula(S),u=S.pl.at(-1);if(r&&u)u.k=r.kcal}
   const c=!igual||pri||m||hb;if(c)guarda();if(m)avisa(`Actualicé tu plan a ${n1(S.d.peso)} kg.`);else if(hb)avisa(`Actualicé tu plan con ${H.pasos?`${n0(H.pasos)} pasos`:""}${H.pasos&&H.sueno?" y ":""}${H.sueno?`${n1(H.sueno)} h de sueño`:""}.`);return c}
 // En línea, los datos vienen de Registro, que guarda en este mismo navegador
-function deRegistro(){const N=ENLACE.dias(hoy()).map(z=>{const e={f:z.f};for(const q in CDZ)if(z[q]!==null&&z[q]>=CDZ[q][0]&&z[q]<=CDZ[q][1])e[q]=z[q];return e}).filter(e=>Object.keys(e).length>1).slice(-200),E=ENLACE.entrenos(hoy()).slice(-40);if(!N.length&&!E.length&&!S.dz.length&&!S.en.length)return;if(pon(N,E))repinta()}
+// Antes de escribir se vuelve a leer lo guardado, por si otra pestaña trajo un respaldo
+const relee=callado=>{try{const l=JSON.parse(localStorage.getItem(LOCAL)||"{}"),o=l.S&&limpia(l.S);if(o&&o.mod>(S.mod||0)){S=o;if(!callado)repinta();return true}}catch{}};
+function deRegistro(){const nuevo=relee(1);const N=ENLACE.dias(hoy()).map(z=>{const e={f:z.f};for(const q in CDZ)if(z[q]!==null&&z[q]>=CDZ[q][0]&&z[q]<=CDZ[q][1])e[q]=z[q];return e}).filter(e=>Object.keys(e).length>1).slice(-200),E=ENLACE.entrenos(hoy()).slice(-40);if((N.length||E.length||S.dz.length||S.en.length)&&pon(N,E)||nuevo)repinta()}
 async function diario(man){if(!st.mcp||st.ley)return;st.ley=true;st.dmsg="";if(man)fte();try{
   const N=leeDiario(await hoja("Diario!A6:I1500"),hoy());let E=S.en,mal=false;try{E=leeEntrenos(await hoja("Registro!A8:L1507"),hoy())}catch{mal=true}
   const c=pon(N,E);st.dmsg=mal?"Leí tu Diario, pero no tus entrenamientos.":`Actualizado a las ${new Date().toLocaleTimeString("es-MX",{hour:"numeric",minute:"2-digit"}).replace(/\.$/,"")}.`;if(c)repinta()}
@@ -247,7 +249,7 @@ document.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.id==="i-
 /* ---------- inicio ---------- */
 try{const l=JSON.parse(localStorage.getItem(LOCAL)||"{}"),o=l.S&&limpia(l.S);if(o){S=o;st.pend=l.pend||0}}catch{}
 const hot=window.claude&&window.claude.hot;hot&&hot.snapshot&&hot.snapshot(()=>({v:st.v}));pinta();
-if(WEB){deRegistro();const relee=()=>{try{const l=JSON.parse(localStorage.getItem(LOCAL)||"{}"),o=l.S&&limpia(l.S);if(o&&o.mod>(S.mod||0)){S=o;repinta()}}catch{}};addEventListener("storage",e=>{if(e.key===LOCAL)relee()});document.addEventListener("visibilitychange",()=>{if(!document.hidden)relee()});ENLACE.oye(deRegistro)}
+if(WEB){deRegistro();addEventListener("storage",e=>{if(e.key===LOCAL)relee()});ENLACE.oye(deRegistro)}
 if(hot&&hot.ready)hot.ready(s=>{if(s&&SEC[s.v])st.v=s.v;pinta()});
 (async()=>{const C=window.claude;if(!C||!C.use){st.nube="local";return}const t=setTimeout(()=>{if(!st.listo)st.nube="falla"},12000),db=await C.use("db");if(!db){clearTimeout(t);st.nube="local";return}st.db=db;const intenta=()=>{if(st.mcp&&st.listo&&S.gs&&!st.tl){st.tl=Date.now();diario()}};C.use("mcp").then(m=>{st.mcp=m;fte();intenta()}).catch(()=>{});
  db.collection("nutricion").onSnapshot(s=>{if(s.metadata.fromCache&&!st.listo&&!s.docs.length)return;const d=s.docs.find(x=>x.id==="perfil"),o=d&&limpia(d.data());
