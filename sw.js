@@ -5,7 +5,7 @@ self.addEventListener('install',ev=>{self.skipWaiting();ev.waitUntil(caches.open
 self.addEventListener('activate',ev=>ev.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('recetario-')&&k!==COPIA).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',ev=>{
  const url=new URL(ev.request.url);
- if(ev.request.method!=='GET'||url.origin!==location.origin||url.pathname.includes('/rutinas/'))return;
+ if(ev.request.method!=='GET'||url.origin!==location.origin||/\/(rutinas|nutricion)\//.test(url.pathname))return;
  ev.respondWith(fetch(ev.request.mode==='navigate'?url.href:ev.request,{cache:'no-cache'}).then(r=>{
   if(r.ok){const copia=r.clone();ev.waitUntil(caches.open(COPIA).then(c=>c.put(ev.request.mode==='navigate'?'./':ev.request,copia)))}
   return r;
