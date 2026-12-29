@@ -213,7 +213,7 @@ function pintaProg(){pliega();pintaSemana();const P=Object.entries(st.D).filter(
 
 /* ---------- navegación ---------- */
 function pinta(){suelta();const act=document.activeElement,sel=act&&act.dataset&&Object.entries(act.dataset).map(([k,v])=>`[data-${k}="${v}"]`).join("");cab();for(const t of["hoy","prog"])$("v-"+t).hidden=st.tab!==t;$("vista").textContent=st.tab==="prog"?"Registro":"Progreso";$("cal").hidden=st.tab==="prog";
- if(st.tab==="hoy"){pintaDia();pintaSes()}else if(st.tab==="prog"){pintaProg();pintaMetas()}
+ if(st.tab==="hoy"){pintaMetas();pintaDia();pintaSes()}else if(st.tab==="prog")pintaProg()
  if(sel&&!act.isConnected){const n=document.querySelector(sel);n&&n.focus({preventScroll:true})}}
 const cierra=()=>{const d=st.D[st.fecha]||{};st.ver={a:["peso","pasos","sueno"].some(c=>d[c]==null),b:MAC.some(c=>d[c]==null),c:!completa(),d:false}};
 const completa=()=>{const d=dia(),s=d&&deSes();return!!s&&RUT[d-1].ej.every(e=>deEj(s,e))};
@@ -230,9 +230,10 @@ $("pegar").onclick=()=>{const v=$("pega").hidden;abrePega(v);if(v)$("txt").focus
 $("cual").onchange=e=>{suelta();st.dsel=+e.target.value;st.ed=null;pinta()};
 $("copia").onclick=()=>{suelta();const a=st.D[add(st.fecha,-1)],v={...st.D[st.fecha],sync:false};for(const c of[...MAC,"kcal"])if(a[c]!=null)v[c]=a[c];guarda("dias/"+st.fecha,v);pintaDia()};
 const PLAN="https://docs.google.com/spreadsheets/d/"+SHEET+"/edit#gid=9004";
-const pintaMetas=()=>{for(const k of MAC)$("m-"+k).textContent=st.M[k]||"–";$("m-kcal").textContent=metas().kcal?n1(metas().kcal):"–";$("p-metas").textContent=metas().kcal?n1(metas().kcal)+" kcal":"";if(document.activeElement!==$("m-pasos"))$("m-pasos").value=st.M.pasos||"";
- $("m-de").innerHTML=WEB?'Los macros se cambian en tu <a href="../nutricion/">app de nutrición</a>.':(st.mm===false?"No pude leer tu documento; estas son las últimas metas guardadas. ":"")+`Los macros se cambian en la <a href="${PLAN}" target="_blank" rel="noopener">hoja Plan</a>.`};
+const pintaMetas=()=>{for(const k of MAC)$("m-"+k).innerHTML=st.M[k]?st.M[k]+"<small>g</small>":"–";$("m-pv").textContent=st.M.pasos?n1(st.M.pasos):"–";$("m-kcal").textContent=metas().kcal?n1(metas().kcal):"–";if(document.activeElement!==$("m-pasos"))$("m-pasos").value=st.M.pasos||"";
+ $("m-de").innerHTML=WEB?'Las calorías y los macros se cambian en tu <a href="../nutricion/">app de nutrición</a>.':(st.mm===false?"No pude leer tu documento; estas son las últimas metas guardadas. ":"")+`Los macros se cambian en la <a href="${PLAN}" target="_blank" rel="noopener">hoja Plan</a>.`};
 const gMeta=fin=>{const q=$("m-pasos"),t=q.value,x=leeCampo("meta",t);if(Number.isNaN(x)){if(fin){q.value=st.M.pasos||"";malo("tu meta de pasos","meta",t)}return}if((x||0)!==(st.M.pasos||0)){guarda("ajustes/metas",{...st.M,pasos:x||0});pintaMetas();pintaDia();pintaSemana()}if(fin)q.value=st.M.pasos||""};let tq;
+$("mt-e").onclick=()=>{const v=$("mt-p").hidden;$("mt-p").hidden=!v;$("mt-e").setAttribute("aria-expanded",v);$("mt-e").textContent=v?"Listo":"Cambiar"};
 $("m-pasos").oninput=()=>{clearTimeout(tq);tq=setTimeout(gMeta,700)};$("m-pasos").onchange=()=>{clearTimeout(tq);gMeta(true)};$("m-pasos").onkeydown=e=>{if(e.key==="Enter")e.target.blur()};
 function metasWeb(){const m=REGISTRO_WEB.metas();if(!m||!st.listo||["p","g","c"].every(k=>m[k]===st.M[k]))return;guarda("ajustes/metas",{...st.M,...m});if(!tecleando())pinta()}
 // Las metas viven en la hoja Plan del constructor; aquí solo queda copia para cuando no hay conexión.
@@ -240,7 +241,7 @@ async function leeMetas(){if(WEB)return metasWeb();if(!st.mcp||!st.db||!st.listo
  try{const r=(await lee("'Plan'!A6:C6"))[0]||[],[p,g,c]=r.slice(0,3).map(x=>Number(String(x).replace(",",".")));if(![p,g,c].every(x=>x>0&&x<1000))throw 0;
   st.mm=true;if(p!==st.M.p||g!==st.M.g||c!==st.M.c){guarda("ajustes/metas",{...st.M,p,g,c});if(!tecleando())pinta()}
  }catch(e){st.mm=false}
- st.lm=false;if(st.tab==="prog")pintaMetas()}
+ st.lm=false;if(st.tab==="hoy")pintaMetas()}
 $("ses").addEventListener("input",()=>{clearTimeout(ts);ts=setTimeout(()=>{ts=0;juntaEj()},700)});
 $("ses").addEventListener("change",()=>{clearTimeout(ts);ts=0;juntaEj(true)});
 $("ses").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const x=b.dataset;

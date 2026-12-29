@@ -86,6 +86,17 @@ label{display:block;font-weight:500}small,.mut{color:var(--mut);font-size:15px}
 <ol><li><b>FECHA:</b> Fecha actual, con formato personalizado yyyyMMdd.</li><li><b>PASOS, SUENO, PROTE, GRASA y CARBO:</b> el número redondeado de cada dato.</li></ol>
 <h3 style="margin-top:14px">4. Abre el registro</h3><p>Agrega la acción <b>Abrir URL</b> con ese texto. Guarda el atajo y agrégalo a tu pantalla de inicio.</p>
 <p class="mut" style="margin-top:10px">Úsalo al final del día. Si lo repites, los datos se actualizan. En MacroFactor debe estar activo el envío de nutrición a Salud.</p></div></div>
+<style>
+.mt{padding-block:12px 14px}.mt h2{font-size:22px}.mtc{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.mtc button{border:0;background:none;padding:8px 0;min-height:44px;color:var(--link);text-decoration:underline;text-underline-offset:3px;font-size:16px}
+.mt dl{display:grid;grid-template-columns:1.1fr 1fr .9fr 1fr 1.15fr;margin:0;background:var(--soft);border-radius:8px;padding:10px 4px;text-align:center}
+.mt dl div{display:flex;flex-direction:column;min-width:0}.mt dl div+div{border-inline-start:1px solid var(--line)}
+.mt dt{font-size:13px;color:var(--mut);line-height:1.25}.mt dd{margin:2px 0 0;font:700 23px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;white-space:nowrap}
+.mt dd small{font:500 13px/1 Barlow,sans-serif;margin-inline-start:2px}#mt-p .aviso{margin-top:12px}@media(max-width:350px){.mt dt{font-size:12px}.mt dd{font-size:20px}.mt dd small{display:none}}
+</style>
+<section class="mt in" id="metas" aria-labelledby="mt-t"><div class="mtc"><h2 id="mt-t">Mis metas al día</h2><button id="mt-e" aria-expanded="false" aria-controls="mt-p">Cambiar</button></div>
+<dl><div><dt>kcal</dt><dd><output id="m-kcal"></output></dd></div><div><dt>Carbos</dt><dd><output id="m-c"></output></dd></div><div><dt>Grasa</dt><dd><output id="m-g"></output></dd></div><div><dt>Proteína</dt><dd><output id="m-p"></output></dd></div><div><dt>Pasos</dt><dd><output id="m-pv"></output></dd></div></dl>
+<div id="mt-p" hidden><label class="fila">Meta de pasos<input id="m-pasos" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="–"><small>pasos</small></label><p class="aviso" id="m-de"></p></div></section>
 <section class="s azul"><header><button id="h-a" aria-expanded="true" aria-controls="s-a"><div class="in"><h2>Cuerpo</h2><span id="e-a"></span></div></button></header><div class="in" id="s-a">
 <label class="fila">Peso<input id="d-peso" inputmode="decimal" autocomplete="off" enterkeyhint="next"><small>kg</small></label>
 <label class="fila">Pasos<input id="d-pasos" inputmode="numeric" autocomplete="off" enterkeyhint="next"><small id="u-pasos"></small></label>
@@ -162,7 +173,7 @@ details{border-top:1px solid var(--line);padding-block:12px}summary{cursor:point
 <section class="s azul"><header><button data-pl="ses" aria-expanded="false" aria-controls="g-ses"><div class="in"><h2>Sesiones</h2><span id="p-ses"></span></div></button></header><div class="in" id="g-ses" hidden><div id="lista"></div></div></section>
 <section class="s verde"><header><button data-pl="sincro" aria-expanded="false" aria-controls="g-sincro"><div class="in"><h2>Sincronización</h2><span id="p-sincro"></span></div></button></header><div class="in" id="g-sincro" hidden><div id="sincro"></div></div></section>
 <section class="s rojo"><header><button data-pl="resp" aria-expanded="false" aria-controls="g-resp"><div class="in"><h2>Respaldo</h2><span id="p-resp"></span></div></button></header><div class="in" id="g-resp" hidden><div id="respaldo"></div></div></section>
-<section class="s ama"><header><button data-pl="metas" aria-expanded="false" aria-controls="g-metas"><div class="in"><h2>Mis metas</h2><span id="p-metas"></span></div></button></header><div class="in" id="g-metas" hidden><div class="fila">Carbohidratos<output id="m-c"></output><small>g</small></div><div class="fila">Grasa<output id="m-g"></output><small>g</small></div><div class="fila">Proteína<output id="m-p"></output><small>g</small></div><div class="fila">Calorías<output id="m-kcal"></output><small>kcal</small></div><label class="fila">Pasos al día<input id="m-pasos" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="–"><small>pasos</small></label><p class="aviso" id="m-de"></p></div></section>
+
 </div>
 </main>
 <style>
@@ -173,5 +184,5 @@ body{padding-bottom:84px}
 @media(max-width:700px){body:has(input:not([type=checkbox],[type=file],[type=date]):focus,textarea:focus) .send{display:none}}
 </style>
 <div class="send" id="pie"><div class="in"><span id="estado" role="status">Abriendo tus datos…</span><button id="respalda" hidden>Respaldar</button><button id="enviar" hidden>Enviar al documento</button></div></div>
-<script src="web.js?v=3efa9d01e7"></script><script src="enlace.js?v=3efa9d01e7"></script><script src="nube.js?v=3efa9d01e7"></script><script src="logic.js?v=3efa9d01e7"></script><script src="plan.js?v=3efa9d01e7"></script><script src="respaldo.js?v=3efa9d01e7"></script><script src="app.js?v=3efa9d01e7"></script><script src="conecta.js?v=3efa9d01e7"></script>
+<script src="web.js?v=5e877991bb"></script><script src="enlace.js?v=5e877991bb"></script><script src="nube.js?v=5e877991bb"></script><script src="logic.js?v=5e877991bb"></script><script src="plan.js?v=5e877991bb"></script><script src="respaldo.js?v=5e877991bb"></script><script src="app.js?v=5e877991bb"></script><script src="conecta.js?v=5e877991bb"></script>
 </body></html>
