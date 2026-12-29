@@ -71,8 +71,7 @@ function pintaDia(){const d=st.D[st.fecha]||{},m=metas(st.fecha),k=kcalDe(d);
   $("e-b").textContent=lb?"✓ Listo":st.fecha>hoy()?"":n?n+" de 3":"Falta";$("bt").innerHTML="<i></i>"+B.map(x=>`<i>${x[1]}</i>`).join("")+fila("Promedio",c=>Q[c].prom==null?"–":n1(Q[c].prom)+u(c),"")+fila("Meta",c=>z(m[c],c),"mm");
   $("bt-t").textContent=". Promedio de la semana: "+(Q.kcal.prom==null?"sin datos":B.map(([c,t])=>`${t} ${Q[c].prom??"sin datos"}`).join(", "))+". Meta: "+(m.kcal?B.map(([c,t])=>`${t} ${m[c]}`).join(", "):"sin definir")+"."}
  for(const[q,v]of[["a",va],["b",vb],["c",st.ver.c??true],["d",!!st.ver.d]]){$("s-"+q).hidden=!v;$("h-"+q).setAttribute("aria-expanded",v)}
- pintaCardio();const y=add(st.fecha,-1),a=st.D[y];$("copia").hidden=!(a&&MAC.some(c=>a[c]!=null)&&n===0);$("copia").textContent="Copiar la comida del "+corta(y);
- $("puente").hidden=Object.values(st.D).some(d=>d.auto&&d.auto.de&&d.auto.via!=="pega")}
+ pintaCardio(); $("puente").hidden=Object.values(st.D).some(d=>d.auto&&d.auto.de&&d.auto.via!=="pega")}
 // Un dato que no se entiende o es imposible no se guarda ni borra el anterior
 const NOMC={peso:"peso",pasos:"pasos",sueno:"sueño",c:"carbos",g:"grasa",p:"proteína"},malo=(c,k,t)=>{const[a,b]=LIMITE[k];aviso(`No guardé «${t.trim().slice(0,12)}» en ${c}. Escribe un número de ${n1(a)} a ${n1(b)}.`)};
 function gDia(){const f=st.fecha,a=st.D[f]||{},v={...a,sync:false};for(const c of CAMPOS){const x=leeCampo(c,$("d-"+c).value);if(Number.isNaN(x))continue;if(x!=null)v[c]=x;else delete v[c]}
@@ -231,16 +230,17 @@ for(const c of CAMPOS){const q=$("d-"+c);q.addEventListener("input",()=>{clearTi
  q.addEventListener("focus",()=>q.select());q.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const n=CAMPOS[CAMPOS.indexOf(c)+1];if(n)$("d-"+n).focus();else q.blur()})}
 $("pegar").onclick=()=>{const v=$("pega").hidden;abrePega(v);if(v)$("txt").focus()};
 $("cual").onchange=e=>{suelta();st.dsel=+e.target.value;st.ed=null;pinta()};
-$("copia").onclick=()=>{suelta();const a=st.D[add(st.fecha,-1)],v={...st.D[st.fecha],sync:false};for(const c of[...MAC,"kcal"])if(a[c]!=null)v[c]=a[c];guarda("dias/"+st.fecha,v);pintaDia()};
 const PLAN="https://docs.google.com/spreadsheets/d/"+SHEET+"/edit#gid=9004";
 const pintaMetas=()=>{if($("mt-p").hidden)$("mt-e").textContent=st.M.pasos?"Cambiar mi meta de pasos":"Poner una meta de pasos";if(document.activeElement!==$("m-pasos"))$("m-pasos").value=st.M.pasos||"";
  $("m-de").innerHTML=WEB?'Tus metas de comida se cambian en tu <a href="../nutricion/">app de nutrición</a>.':(st.mm===false?"No pude leer tu documento; estas son las últimas metas guardadas. ":"")+`Los macros se cambian en la <a href="${PLAN}" target="_blank" rel="noopener">hoja Plan</a>.`};
 const gMeta=fin=>{const q=$("m-pasos"),t=q.value,x=leeCampo("meta",t);if(Number.isNaN(x)){if(fin){q.value=st.M.pasos||"";malo("tu meta de pasos","meta",t)}return}if((x||0)!==(st.M.pasos||0)){guarda("ajustes/metas",{...st.M,pasos:x||0});pintaMetas();pintaDia();pintaSemana()}if(fin)q.value=st.M.pasos||""};let tq;
 $("mt-e").onclick=()=>{const v=$("mt-p").hidden;$("mt-p").hidden=!v;$("mt-e").setAttribute("aria-expanded",v);if(v)$("mt-e").textContent="Listo";else pintaMetas()};
 $("m-pasos").oninput=()=>{clearTimeout(tq);tq=setTimeout(gMeta,700)};$("m-pasos").onchange=()=>{clearTimeout(tq);gMeta(true)};$("m-pasos").onkeydown=e=>{if(e.key==="Enter")e.target.blur()};
+// Corrige una sola cosa: el 29 de diciembre un toque accidental copió la comida del día 28. Se quita si sigue idéntica y no llegó de Salud
+function sinCopia(){const f="2026-12-29",d=st.D[f],a=st.D["2026-12-28"];if(!st.listo||hoy()>"2026-12-31"||!d||!a||!MAC.every(c=>d[c]!=null&&d[c]===a[c]&&(d.auto||{})[c]==null))return;const v={...d,sync:false};for(const c of[...MAC,"kcal"])delete v[c];guarda("dias/"+f,v);if(!tecleando()){cierra();pinta()}aviso("Quité la comida del martes 29: era una copia de la del lunes.")}
 function metasWeb(){const m=REGISTRO_WEB.metas();if(!m||!st.listo||["p","g","c"].every(k=>m[k]===st.M[k]))return;guarda("ajustes/metas",{...st.M,...m});if(!tecleando())pinta()}
 // Las metas viven en la hoja Plan del constructor; aquí solo queda copia para cuando no hay conexión.
-async function leeMetas(){if(WEB)return metasWeb();if(!st.mcp||!st.db||!st.listo||st.lm)return;st.lm=true;
+async function leeMetas(){if(WEB){sinCopia();return metasWeb()}if(!st.mcp||!st.db||!st.listo||st.lm)return;st.lm=true;
  try{const r=(await lee("'Plan'!A6:C6"))[0]||[],[p,g,c]=r.slice(0,3).map(x=>Number(String(x).replace(",",".")));if(![p,g,c].every(x=>x>0&&x<1000))throw 0;
   st.mm=true;if(p!==st.M.p||g!==st.M.g||c!==st.M.c){guarda("ajustes/metas",{...st.M,p,g,c});if(!tecleando())pinta()}
  }catch(e){st.mm=false}
