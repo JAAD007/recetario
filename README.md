@@ -4,7 +4,7 @@ Dos proyectos independientes en el mismo repositorio.
 
 ## Recetario (raíz)
 
-Recetario interactivo para cocinar desde el celular. Versión 28. https://jaad007.github.io/recetario/
+Recetario interactivo para cocinar desde el celular. Versión 29. https://jaad007.github.io/recetario/
 
 Archivos: `index.html`, `nube.js`, `sw.js`, `manifest.webmanifest`, los íconos y las letras de la raíz.
 

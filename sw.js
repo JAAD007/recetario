@@ -1,6 +1,6 @@
 // Primero la red, para mostrar siempre la última versión. Si no hay conexión, usa la copia guardada.
-const COPIA='recetario-b17235080b';
-const ARCHIVOS=['./','manifest.webmanifest','icono-180.png','icono-192.png','icono-512.png','nube.js?v=b17235080b','barlow-400.woff2','barlow-500.woff2','barlow-600.woff2','barlow-condensed-600.woff2','barlow-condensed-700.woff2'];
+const COPIA='recetario-f5f950252b';
+const ARCHIVOS=['./','manifest.webmanifest','icono-180.png','icono-192.png','icono-512.png','nube.js?v=f5f950252b','barlow-400.woff2','barlow-500.woff2','barlow-600.woff2','barlow-condensed-600.woff2','barlow-condensed-700.woff2'];
 self.addEventListener('install',ev=>{self.skipWaiting();ev.waitUntil(caches.open(COPIA).then(c=>c.addAll(ARCHIVOS)))});
 self.addEventListener('activate',ev=>ev.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('recetario-')&&k!==COPIA).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',ev=>{
