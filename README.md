@@ -1,11 +1,17 @@
-# Recetario
+# Sitio personal de Jesús
 
-Recetario interactivo para cocinar desde el celular. Versión 27.
+Dos proyectos independientes en el mismo repositorio.
 
-Sitio: https://jaad007.github.io/recetario/
+## Recetario (raíz)
 
-Otras páginas del mismo sitio. Guardan sus datos en el navegador y, si se conectan, en una hoja privada de Google Drive:
+Recetario interactivo para cocinar desde el celular. Versión 28. https://jaad007.github.io/recetario/
 
-- [Registro](https://jaad007.github.io/recetario/registro/): peso, comida, pasos, sueño y entrenamientos, con respaldo en archivo.
-- [Nutrición](https://jaad007.github.io/recetario/nutricion/): calorías, macros y resumen.
-- [Rutinas](https://jaad007.github.io/recetario/rutinas/): rutinas de gimnasio.
+Archivos: `index.html`, `nube.js`, `sw.js`, `manifest.webmanifest`, los íconos y las letras de la raíz.
+
+## Entrenamiento y nutrición (carpetas `registro/`, `nutricion/`, `rutinas/`)
+
+- [Registro](https://jaad007.github.io/recetario/registro/)
+- [Nutrición](https://jaad007.github.io/recetario/nutricion/)
+- [Rutinas](https://jaad007.github.io/recetario/rutinas/)
+
+Cada proyecto se modifica por separado: un cambio en el recetario no toca las carpetas, y un cambio en las carpetas no toca la raíz. Los datos se guardan en el navegador y, si se conecta, en una hoja privada de Google Drive.
