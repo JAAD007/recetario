@@ -19,17 +19,18 @@ let ta,deshacer;function avisa(t,fn){deshacer=fn;$("aviso").innerHTML=`<span>${e
 function callaAviso(){clearTimeout(ta);$("aviso").hidden=true;deshacer=null;document.body.classList.remove("cav")}
 
 /* ---------- imágenes de los ejercicios ---------- */
-// Figuras de open-exercises-3d; si un ejercicio no tiene imagen, o no se puede bajar, se usa el dibujo propio (FIG)
-const mini=e=>{const f=IMG[e.id];return`<span class="mini">${f?`<img src="img/${f[0]}-m.webp" data-fig="${e.id}" alt="" loading="lazy" decoding="async">`:FIG.svg(e.id,e.m)}</span>`};
+// Una animación por ejercicio (imagenes.js); si no se puede bajar, se usa el dibujo propio (FIG)
+const mini=e=>`<span class="mini"><img src="img/${IMG[e.id][0]}-m.webp" data-fig="${e.id}" alt="" loading="lazy" decoding="async"></span>`;
 const dibujo=e=>`${FIG.svg(e.id,e.m)}<p><span><i style="background:light-dark(#cfd6d3,#46504c)"></i>Inicio</span><span><i style="background:light-dark(#7c8984,#9aa8a2)"></i>Final</span><span><i style="background:light-dark(#0f8a5f,#4fd39b)"></i>${esc(e.m)}</span></p>`;
 let quieta=matchMedia("(prefers-reduced-motion:reduce)").matches;
-const foto=e=>{const f=IMG[e.id],pose=f&&MOV.has(f[0]);return`<div class="foto" data-foto="${e.id}">${f?`<img class="fm" src="img/${f[0]}${quieta&&pose?"-f":""}.webp" data-fig="${e.id}" ${quieta&&pose?"":`width="${f[1]}" height="${f[2]}"`} alt="Persona haciendo ${esc(e.n)}${quieta&&pose?": las dos posiciones del movimiento":""}"><p><span><i style="background:#ff5a1f"></i>Músculo que trabaja</span></p>${f[3]?`<p class="dif"><span><b>Es uno parecido.</b> ${esc(f[3])}</span></p>`:""}${pose?`<button class="liga" data-a="quieta" data-id="${e.id}">${quieta?"Ver en movimiento":"Ver las dos posiciones"}</button>`:""}`:dibujo(e)}</div>`};
-document.addEventListener("error",ev=>{const i=ev.target,e=i.dataset&&i.dataset.fig&&EJ.get(i.dataset.fig);if(!e)return;if(i.classList.contains("fm"))i.parentNode.innerHTML=dibujo(e);else i.outerHTML=FIG.svg(e.id,e.m)},true);
-const CREDITO='<p class="mut" style="margin-top:22px;font-size:13.5px">Imágenes de los ejercicios: <a href="https://github.com/yupipi93/open-exercises-3d" target="_blank" rel="noopener">open-exercises-3d</a>, a partir de wger, Everkinetic y exercises-dataset. Cuerpo: Z-Anatomy y BodyParts3D, © The Database Center for Life Science. Licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Se recortaron y redujeron; estas versiones llevan la misma licencia.</p>';
+const foto=e=>{const f=IMG[e.id];return`<div class="foto" data-foto="${e.id}"><div class="fb"><img class="fm" src="img/${f[0]}${quieta?"-f":""}.webp" data-fig="${e.id}" ${quieta?"":`width="${f[1]}" height="${f[2]}"`} alt="Persona haciendo ${esc(e.n)}${quieta?": las dos posiciones del movimiento":""}"></div>${f[3]?`<p>${esc(f[3])}</p>`:""}<button class="liga" data-a="quieta" data-id="${e.id}">${quieta?"Ver en movimiento":"Ver las dos posiciones"}</button></div>`};
+document.addEventListener("error",ev=>{const i=ev.target,e=i.dataset&&i.dataset.fig&&EJ.get(i.dataset.fig);if(!e)return;if(i.classList.contains("fm"))i.closest(".foto").innerHTML=dibujo(e);else i.outerHTML=FIG.svg(e.id,e.m)},true);
+const CREDITO='<p class="mut" style="margin-top:22px;font-size:13.5px">Imágenes: <a href="https://github.com/laurentwu/open-exercises-dataset" target="_blank" rel="noopener">Open Exercises Dataset</a>, de Laurent Wu, con licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>. Son ilustraciones, no fotos. Se recortaron y 24 se adaptaron para mostrar el ejercicio exacto. El color de los músculos es aproximado: guíate por el músculo escrito en cada ejercicio.</p>';
 // Guarda en el dispositivo las miniaturas y las imágenes de tus rutinas, para verlas sin señal en el gimnasio
 const guardaFotos=async()=>{try{if(!WEB||!navigator.serviceWorker||!navigator.serviceWorker.controller||(navigator.connection||{}).saveData)return;const c=await caches.open("fotos-rutinas"),ya=new Set((await c.keys()).map(q=>q.url.split("/").pop())),L=new Set();
  for(const r of Object.values(st.R))for(const d of r.dias)for(const x of d.e){const f=IMG[x.id];if(f)L.add(f[0]+"-m.webp").add(f[0]+".webp")}
  for(const f of Object.values(IMG))L.add(f[0]+"-m.webp");
+ const vale=new Set(Object.values(IMG).flatMap(f=>["","-f","-m"].map(x=>f[0]+x+".webp")));for(const q of await c.keys())if(!vale.has(q.url.split("/").pop()))await c.delete(q);
  for(const n of L)if(!ya.has(n))await fetch("img/"+n)}catch{}};
 addEventListener("load",()=>setTimeout(guardaFotos,4000));
 
