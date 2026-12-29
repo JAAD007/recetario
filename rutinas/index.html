@@ -62,6 +62,15 @@ label{display:block;font-weight:500}label>input,label>select{margin-top:5px;font
 .campo{margin-top:20px}.campo>b,.campo legend{display:block;margin-bottom:8px;font-weight:600;padding:0}fieldset{border:0;padding:0;margin:20px 0 0}
 .barra{height:10px;border-radius:5px;background:var(--soft);overflow:hidden;margin-top:6px;display:flex}.barra i{background:var(--b,var(--g));border-radius:5px}.barra i+i{opacity:.45}
 .vol{padding:11px 0;border-bottom:1px solid var(--line)}.vol div:first-child{display:flex;justify-content:space-between;gap:10px}
+.vz .vr{display:grid;grid-template-columns:minmax(0,1fr) 74px 68px;gap:2px 8px;align-items:center;width:100%;text-align:center;font-weight:400;font-variant-numeric:tabular-nums}.vz .vr>b{text-align:left;font-weight:600;line-height:1.25}
+.vz button.vr{border:0;border-top:1px solid color-mix(in srgb,var(--k) 22%,var(--bg));border-radius:0;background:none;padding:11px 0 13px;min-height:56px;font-size:16px;color:var(--ink)}.vz .vh{padding-bottom:8px}.vz .vh>b{font-size:17px}.vh span{font-size:13px;color:var(--mut)}
+.vp{justify-self:center;min-width:48px;border-radius:9px;padding:3px 8px;font-weight:700;font-size:17px;background:var(--bg)}.vp.bien{background:var(--oks);color:var(--ok)}.vp.bajo,.vp.pasa{background:var(--ws);color:var(--warn)}.vp.alto{background:light-dark(#fde4e1,#4a1f1b);color:var(--red)}.vo{white-space:nowrap}
+.vz .vr:last-child{padding-bottom:3px}.dos .dat{grid-template-columns:1fr 1fr}.fuera{margin-top:12px;font-size:15px}.fuera:empty{display:none}
+.vq{grid-column:1/-1;text-align:left}.vq.bajo,.vq.pasa{color:var(--warn);font-weight:600}.vq.alto{color:var(--red);font-weight:600}
+.fr{grid-column:1/-1;position:relative;display:block;height:10px;border-radius:5px;margin:8px 8px 3px;background:light-dark(#0000000f,#ffffff1a)}.fr i,.ley i{background:light-dark(#8fd3b0,#2f7a58)}.fr i{position:absolute;inset-block:0;border-radius:5px}.fr u,.ley u{background:var(--ok);border:2px solid var(--bg);border-radius:50%;width:18px;height:18px;box-sizing:border-box}.fr u{position:absolute;top:-4px;margin-left:-9px}.fr.bajo u,.fr.pasa u{background:light-dark(#c06a00,#ffb45c)}.fr.alto u{background:var(--red)}
+.ley{display:flex;flex-wrap:wrap;gap:6px 18px;margin:16px 0 4px;font-size:15px}.ley span{display:flex;align-items:center;gap:7px}.ley i{width:30px;height:10px;border-radius:5px}
+.ve{display:flex;justify-content:space-between;gap:12px;padding:11px 0}.ve>span:last-child{flex:none;text-align:right}
+@media(max-width:350px){.vz .vr{grid-template-columns:minmax(0,1fr) 62px 54px;gap:2px 6px}.vz button.vr{font-size:15px}.vh span{font-size:12.5px}}
 dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:680px;max-height:92%;border-radius:18px 18px 0 0;background:var(--bg);color:var(--ink);overflow:hidden}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0008}
 .dh{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}.dh button{flex:none}
 .dc{overflow-y:auto;overscroll-behavior:contain;padding:16px 16px max(22px,env(safe-area-inset-bottom,0px))}
@@ -109,5 +118,5 @@ body.cav #c::after{content:"";display:block;height:96px}
 <nav id="nav" aria-label="Secciones"><div class="tabs" id="tabs"></div></nav>
 <dialog id="dlg" aria-labelledby="dt"><div class="dh"><h3 id="dt"></h3><button data-a="cierra">Listo</button></div><div class="dc" id="dc"></div></dialog>
 <div id="aviso" role="status" hidden></div>
-<script src="web.js?v=ff31db0ccd"></script><script src="enlace.js?v=ff31db0ccd"></script><script src="nube.js?v=ff31db0ccd"></script><script src="ejercicios.js?v=ff31db0ccd"></script><script src="logica.js?v=ff31db0ccd"></script><script src="figuras.js?v=ff31db0ccd"></script><script src="imagenes.js?v=ff31db0ccd"></script><script src="cuerpo.js?v=ff31db0ccd"></script><script src="app.js?v=ff31db0ccd"></script>
+<script src="web.js?v=243302e1dc"></script><script src="enlace.js?v=243302e1dc"></script><script src="nube.js?v=243302e1dc"></script><script src="ejercicios.js?v=243302e1dc"></script><script src="logica.js?v=243302e1dc"></script><script src="figuras.js?v=243302e1dc"></script><script src="imagenes.js?v=243302e1dc"></script><script src="cuerpo.js?v=243302e1dc"></script><script src="app.js?v=243302e1dc"></script>
 </body></html>
