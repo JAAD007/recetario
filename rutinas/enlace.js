@@ -10,6 +10,10 @@ const sets=x=>(Array.isArray(x.sets)?x.sets:[]).map(z=>({w:num(z.w)||0,r:num(z.r
 // Días con las mismas claves que usa el resumen de nutrición
 const dias=hoy=>Object.entries(lee().dias).filter(([f,d])=>F.test(f)&&f<=hoy&&d).map(([f,d])=>[f,f<inicio?{cintura:d.cintura}:d]).map(([f,d])=>{const p=num(d.p),g=num(d.g),c=num(d.c);let k=num(d.kcal);if(!k&&(p!==null&&g!==null&&c!==null))k=Math.round(p*4+g*9+c*4);return{f,p:num(d.peso),c:num(d.cintura),pr:p,gr:g,ch:c,k,s:num(d.pasos),z:num(d.sueno)}}).sort((a,b)=>a.f<b.f?-1:1);
 const entrenos=hoy=>{const M=new Map();for(const s of ses()){if(s.fecha>hoy)continue;const e=M.get(s.fecha)||{f:s.fecha,n:0,x:[]};for(const x of s.ej){const L=sets(x);if(!L.length)continue;e.n+=L.length;e.x.push([ini(CN[norm(x.s)]||x.s).slice(0,60),Math.round(Math.max(...L.map(z=>z.w?z.w*(1+Math.min(z.r,20)/30):z.r))*10)/10])}if(e.n)M.set(s.fecha,e)}return[...M.values()]};
+// Sesiones desde el inicio, con cada serie: lo usa Rutinas para crear rutinas con tus datos
+const historia=hoy=>ses().filter(s=>s.fecha>=inicio&&s.fecha<=hoy).map(s=>({f:s.fecha,ej:s.ej.map(x=>({n:ini(CN[norm(x.s)]||x.s),sets:sets(x)})).filter(x=>x.sets.length)})).filter(s=>s.ej.length);
+// Tu objetivo en Nutrición
+const objetivo=()=>{try{return JSON.parse(localStorage.getItem("nutricion-jesus")).S.m.obj||""}catch{return""}};
 const ultima=n=>{const q=norm(ini(n));for(const s of ses().reverse())for(const x of s.ej)if(norm(ini(CN[norm(x.s)]||x.s))===q||norm(x.s)===q){const L=sets(x);if(L.length)return{f:s.fecha,sets:L}}return null};
 const reciente=()=>{const s=ses().at(-1);return s?{f:s.fecha,n:DN[s.d-1]||"Entrenamiento",ej:s.ej.length,se:s.ej.reduce((a,x)=>a+sets(x).length,0)}:null};
 // Cardio de la semana de lunes a domingo que contiene ese día
@@ -23,4 +27,4 @@ const EL="rutina-elegida",leeE=()=>{try{const o=JSON.parse(localStorage.getItem(
 const elegida=f=>{const n=leeE()[f];return typeof n==="string"&&n?n:null},elige=(f,n)=>{const o=leeE();if(n)o[f]=String(n).slice(0,30);else delete o[f];for(const k of Object.keys(o).sort().slice(0,-14))delete o[k];try{localStorage.setItem(EL,JSON.stringify(o))}catch{}};
 const conectado=()=>{try{return!!JSON.parse(localStorage.getItem("nube-jesus")).u}catch{return false}};
 const oye=fn=>{addEventListener("storage",e=>{if(e.key===K||e.key===EL||e.key===null)fn()});document.addEventListener("visibilitychange",()=>{if(!document.hidden)fn()})};
-return{K,EL,elegida,elige,inicio,metaPasos,ponMetaPasos,cardio,dias,entrenos,ultima,reciente,conectado,get icono(){return navigator.standalone===true&&!conectado()},oye}})();
+return{historia,objetivo,K,EL,elegida,elige,inicio,metaPasos,ponMetaPasos,cardio,dias,entrenos,ultima,reciente,conectado,get icono(){return navigator.standalone===true&&!conectado()},oye}})();
