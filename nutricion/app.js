@@ -57,13 +57,13 @@ const det=(k,t,h)=>`<details data-d="${k}" ${st.ab[k]?"open":""}><summary>${t}</
 const CERRADO=true,abierta=k=>st.sec[k]??!CERRADO;
 const bd=(k,t,col,h)=>`<section class="s ${col}"><h2 class="bh"><button data-a="sec" data-k="${k}" aria-expanded="${abierta(k)}" aria-controls="s-${k}"><span class="t">${t}</span><span class="v" data-l="h.${k}"></span></button></h2><div class="cu" id="s-${k}" ${abierta(k)?"":"hidden"}>${h}</div></section>`;
 const entra=()=>{st.sec=falta(S.d).length?{sobre:true,grasa:true}:{}};
-const nota=(t,x)=>t+(x?`<small>${x}</small>`:""),mas3=q=>`C ${q.c} · G ${q.g} · P ${q.p} g`;
+const nota=(t,x)=>t+(x?`<small>${x}</small>`:""),mas3=q=>`C&nbsp;${q.c} · G&nbsp;${q.g} · P&nbsp;${q.p}&nbsp;g`;
 const junto=()=>{const r=calcula(S),q=macros(r,S.x),t=tendencia(S,hoy()),C=consolida(S,r,q,hoy());return{r,q,t,C}};
 // El dato principal de cada franja
 const H={
  sug(){const{r,t,C}=junto(),x=sugiere(C.S2,r,t,hoy());return nota(x.t,t.falta==="pocos"?`${t.n} de 6 pesajes`:"")},
  meta(){const{r,q}=junto();return nota(n0(r.kcal)+" kcal",mas3(q))},
- sem7(){const{C}=junto(),v=k=>C.T.find(x=>x.k===k);return v("k").v===null?"Sin datos":nota(v("k").v+" kcal prom.",v("pr").v?`${v("pr").v} g de proteína`:"")},
+ sem7(){const{C}=junto(),v=k=>C.T.find(x=>x.k===k);return v("k").v===null?"Sin datos":nota(v("k").v+" kcal prom.",v("ch").v&&v("gr").v&&v("pr").v?mas3({c:v("ch").v,g:v("gr").v,p:v("pr").v}):v("pr").v?`${v("pr").v} g de proteína`:"")},
  peso(){return nota(kg(S.d.peso),S.m.pesoMeta?"meta "+kg(S.m.pesoMeta):"")},
  lle(){const{C}=junto();return C.pend.length?nota("Hoy falta",lista(C.pend)):"✓ Hoy completo"},
  sobre(){const f=falta(S.d);return f.length?"Falta "+esc(f[0]):nota(`${S.d.edad} años, ${n0(S.d.est)} cm`,kg(S.d.peso))},
@@ -120,7 +120,8 @@ const CK={plan:["¿Cumpliste tus calorías?",{si:"Casi siempre",medias:"A medias
 const VC={ok:"ok",ojo:"ojo",lento:"ojo",mal:"mal"};
 const DI=["L","M","M","J","V","S","D"],DL=["lunes","martes","miércoles","jueves","viernes","sábado","domingo"],lista=A=>A.length>1?A.slice(0,-1).join(", ")+" y "+A.at(-1):A[0];
 function siete(){const{C}=junto(),c=k=>{const x=C.T.find(x=>x.k===k);return`<div class="tile"><small>${x.t}</small><b class="${x.v===null?"nd":""}">${x.v===null?"Sin datos":x.v}${x.v!==null&&x.u?` <small>${x.u}</small>`:""}</b><small>${x.m}${x.d?`<br>${x.d} con datos`:""}</small>${x.e?`<div class="es">${est(x.e)}</div>`:""}</div>`},g=(t,L)=>`<h3>${t}</h3><div class="cua" style="--n:2">${L.map(c).join("")}</div>`;
- return g("Comida",["k","pr"])+g("Entrenamiento",["e","f"])+g("Cuerpo",["s","z"])}
+ const K=["k","ch","gr","pr"].map(k=>C.T.find(x=>x.k===k)),hay=K.filter(x=>x.d),D=[...new Set(hay.map(x=>x.d))],des=x=>x.d.replace(/ días?$/,"");
+ return`<h3>Comida</h3><div class="cuatro">${K.map(x=>`<div><small>${x.t}</small><b class="${x.v===null?"nd":""}">${x.v===null?"–":x.v+(x.k==="k"?"":" g")}</b><small>${x.m.replace("Meta ","Meta<br>")}</small>${x.e?`<em class="${x.e}">${x.e==="ok"?"✓ Bien":"! Revisa"}</em>`:""}</div>`).join("")}</div><p class="mut" style="margin-top:8px">${!hay.length?"Todavía no hay días completos de comida.":D.length===1?`Promedio de ${D[0]}. Hoy se suma mañana.`:`Promedio de los días con datos: ${hay.map(x=>`${x.t.toLowerCase()} ${des(x)}`).join(", ")}. Hoy se suma mañana.`}</p>`+g("Entrenamiento",["e","f"])+g("Cuerpo",["s","z"])}
 function tablero(){const{C}=junto(),h=C.sem.indexOf(hoy()),p=(c,r)=>`grid-column:${c};grid-row:${r}`,E=(v,i)=>v?["si","✓","sí"]:i===h?["ph","","hoy, pendiente"]:i<h?["no","–","no"]:["fu","","todavía no"];
  return`<p class="mut" style="margin-bottom:12px">Del ${C.sem[0].slice(5,7)===C.sem[6].slice(5,7)?+C.sem[0].slice(8):fecha(C.sem[0])} al ${fecha(C.sem[6])}</p>
 <div class="mat" role="table" aria-label="Datos recibidos esta semana"><u style="grid-column:${h+2}"></u><div role="row"><span role="columnheader" style="${p(1,1)}"></span>${C.sem.map((f,i)=>`<b role="columnheader" style="${p(i+2,1)}" class="${i===h?"hy":""}" aria-label="${DL[i]} ${+f.slice(8)}${i===h?", hoy":""}">${DI[i]}<em>${+f.slice(8)}</em></b>`).join("")}</div>${C.filas.map((q,r)=>`<div role="row"><span role="rowheader" style="${p(1,r+2)}">${q.t}</span>${q.x.map((v,i)=>{const[k,t,a]=E(v,i);return`<i role="cell" style="${p(i+2,r+2)}" class="${k}" aria-label="${a}">${t}</i>`}).join("")}</div>`).join("")}</div>
