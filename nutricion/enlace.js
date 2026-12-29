@@ -18,6 +18,9 @@ const cardio=hoy=>{const D=lee().dias,[a,b,c]=hoy.split("-").map(Number),u=Date.
 // Tu meta de pasos es una sola: la que escribes en Registro, en Mis metas
 const metaPasos=()=>{try{const v=+JSON.parse(localStorage.getItem(K)).ajustes.metas.pasos;return v>=1000&&v<=50000?v:null}catch{return null}};
 const ponMetaPasos=v=>{try{const o=JSON.parse(localStorage.getItem(K)||"{}")||{};o.ajustes=o.ajustes||{};o.ajustes.metas={...o.ajustes.metas,pasos:v||0};localStorage.setItem(K,JSON.stringify(o))}catch{}};
+// La rutina que elegiste entrenar en una fecha, aunque el calendario diga otra. La comparten Registro y Rutinas en este aparato
+const EL="rutina-elegida",leeE=()=>{try{const o=JSON.parse(localStorage.getItem(EL));return o&&typeof o==="object"&&!Array.isArray(o)?o:{}}catch{return{}}};
+const elegida=f=>{const n=leeE()[f];return typeof n==="string"&&n?n:null},elige=(f,n)=>{const o=leeE();if(n)o[f]=String(n).slice(0,30);else delete o[f];for(const k of Object.keys(o).sort().slice(0,-14))delete o[k];try{localStorage.setItem(EL,JSON.stringify(o))}catch{}};
 const conectado=()=>{try{return!!JSON.parse(localStorage.getItem("nube-jesus")).u}catch{return false}};
-const oye=fn=>{addEventListener("storage",e=>{if(e.key===K||e.key===null)fn()});document.addEventListener("visibilitychange",()=>{if(!document.hidden)fn()})};
-return{K,inicio,metaPasos,ponMetaPasos,cardio,dias,entrenos,ultima,reciente,conectado,get icono(){return navigator.standalone===true&&!conectado()},oye}})();
+const oye=fn=>{addEventListener("storage",e=>{if(e.key===K||e.key===EL||e.key===null)fn()});document.addEventListener("visibilitychange",()=>{if(!document.hidden)fn()})};
+return{K,EL,elegida,elige,inicio,metaPasos,ponMetaPasos,cardio,dias,entrenos,ultima,reciente,conectado,get icono(){return navigator.standalone===true&&!conectado()},oye}})();

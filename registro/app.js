@@ -30,7 +30,8 @@ function cab(){document.querySelector("main").inert=!st.listo;$("fecha").value=s
  const[a,b]=pend(),n=a.length+b.length,resp=WEB&&st.listo?window.RESPALDO&&RESPALDO.toca(st.D,st.S):"";
  $("estado").textContent=st.msg||st.falla||(!st.listo?"Abriendo tus datos…":!st.db?"Aquí no se puede guardar. Abre el artefacto en claude.ai con tu cuenta.":n?[a.length&&a.length+(a.length>1?" días":" día"),b.length&&b.length+(b.length>1?" sesiones":" sesión")].filter(Boolean).join(" y ")+" por enviar":WEB?resp||"Guardado en este dispositivo":"Todo enviado");if($("respalda"))$("respalda").hidden=!resp||!!st.msg||!!st.falla;
  const solo=st.auto&&!!st.mcp;$("enviar").hidden=!n||!st.listo||!!st.env||solo;$("pie").hidden=st.listo&&!!st.db&&(!n||solo)&&!st.msg&&!st.falla&&!resp}
-function dia(){if(st.dsel)return st.dsel;const s=ses().find(s=>s.fecha===st.fecha);return s?s.d:diaDe(st.fecha)}
+const guardada=f=>{const n=WEB&&ENLACE.elegida(f),r=n&&RUT.find(r=>r.n===n);return r?r.d:0},fijaRut=(f,d)=>{if(WEB&&RUT[d-1])ENLACE.elige(f,RUT[d-1].n)};
+function dia(){if(st.dsel)return st.dsel;const g=guardada(st.fecha);if(g)return g;const s=ses().find(s=>s.fecha===st.fecha);return s?s.d:diaDe(st.fecha)}
 
 /* ---------- peso, pasos y comida del día ---------- */
 const CAMPOS=["peso","pasos","sueno","c","g","p"],MAC=["c","g","p"];
@@ -122,7 +123,9 @@ const idSes=()=>st.fecha+"_"+dia();
 function proxima(d,desde){let f=desde<ARRANQUE?ARRANQUE:desde;for(let i=0;i<8;i++,f=add(f,1))if(d?diaDe(f)===d:diaDe(f))return f}
 const deSes=()=>{const s=st.S[idSes()];return s&&!s.borrada?s:null},deEj=(s,e)=>s&&s.ej.find(y=>norm(y.s)===norm(e.s));
 const cabEj=(e,i,p,x)=>`<button class="ck" data-ok="${i}" aria-pressed="${!!x}" aria-label="${esc(e.s)}: ${x?"hecho, abrir":"marcar como hecho"}">✓</button><button class="nom" data-ed="${i}" aria-expanded="${st.ed===i}"><b>${esc(e.s)}</b>${x?series(x)+(x.rir!=null?" · RIR "+x.rir:""):p.n+" × "+p.r+" · "+carga(p.w)+" · RIR "+p.rir}</button>`;
-function pintaSes(){const d=dia(),box=$("ses");$("cual").innerHTML=(d?"":`<option value="0">${st.fecha<ARRANQUE?"Sin rutina":"Descanso"}</option>`)+RUT.map(r=>`<option value="${r.d}"${r.d===d?" selected":""}>${r.n}</option>`).join("");
+function pintaSes(){const d=dia(),box=$("ses");const hz=hechas(st.fecha),op=(d?"":`<option value="0">${st.fecha<ARRANQUE?"Sin rutina":"Descanso"}</option>`)+RUT.map(r=>`<option value="${r.d}">${r.n}${hz.has(r.d)?" ✓ hecha":r.d===diaDe(st.fecha)&&r.d!==d?" (la de este día)":""}</option>`).join("");
+ // La lista no se vuelve a armar si no cambió: hacerlo mientras está abierta la cerraba
+ if(st.op!==op)$("cual").innerHTML=st.op=op;if($("cual").value!==String(d))$("cual").value=String(d);avisaRut(d,hz);
  if(!d){const f=proxima(0,st.fecha);$("n-ej").hidden=true;$("e-c").innerHTML=st.fecha<ARRANQUE?"Empiezas el 28":fuerzaTxt()+"<small>Descanso</small>";$("pista").hidden=true;box.innerHTML=`<p class="mut" style="margin-top:8px">Sigue ${RUT[diaDe(f)-1].n}, ${corta(f)}. Si entrenas este día, elige la rutina arriba.</p>`;return}
  const r=RUT[d-1],s=deSes(),S=ses(),extra=s?s.ej.filter(x=>!r.ej.some(e=>norm(e.s)===norm(x.s))):[];
  box.innerHTML=r.ej.map((e,i)=>{const p=plan(e,st.fecha,S),x=deEj(s,e);let ed="";
@@ -131,6 +134,10 @@ function pintaSes(){const d=dia(),box=$("ses");$("cual").innerHTML=(d?"":`<optio
    <div class="acc"><label>RIR final<input inputmode="numeric" id="rir-${i}" value="${x&&x.rir!=null?x.rir:""}"></label><button data-mas="${i}"${n>=4?" hidden":""}>Otra serie</button>${x?`<button data-quita="${i}">Quitar</button>`:""}</div></div>`}
   return`<div class="ej" data-i="${i}">${cabEj(e,i,p,x)}${ed}</div>`}).join("")+(extra.length?`<p class="aviso">También guardado: ${extra.map(x=>esc(x.s)+" ("+series(x)+")").join("; ")}. ${WEB?"No está en la rutina de este día.":"No está en la rutina, así que no va al documento."}</p>`:"");cuenta()}
 const cuenta=()=>{const r=RUT[dia()-1],s=deSes();const n=r.ej.filter(e=>deEj(s,e)).length,t=r.ej.length;$("e-c").innerHTML=(n===t?"✓ ":"")+fuerzaTxt()+`<small>${st.fecha===hoy()?"Hoy: ":""}${r.n}</small>`;$("n-ej").hidden=false;$("n-ej").textContent=`${r.n}: ${n} de ${t} ejercicios hechos`;$("pista").hidden=n>0};
+// Rutinas ya hechas en la semana, con su fecha
+const hechas=f=>new Map(ses().filter(s=>lunes(s.fecha)===lunes(f)&&s.ej.length).map(s=>[s.d,s.fecha]));
+function avisaRut(d,hz){const q=$("otra-r"),c=diaDe(st.fecha),y=L=>L.length>1?L.slice(0,-1).join(", ")+" y "+L.at(-1):L[0],u=d&&hz.get(d),fal=RUT.filter(r=>!hz.has(r.d)).map(r=>r.n);let t="";
+ if(u&&u!==st.fecha)t=`Ya hiciste ${RUT[d-1].n} el ${corta(u)}.${fal.length?` Esta semana te ${fal.length>1?"faltan":"falta"} ${y(fal)}.`:""}`;else if(d&&c&&d!==c&&!hz.has(c))t=`Cambiaste ${RUT[c-1].n} por ${RUT[d-1].n}. ${RUT[c-1].n} queda pendiente esta semana.`;q.hidden=!t;q.textContent=t}
 // Sesiones de fuerza de la semana elegida: cada día de la rutina cuenta una vez
 const fuerzaS=f=>new Set(ses().filter(s=>lunes(s.fecha)===lunes(f)&&s.ej.length).map(s=>s.d)).size,fuerzaTxt=()=>`${fuerzaS(st.fecha)} de ${RUT.length} esta semana`;
 const filaSet=(i,k,p,z)=>`<div class="set${k>=p.n?" extra":""}"><span class="num">${k+1}</span><input inputmode="decimal" id="w-${i}-${k}" aria-label="Carga en lb, serie ${k+1}" placeholder="${p.w?p.w+" lb":p.w===0?"corporal":"lb"}" value="${z&&z.w?z.w:""}"><span class="por" aria-hidden="true">×</span><input inputmode="numeric" id="r-${i}-${k}" aria-label="Repeticiones, serie ${k+1}" placeholder="${p.r} reps" value="${z?z.r:""}"><button data-x="${i}-${k}" aria-label="Borrar serie ${k+1}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13M10 11v5.500M14 11v5.500"/></svg></button></div>`;
@@ -156,7 +163,7 @@ function revisa(t){t=t||$("txt").value;const b=$("prev-s");if(!t.trim()){st.imp=
 function importa(){const v=st.imp.filter(s=>s.d);for(const s of v){const id=s.fecha+"_"+s.d,a=st.S[id],ant=a&&!a.borrada?a.ej:[],eq=(x,y)=>norm(x.s)===norm(y.s);
   // Strong manda en lo que trae; se conserva el RIR y los ejercicios que solo se anotaron aquí.
   guarda("sesiones/"+id,{fecha:s.fecha,d:s.d,ej:[...s.ej.map(x=>({s:x.s,sets:x.sets,rir:x.rir??(ant.find(y=>eq(x,y))||{}).rir??null})),...ant.filter(y=>!s.ej.some(x=>eq(x,y)))],sync:false})}
- st.imp=[];$("txt").value="";$("csv").value="";$("prev-s").innerHTML="";abrePega(false);st.fecha=v[0].fecha;st.dsel=v[0].d;st.ed=null;pinta();aviso(v.length===1?"Sesión guardada":v.length+" sesiones guardadas")}
+ st.imp=[];$("txt").value="";$("csv").value="";$("prev-s").innerHTML="";abrePega(false);for(const x of v)fijaRut(x.fecha,x.d);st.fecha=v[0].fecha;st.dsel=v[0].d;st.ed=null;pinta();aviso(v.length===1?"Sesión guardada":v.length+" sesiones guardadas")}
 
 /* ---------- Google Sheets ---------- */
 const GS="Google Sheets",REG="'Registro'",DIA="'Diario'";
@@ -199,7 +206,7 @@ function tablaRuta(Q,P,A,C7){const h=hoy(),l0=lunes(P[0][0]),lh=lunes(h),M=new M
  const plan=l=>{const V=P.filter(x=>lunes(x[0])===l);return V.length?V.reduce((a,[f])=>a+Q.en(f),0)/V.length:Q.en(add(l,3))},d=r1(r1(C7.real)-r1(C7.plan)),listo=(mk(h)-mk(P[0][0]))/864e5>=7&&C7.n>=2,baja=Q.sem<0,x=Math.abs(d)<.5?"Vas según tu plan.":`Vas ${n1(Math.abs(d))} kg ${d>0?"arriba":"abajo"} de tu plan.`;
  return`<p class="aviso">${listo?x:`Tu plan empieza en ${n1(P[0][1].peso)} kg y ${baja?"baja":"sube"} unos ${n1(Math.abs(Q.sem))} kg por semana. En una semana te digo si vas al día.`}${Q.meta&&Q.fin?` Con él llegarías a ${n1(Q.meta)} kg hacia ${ML[mk(Q.fin).getMonth()]} de ${mk(Q.fin).getFullYear()}.`:""}</p><table class="ruta"><thead><tr><th>Semana del</th><th>Plan</th><th>Real</th><th>Diferencia</th></tr></thead><tbody>${L.map(l=>{const m=M.get(l);return`<tr${l===lh?' class="hoy"':""}><td>${mk(l).getDate()} ${MS[mk(l).getMonth()]}${l===lh?" (esta)":""}</td><td>${plan(l).toFixed(1)} kg</td><td>${m?`${r1(m[1]).toFixed(1)} kg`:"–"}</td><td>${m?(x=>(x>0?"+":x<0?"−":"")+Math.abs(x).toFixed(1))(r1(r1(m[1])-Number(plan(l).toFixed(1)))):"–"}</td></tr>`}).join("")}</tbody></table><small>Es una estimación: tu gasto real puede ser distinto. Los primeros días cambia sobre todo el agua.</small>`}
 // Próximas cargas: un grupo por día de tu rutina. Se abre el que sigue; los demás, al tocarlos
-const abG={};function pintaCargas(S,h){const G=RUT.map(r=>{const u=S.filter(s=>s.d===r.d&&s.fecha>=h&&s.ej.length).map(s=>s.fecha).sort().at(-1);return{r,f:proxima(r.d,u?add(u,1):h)}}),s=G.reduce((a,b)=>b.f<a.f?b:a),cu=f=>f===h?"Hoy":f===add(h,1)?"Mañana":corta(f);$("p-cargas").textContent=cu(s.f)+": "+s.r.n;
+const abG={};function pintaCargas(S,h){const dh=guardada(h)||diaDe(h),G=RUT.map(r=>{const u=S.filter(s=>s.d===r.d&&s.fecha>=h&&s.ej.length).map(s=>s.fecha).sort().at(-1);const c=diaDe(h);return{r,f:r.d===dh&&!u?h:proxima(r.d,u||c===r.d&&dh!==c?add(u||h,1):h)}}),s=G.reduce((a,b)=>b.f<a.f?b:a),cu=f=>f===h?"Hoy":f===add(h,1)?"Mañana":corta(f);$("p-cargas").textContent=cu(s.f)+": "+s.r.n;
  $("cargas").innerHTML=G.map(({r,f})=>`<details class="gd" data-g="${r.d}" ${(abG[r.d]??r.d===s.r.d)?"open":""}><summary><b>${r.dia} · ${r.n}</b><span>${cu(f)}</span></summary>${r.ej.map(e=>{const u=ultima(S,e),q=plan(e,f,S);return`<div class="cg"><b>${esc(e.s)}</b><span>${q.n} × ${q.r} · ${carga(q.w)}</span><small>${esc(q.por)}${u?". Último, "+corta(u.fecha)+": "+series(u):""}</small></div>`}).join("")}</details>`).join("")}
 $("cargas").addEventListener("click",e=>{const x=e.target.closest("summary");if(x)abG[x.parentNode.dataset.g]=!x.parentNode.open});
 function pintaProg(){pliega();pintaSemana();const P=Object.entries(st.D).filter(([f,d])=>d.peso&&(!WEB||f>=ENLACE.inicio)).sort((a,b)=>a[0]<b[0]?-1:1),W=new Map();for(const[f,d]of P){const l=lunes(f);(W.get(l)||W.set(l,[]).get(l)).push(d.peso)}
@@ -243,7 +250,7 @@ $("dias").onclick=e=>{const b=e.target.closest("[data-dia]");if(b)ve(b.dataset.d
 for(const c of CAMPOS){const q=$("d-"+c);q.addEventListener("input",()=>{clearTimeout(td);td=setTimeout(()=>{td=0;gDia()},700)});q.addEventListener("change",()=>{clearTimeout(td);td=0;const t=q.value,mal=Number.isNaN(leeCampo(c,t));if(mal)q.value=(st.D[st.fecha]||{})[c]??"";gDia();q.value=(st.D[st.fecha]||{})[c]??"";if(mal)malo(NOMC[c],c,t)});
  q.addEventListener("focus",()=>q.select());q.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const n=CAMPOS[CAMPOS.indexOf(c)+1];if(n)$("d-"+n).focus();else q.blur()})}
 $("pegar").onclick=()=>{const v=$("pega").hidden;abrePega(v);if(v)$("txt").focus()};
-$("cual").onchange=e=>{suelta();st.dsel=+e.target.value;st.ed=null;pinta()};
+$("cual").onchange=e=>{suelta();st.dsel=+e.target.value;fijaRut(st.fecha,st.dsel);if(WEB)st.dsel=0;st.ed=null;pinta()};
 const PLAN="https://docs.google.com/spreadsheets/d/"+SHEET+"/edit#gid=9004";
 const pintaMetas=()=>{if($("mt-p").hidden)$("mt-e").textContent=st.M.pasos?"Cambiar mi meta de pasos":"Poner una meta de pasos";if(document.activeElement!==$("m-pasos"))$("m-pasos").value=st.M.pasos||"";
  $("m-de").innerHTML=WEB?'Tus metas de comida se cambian en tu <a href="../nutricion/">app de nutrición</a>.':(st.mm===false?"No pude leer tu documento; estas son las últimas metas guardadas. ":"")+`Los macros se cambian en la <a href="${PLAN}" target="_blank" rel="noopener">hoja Plan</a>.`};

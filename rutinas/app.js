@@ -36,9 +36,11 @@ function pinta(arriba){const V={home:pHome,crear:pCrear,base:pBase,ver:pVer,entr
 
 function pHome(){const L=Object.entries(st.R).sort((a,b)=>(b[1].mod||0)-(a[1].mod||0)),fila=([id,r])=>`<li><button data-a="abre" data-id="${esc(id)}"><b>${esc(r.nombre)}</b><small>${resumen(r)}</small>${r.nota?`<small>${esc(r.nota)}</small>`:""}<span class="pd">${r.dias.map((d,i)=>`<span style="${col(i)}">${SEM[d.w].slice(0,3)} ${esc(d.n)}</span>`).join("")}</span></button><button class="elim" data-a="pregunta" data-id="${esc(id)}" aria-label="Eliminar ${esc(r.nombre)}">Eliminar</button></li>`;
  const u=L.filter(x=>x[1].uso),o=L.filter(x=>!x[1].uso);let h="";
- if(u.length){const[id,r]=u[0],i=r.dias.findIndex(d=>d.w===hoyW());
+ if(u.length){const[id,r]=u[0],i0=r.dias.findIndex(d=>d.w===hoyW()),ne=WEB&&ENLACE.elegida(hoy()),ie=ne?r.dias.findIndex(d=>d.n===ne):-1,i=ie>=0?ie:i0;
   h+=`<div class="sem">${[1,2,3,4,5,6,7].map(w=>{const k=r.dias.findIndex(d=>d.w===w);return`<div ${k>=0?`style="${col(k)}"`:""} class="${w===hoyW()?"hoy":""}" aria-label="${SEM[w]}: ${k>=0?esc(r.dias[k].n):"descanso"}${w===hoyW()?", hoy":""}">${SEM[w].slice(0,2)}<i></i></div>`}).join("")}</div>`;
   h+=i>=0?`<div class="caja" style="${col(i)}"><small>Hoy, ${SEM[hoyW()].toLowerCase()}</small><div class="big">${esc(r.dias[i].n)}</div><p>${eje(r.dias[i].e.length)} · ${minutos(r.dias[i])} min</p><button class="pri" style="margin-top:12px" data-a="entrenar" data-id="${esc(id)}" data-d="${i}">${enCurso(id,i)?"Continuar":"Entrenar"}</button></div>`:`<div class="caja"><small>Hoy, ${SEM[hoyW()].toLowerCase()}</small><div class="big">Descanso</div></div>`;
+  // Se puede entrenar cualquier día de la rutina, no solo el que marca el calendario
+  if(WEB&&r.dias.some((d,k)=>k!==i&&d.e.length))h+=`<div class="campo otro"><b>${i>=0?"¿Hoy prefieres otro?":"¿Quieres entrenar hoy?"}</b><div class="chips">${r.dias.map((d,k)=>d.e.length||k===i?`<button data-a="otroDia" data-id="${esc(id)}" data-d="${k}" class="${k===i?"on":""}" aria-pressed="${k===i}">${esc(d.n)}</button>`:"").join("")}</div>${ie>=0&&ie!==i0?`<p class="mut" style="margin-top:8px">${i0>=0?`Cambiaste ${esc(r.dias[i0].n)} por ${esc(r.dias[ie].n)}, solo por hoy.`:"Hoy tocaba descanso."} En Registro también aparece así.</p>`:""}</div>`;
   h+=recTxt();h+=`<p class="gr">En uso</p><ul class="lista rs">${u.map(fila).join("")}</ul>`}
  if(o.length)h+=`<p class="gr">Guardadas</p><ul class="lista rs">${o.map(fila).join("")}</ul>`;
  if(!L.length)h=st.listo||!st.db?`<h2>Crea tu primera rutina</h2><p>Elige días, objetivo y tiempo. La app propone los ejercicios y tú cambias lo que quieras.</p><button class="pri" data-a="ir" data-v="crear" style="margin-top:16px">Crear rutina</button>`:`<p class="mut">Cargando tus rutinas…</p>`;
@@ -182,6 +184,7 @@ const A={
  ir:b=>{st.v=b.v;if(!deshacer)callaAviso();pinta(1)},atras(){if(!deshacer)callaAviso();st.v=st.v==="entrena"&&st.de!=="home"?"ver":"home";pinta(1)},cierra(){$("dlg").close()},
  deshacer(){const f=deshacer;callaAviso();f&&f()},reintenta(){st.listo?sube():location.reload()},
  abre:b=>{st.id=b.id;st.v="ver";st.tab="dias";const i=rut().dias.findIndex(d=>d.w===hoyW());st.d=Math.max(0,i);pinta(1)},
+ otroDia:b=>{const r=st.R[b.id],d=r&&r.dias[+b.d];if(!d)return;ENLACE.elige(hoy(),d.w===hoyW()?null:d.n);pinta()},
  f:b=>{st.f[b.k]=b.k==="dias"||b.k==="min"?+b.v:b.k==="mios"?b.v==="true":b.v;pinta()},
  pri:b=>{const p=st.f.pri;p.includes(b.v)?p.splice(p.indexOf(b.v),1):(p.length>1&&p.shift(),p.push(b.v));pinta()},
  crear(){nuevaR(crea({...st.f,pri:[...st.f.pri],nombre:st.f.nombre.trim(),mios:st.f.mios?mios():null}));st.f.nombre="";const G=guiaPri(rut()).filter(g=>g.falta);avisa(G.length?`Rutina creada. No cupo toda la meta de ${G.map(g=>g.m).join(" y ")}.`:"Rutina creada. Toca un ejercicio para cambiarlo.")},
@@ -210,7 +213,7 @@ const A={
  mcuerpo:b=>{st.mus=st.mus===b.v?"":b.v;pinta();centra($("mb"));if(st.mus)baja($("pan"),$("mb"))},
  entrenar:b=>{const r=st.R[b.id],i=+b.d,T=st.T,q=T&&st.R[T.id],j=q?q.dias.findIndex(d=>d.w===T.w):-1;
   if(!b.si&&j>=0&&enCurso(T.id,j)&&!(T.id===b.id&&T.w===r.dias[i].w)){const n=Object.values(T.h).flat().length;return abre("Tienes una sesión en curso",`<p><b>${esc(q.dias[j].n)}</b> de ${esc(q.nombre)}, con ${ser(n)} ${n===1?"marcada":"marcadas"} hoy. Si empiezas otra, se pierden esas marcas.</p><button class="pri" data-a="entrenar" data-id="${esc(T.id)}" data-d="${j}" style="width:100%;margin-top:18px">Continuar en ${esc(q.nombre)}</button><button data-a="entrenar" data-si="1" data-id="${esc(b.id)}" data-d="${i}" style="width:100%;margin-top:10px">Empezar ${esc(r.dias[i].n)} de ${esc(r.nombre)}</button>`)}
-  $("dlg").close();callaAviso();st.de=st.v;if(!enCurso(b.id,i))st.T={id:b.id,w:r.dias[i].w,f:hoy(),x:0,h:{},z:0};st.id=b.id;st.d=i;st.v="entrena";local();pinta(1);reloj()},
+  $("dlg").close();callaAviso();st.de=st.v;if(!enCurso(b.id,i))st.T={id:b.id,w:r.dias[i].w,f:hoy(),x:0,h:{},z:0};st.id=b.id;st.d=i;st.v="entrena";if(WEB&&r.uso)ENLACE.elige(hoy(),r.dias[i].w===hoyW()?null:r.dias[i].n);local();pinta(1);reloj()},
  serie:b=>{const d=rut().dias.find(d=>d.w===st.T.w),x=d.e[st.T.x],h=st.T.h[x.id]||(st.T.h[x.id]=[]),k=+b.v;if(h.includes(k)){h.splice(h.indexOf(k),1);st.T.z=0}else{h.push(k);st.T.z=Date.now()+x.d*1000}local();pinta();reloj()},
  salta:b=>{st.T.x=+b.v;local();pinta(1);reloj()},mas30(){st.T.z=Math.max(st.T.z,Date.now())+30000;local();reloj()},noreloj(){st.T.z=0;local();reloj()},
  termina(){const T=st.T,id=st.id,d=st.d;st.T=null;local();st.v="home";pinta(1);avisa("Sesión terminada",()=>{st.T=T;st.id=id;st.d=d;st.v="entrena";local();pinta(1);reloj()})}};
