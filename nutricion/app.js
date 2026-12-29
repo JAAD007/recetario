@@ -195,6 +195,8 @@ function consejos(r,q){const L=[],d=S.d,baja=r.saldo<-50;
 function pinta(arriba){st.dia=hoy();document.body.dataset.v=st.v;$("tit").textContent=st.v==="plan"?"Nutrición de Jesús":SEC[st.v];$("nav").innerHTML=Object.entries(SEC).map(([k,t])=>`<button data-a="ir" data-v="${k}" ${st.v===k?'aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${t}</button>`).join("");
  const y=$("pan").scrollTop;$("c").innerHTML=P[st.v]();vivo();fte();$("pan").scrollTop=arriba?0:y}
 const abre=(t,h)=>{$("dt").textContent=t;$("dc").innerHTML=h;if(!$("dlg").open)$("dlg").showModal();$("dc").scrollTop=0};
+// Calorías: "1,850" y "1.850" son mil ochocientas cincuenta
+const nk=v=>nn(String(v).trim().replace(/^(\d)[.,\s](\d{3})$/,"$1$2"));
 const nn=v=>{const s=String(v).trim().replace(",",".");return s===""?null:/^\d*\.?\d+$|^\d+\.$/.test(s)?+s:NaN};
 const cam=x=>{guarda();pinta(x)};
 
@@ -228,7 +230,7 @@ const A={
  sexo:b=>{S.d.sexo=b.v;cam()},trab:b=>{S.d.trab=b.v;cam()},nivel:b=>{S.d.nivel=b.v;cam()},
  obj:b=>{const r=calcula(S);if(r.imc<18.5&&(b.v==="bajar"||b.v==="recomp"))return avisa("Tu peso ya es bajo para tu estatura. No conviene bajar más.");const a=copia(S);S.m.obj=b.v;S.m.dif=null;if(S.m.propia){S.m.propia=null;S.m.aj=false;avisa("Quité tu meta propia para calcular esta.",()=>{S=a;cam()})}cam()},
  propia(){const r=calcula(S);abre("Tu meta de calorías",`<label for="i-prop">Calorías al día<div class="uni"><input id="i-prop" inputmode="numeric" autocomplete="off" value="${r.kcal}"><span>kcal</span></div></label><p class="er" id="e-prop" role="status"></p><button class="pri" data-a="okpropia" style="margin-top:14px">Usar esta meta</button><p class="mut" style="margin-top:12px">Úsala si te la dio un profesional o ya sabes qué te funciona. La app te dirá qué tan rápido es.</p>`)},
- okpropia(){const v=nn($("i-prop").value),p=calcula(S).piso;if(!Number.isFinite(v)||v>6000||v===null){$("e-prop").textContent="Escribe un número, por ejemplo 2000.";return}if(v<p){$("e-prop").textContent=`La app no hace planes de menos de ${n0(p)} kcal. Eso requiere supervisión médica.`;return}S.m.propia=Math.round(v);S.m.aj=false;$("dlg").close();cam()},
+ okpropia(){const v=nk($("i-prop").value),p=calcula(S).piso;if(!Number.isFinite(v)||v>6000||v===null){$("e-prop").textContent="Escribe un número, por ejemplo 2000.";return}if(v<p){$("e-prop").textContent=`La app no hace planes de menos de ${n0(p)} kcal. Eso requiere supervisión médica.`;return}S.m.propia=Math.round(v);S.m.aj=false;$("dlg").close();cam()},
  sinpropia(){S.m.propia=null;cam()},sinreal(){S.m.real=null;cam()},usareal(){S.m.real={v:st.real,f:hoy()};st.ab.real=false;cam(1);avisa("Ahora uso tu gasto real.")},
  pre:b=>{S.x.pre=b.v;S.x.p=S.x.g=null;cam()},n:b=>{S.x.n=+b.v;cam()},tam:b=>{S.x.peso[+b.i]=+b.v;guarda();vivo()},ideas:b=>ideas(+b.i),
  texto(){const t=texto();t?copiar(t,"Plan copiado"):avisa("Primero escribe tus datos.")},saca(){copiar(empaca(),"Datos copiados. Pégalos en el otro dispositivo.")},
@@ -241,17 +243,19 @@ const A={
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(b&&!b.disabled&&A[b.dataset.a])A[b.dataset.a](b.dataset);else if(ev.target===$("dlg"))$("dlg").close()});
 document.addEventListener("change",ev=>{const t=ev.target;if("arch"in t.dataset&&t.files[0]){A.archivo(t.files[0]);t.value=""}});
 document.addEventListener("input",ev=>{const t=ev.target,s=t.dataset;if("arch"in s)return;
- if(s.n){const v=nn(t.value),k=s.n,R=RANGO[k],e=$("e-"+k),m=v!==null&&!(v>=R[0]&&v<=R[1]);S.d[k]=v===null||m?null:v;e.dataset.m=m?`Entre ${R[0]} y ${R[1]}`:"";if(!m)e.hidden=true;t.closest("label").classList.remove("err");if(!m){if(CAMPO[k])anota(k);guarda()}vivo()}
+ if(s.n){const v=nn(t.value),k=s.n,R=RANGO[k],e=$("e-"+k),m=v!==null&&!(v>=R[0]&&v<=R[1]);if(!m)S.d[k]=v;e.dataset.m=m?`Entre ${R[0]} y ${R[1]}`:"";if(!m)e.hidden=true;t.closest("label").classList.remove("err");if(!m){if(CAMPO[k])anota(k);guarda()}vivo()}
  else if(s.r){S.d[s.r]=+t.value;$("v-"+s.r).textContent=VF[s.r](t.value);t.style.setProperty("--pista",llena(+t.value,+t.min,+t.max));guarda();vivo()}
  else if("dif"in s){S.m.dif=+t.value;guarda();vivo()}
  else if(s.m){const r=calcula(S),q=macros(r,S.x);S.x.p=q.p;S.x.g=q.g;const o=s.m==="p"?"g":"p",x=+t.value,k=s.m==="p"?4:9,ko=13-k;let y=S.x[o];if(x*k+y*ko>r.kcal)y=Math.max(q[o+"Min"],Math.floor((r.kcal-x*k)/ko));S.x[s.m]=Math.min(x,Math.floor((r.kcal-y*ko)/k));S.x[o]=y;$("r-"+o).value=y;document.querySelectorAll("[data-a=pre]").forEach(b=>b.classList.remove("on"));guarda();vivo()}
  else if("meta"in s){const v=nn(t.value);if(v===null){S.m.pesoMeta=null;guarda()}else if(enR("peso",v)){S.m.pesoMeta=v;guarda()}vivo()}
  else if("form"in s){S.m.form=t.value;cam()}
- else if("real"in s){const[k,n,a,b]=["rk","rn","ra","rb"].map(i=>nn($(i).value)),o=$("rr");if([k,n,a,b].some(x=>x===null)){o.innerHTML="";return}const r=calcula(S);if(![k,n,a,b].every(Number.isFinite)||n<14||n>120||k<800||k>7000||!enR("peso",a)||!enR("peso",b)||Math.abs(a-b)/a>.15){o.innerHTML=`<div class="nota ojo">${n<14?"Necesitas al menos 14 días.":"Revisa los números: algo no cuadra."}</div>`;return}
+ else if("real"in s){const[k,n,a,b]=["rk","rn","ra","rb"].map(i=>(i==="rk"?nk:nn)($(i).value)),o=$("rr");if([k,n,a,b].some(x=>x===null)){o.innerHTML="";return}const r=calcula(S);if(![k,n,a,b].every(Number.isFinite)||n<14||n>120||k<800||k>7000||!enR("peso",a)||!enR("peso",b)||Math.abs(a-b)/a>.15){o.innerHTML=`<div class="nota ojo">${n<14?"Necesitas al menos 14 días.":"Revisa los números: algo no cuadra."}</div>`;return}
   st.real=gastoReal(k,a,b,n,r.dens);const d=st.real-r.formula;if(st.real<r.b.v||st.real>r.b.v*2.8){o.innerHTML=`<div class="nota ojo">Saldría un gasto de ${n0(st.real)} kcal, poco creíble. Suele faltar comida por registrar, o el peso cambió por agua.</div>`;return}
   o.innerHTML=`<div class="caja" style="margin:0"><small>Tu gasto real</small><div class="big">${n0(st.real)} <small>kcal</small></div><p style="margin-top:6px">${Math.abs(d)<150?"Coincide con la fórmula.":`${n0(Math.abs(d))} kcal ${d>0?"más":"menos"} que la fórmula.`}</p><button class="pri" data-a="usareal" style="margin-top:12px">Usar mi gasto real</button></div>`}});
 // El error del rango aparece al salir del campo, no mientras se escribe
-document.addEventListener("focusout",ev=>{const k=ev.target.dataset&&ev.target.dataset.n;if(!k)return;const e=$("e-"+k);if(e&&e.dataset.m){e.textContent=e.dataset.m;e.hidden=false;ev.target.closest("label").classList.add("err")}});
+// Un dato fuera de rango no se guarda: vuelve el que tenías antes de tocar el campo, aunque a medio escribir ("90" de "904") pareciera válido
+let ant=null;document.addEventListener("focusin",ev=>{const k=ev.target.dataset&&ev.target.dataset.n;if(k)ant={k,v:S.d[k],h:copia(S.h),pl:copia(S.pl)}});
+document.addEventListener("focusout",ev=>{const k=ev.target.dataset&&ev.target.dataset.n;if(!k)return;const e=$("e-"+k),t=ev.target;if(e&&e.dataset.m){const x=t.value;if(ant&&ant.k===k){S.d[k]=ant.v;S.h=ant.h;S.pl=ant.pl;guarda();t.value=ant.v??"";vivo()}e.textContent=`No guardé «${x.trim().slice(0,12)}». ${e.dataset.m}`;e.dataset.m="";e.hidden=false;t.closest("label").classList.add("err")}});
 document.addEventListener("toggle",ev=>{const k=ev.target.dataset&&ev.target.dataset.d;if(k)st.ab[k]=ev.target.open},true);
 for(const e of["pointermove","pointerdown"])document.addEventListener(e,marca);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(st.dia!==hoy())repinta();sube();if(S.gs&&Date.now()-(st.tl||0)>6e5){st.tl=Date.now();diario()}});

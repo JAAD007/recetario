@@ -111,7 +111,9 @@ function plan(e,f,ses){
  const w=Math.max(...u.sets.map(s=>s.w)),min=Math.min(...u.sets.map(s=>s.r)),inc=PIERNA.test(e.s)&&!/Raise/.test(e.s)?10:5,full=u.sets.length>=e.n;
  if(w===0)return{n:e.n,r:Math.min(e.hi,min+1),w:0,rir,por:min>=e.hi?"Ya completas el rango: alarga el recorrido o baja más lento":"Busca 1 repetición más"};
  if(full&&min>=e.hi)return{n:e.n,r:e.lo,w:w+inc,rir,por:"Subes "+inc+" lb: completaste "+e.n+" × "+e.hi};
- if(min<e.lo)return{n:e.n,r:e.lo,w:Math.max(5,Math.round(w*.95/5)*5),rir,por:"Bajas la carga: quedaste debajo de "+e.lo+" reps"};
+ // Baja cerca de 5%, y con pesos chicos al menos un escalón de 5 lb: si no, el redondeo dejaba la misma carga
+ if(min<e.lo){const b=Math.min(Math.round(w*.95/5)*5,Math.ceil(w/5)*5-5);return b>=5?{n:e.n,r:e.lo,w:b,rir,por:"Bajas la carga: quedaste debajo de "+e.lo+" reps"}:{n:e.n,r:e.lo,w,rir,por:"Misma carga: primero llega a "+e.lo+" reps"}}
+ if(!full&&min>=e.hi)return{n:e.n,r:e.hi,w,rir,por:"Misma carga: completa las "+e.n+" series"};
  return{n:e.n,r:Math.min(e.hi,min+1),w,rir,por:"Misma carga, busca 1 repetición más"}}
 // Lo escrito en un campo: null si está vacío, NaN si no se entiende o está fuera de rango. En pasos y gramos, "10,000" y "10.000" son diez mil
 const LIMITE={peso:[30,300],pasos:[0,100000],sueno:[0,24],c:[0,1500],g:[0,600],p:[0,800],meta:[1000,50000]};
