@@ -62,7 +62,7 @@ label{display:block;font-weight:500}small,.mut{color:var(--mut);font-size:15px}
 .fila output{display:grid;place-items:center}
 .mac{grid-template-columns:minmax(0,1fr) 88px 76px 84px;row-gap:9px;padding-block:9px 11px}.mac>span:first-child small{display:block;font-weight:500;font-size:15px}.fila output.qs{height:auto;font-size:25px;line-height:1;gap:3px}.qs small{font:500 13px/1.1 Barlow,sans-serif;color:var(--mut)}.qs.pr{font-weight:600}.qs:not(.pr){background:var(--soft);border-radius:8px;height:50px!important;align-content:center}.qs.mas{color:light-dark(#b3001b,#ff8a97)}.qs.mas small{color:inherit}
 .sb{grid-column:1/-1;position:relative;display:block;height:6px;border-radius:3px;background:light-dark(#e3e6ea,#2e333c)}.sb::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--v,0%);border-radius:3px;background:light-dark(#e0a800,#ffcd00)}.sb::after{content:"";position:absolute;top:-3px;bottom:-3px;left:var(--d,0%);width:2px;margin-left:-1px;background:var(--ink)}.sb.mas::before{background:light-dark(#c8102e,#ff4d63)}
-.fila.cabm{font-size:14px}.cabm{min-height:0;padding-block:10px 4px;border:0;font-size:14px;font-weight:500;color:var(--mut);line-height:1.2;text-align:center}#q-n{margin:12px 0 0;font-size:15px}.fila small{font-weight:500}
+.fila.cabm{font-size:14px}.s>header span small{display:block;font-size:14px;font-weight:500;line-height:1.25;color:inherit}.s>header span{line-height:1.25}.num-ej{margin:12px 0 2px;font-weight:600}.cabm{min-height:0;padding-block:10px 4px;border:0;font-size:14px;font-weight:500;color:var(--mut);line-height:1.2;text-align:center}#q-n{margin:12px 0 0;font-size:15px}.fila small{font-weight:500}
 .total{border:0}.barra{height:12px;border-radius:4px;background:var(--soft);overflow:hidden}.barra i{display:block;height:100%;background:var(--yel)}
 .ancho{width:100%;margin-top:14px}
 .guia{background:var(--soft);border-radius:8px;padding:14px;margin-top:12px;font-size:16px}
@@ -117,7 +117,7 @@ label{display:block;font-weight:500}small,.mut{color:var(--mut);font-size:15px}
 details{border-top:1px solid var(--line);padding-block:12px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}summary::before{content:"+";font-size:24px;width:26px}details[open]>summary::before{content:"–"}
 .tres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end;margin-block:6px 10px}.tres label{font-size:15px}
 </style>
-<section class="s rojo" id="rutina"><header><button id="h-c" aria-expanded="true" aria-controls="s-c"><div class="in"><h2>Entrenamiento</h2><span id="e-c"></span></div></button></header><div class="in" id="s-c">
+<section class="s rojo" id="rutina"><header><button id="h-c" aria-expanded="true" aria-controls="s-c"><div class="in"><h2>Fuerza</h2><span id="e-c"></span></div></button></header><div class="in" id="s-c">
 <select id="cual" aria-label="Rutina de este día"></select>
 <button class="ancho" id="pegar" aria-expanded="false" style="margin-block:10px 4px">Traer entrenamiento de Strong</button>
 <div class="guia" id="pega" hidden style="margin-block:6px 10px"><textarea id="txt" rows="3" aria-label="Texto del entrenamiento de Strong" placeholder="Pega aquí el texto del entrenamiento"></textarea>
@@ -126,6 +126,7 @@ details{border-top:1px solid var(--line);padding-block:12px}summary{cursor:point
 <label style="display:flex;gap:10px;align-items:center;font-size:16px"><input type="checkbox" id="fix" checked style="width:24px;min-height:24px;flex:none">Corregir las cargas que Strong marcaba en kg pero eran lb</label></details></div>
 <div id="prev-s"></div>
 <p class="mut" id="pista" style="margin-block:8px">Toca el círculo si lo hiciste como dice. Toca el nombre para cambiar peso o repeticiones.</p>
+<p class="num-ej" id="n-ej" hidden></p>
 <div id="ses"></div>
 </div></section>
 <style>
@@ -155,7 +156,7 @@ details{border-top:1px solid var(--line);padding-block:12px}summary{cursor:point
 <style>#icono{margin-bottom:14px}#icono ol{margin:10px 0;padding-left:20px;display:grid;gap:4px}#icono-m{margin:10px 0 0;font-weight:600}#sincro{display:grid;gap:10px;padding-block:12px 4px}#sincro .ancho{margin-top:0}#sincro label+.ancho{margin-top:0}#sincro .aviso{margin:0}#sincro input,#sincro textarea{margin-top:6px}#sincro details{border-top:1px solid var(--box);padding-top:6px}#sincro summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}#sincro ol{padding-left:22px;margin:8px 0 0;display:grid;gap:14px}#sincro li .ancho,#sincro li label{margin-top:10px}#nube-s{text-align:center;padding:14px 16px 20px;margin:0}#respaldo{display:grid;gap:10px;padding-block:12px 4px}#respaldo .ancho,#primera .ancho{margin-top:0}#primera .btn{margin-top:10px;background:var(--bg)}#respaldo .aviso,.elige{display:grid;gap:10px}#respaldo .aviso{margin:0}#primera .elige{padding:12px 0 0;margin:0}#primera .elige button{margin:0;background:var(--bg)}.resu{background:var(--ink);color:var(--bg);border-radius:8px;font-weight:600;text-decoration:none;margin-block:4px 10px}</style>
 <section class="s azul"><header><button data-pl="semana" aria-expanded="false" aria-controls="g-semana"><div class="in"><h2>Tu semana</h2><span id="p-sem"></span></div></button></header><div class="in" id="g-semana" hidden><div class="t" id="tabla"></div><small id="nota" hidden>Resta: lo que toca por día para cerrar la semana en tu meta.</small></div></section>
 <section class="s ama"><header><button data-pl="peso" aria-expanded="false" aria-controls="g-peso"><div class="in"><h2>Tu peso</h2><span id="p-peso"></span></div></button></header><div class="in" id="g-peso" hidden><svg id="chart" role="img" aria-label="Peso diario, promedio semanal y meta"></svg><small id="chn"></small><div id="ruta"></div></div></section>
-<section class="s verde"><header><button data-pl="prom" aria-expanded="false" aria-controls="g-prom"><div class="in"><h2>Tus promedios</h2><span id="p-prom"></span></div></button></header><div class="in" id="g-prom" hidden><div class="big" id="big"></div></div></section>
+<section class="s verde"><header><button data-pl="prom" aria-expanded="false" aria-controls="g-prom"><div class="in"><h2>Promedios</h2><span id="p-prom"></span></div></button></header><div class="in" id="g-prom" hidden><div class="big" id="big"></div></div></section>
 <section class="s rojo"><header><button data-pl="cargas" aria-expanded="false" aria-controls="g-cargas"><div class="in"><h2>Próximas cargas</h2><span id="p-cargas"></span></div></button></header><div class="in" id="g-cargas" hidden><div id="cargas"></div></div></section>
 <section class="s azul"><header><button data-pl="ses" aria-expanded="false" aria-controls="g-ses"><div class="in"><h2>Sesiones</h2><span id="p-ses"></span></div></button></header><div class="in" id="g-ses" hidden><div id="lista"></div></div></section>
 <section class="s verde"><header><button data-pl="sincro" aria-expanded="false" aria-controls="g-sincro"><div class="in"><h2>Sincronización</h2><span id="p-sincro"></span></div></button></header><div class="in" id="g-sincro" hidden><div id="sincro"></div></div></section>
@@ -171,5 +172,5 @@ body{padding-bottom:84px}
 @media(max-width:700px){body:has(input:not([type=checkbox],[type=file],[type=date]):focus,textarea:focus) .send{display:none}}
 </style>
 <div class="send" id="pie"><div class="in"><span id="estado" role="status">Abriendo tus datos…</span><button id="respalda" hidden>Respaldar</button><button id="enviar" hidden>Enviar al documento</button></div></div>
-<script src="web.js?v=1e8ea4f793"></script><script src="enlace.js?v=1e8ea4f793"></script><script src="nube.js?v=1e8ea4f793"></script><script src="logic.js?v=1e8ea4f793"></script><script src="plan.js?v=1e8ea4f793"></script><script src="respaldo.js?v=1e8ea4f793"></script><script src="app.js?v=1e8ea4f793"></script><script src="conecta.js?v=1e8ea4f793"></script>
+<script src="web.js?v=920df660fa"></script><script src="enlace.js?v=920df660fa"></script><script src="nube.js?v=920df660fa"></script><script src="logic.js?v=920df660fa"></script><script src="plan.js?v=920df660fa"></script><script src="respaldo.js?v=920df660fa"></script><script src="app.js?v=920df660fa"></script><script src="conecta.js?v=920df660fa"></script>
 </body></html>
