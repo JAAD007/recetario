@@ -125,6 +125,10 @@ function leeCampo(c,t){t=String(t??"").trim().toLowerCase().replace(/\s+/g," ");
 // Un día pasado sin dato cuenta como meta cumplida. Hoy sin dato cuenta entre los que faltan
 function restaSemana(F,fin,h,valor,meta){let u=0,s=0,n=0,faltan=0;const sin=[];for(const f of F){const v=f>fin?null:valor(f);if(v!=null){u+=+v;s+=+v;n++}else if(f<=fin&&f<h){u+=meta;sin.push(f)}else faltan++}
  const t=meta*7;return{u,t,r:Math.round(t-u),faltan,dia:faltan?Math.round((t-u)/faltan):null,prom:n?Math.round(s/n):null,n,sin}}
+// Los pasos siguen subiendo hasta la medianoche: hoy cuenta entre los días que faltan, hasta que alcanza lo que le toca
+function restaPasos(F,fin,h,valor,meta){const v=fin===h&&F.includes(h)?valor(h):null,x=restaSemana(F,fin,h,f=>f===h?null:valor(f),meta);if(v==null||x.dia===null)return{...restaSemana(F,fin,h,valor,meta),abierto:fin===h&&v==null};return v<x.dia?{...x,abierto:true}:{...restaSemana(F,fin,h,valor,meta),abierto:false}}
+// Promedio de pasos: solo días terminados. Si hoy es el único, se muestra hoy
+const promPasos=(L,h)=>{const c=L.filter(([f,v])=>f<h&&v!=null).map(x=>+x[1]),t=L.find(([f,v])=>f===h&&v!=null);return c.length?{v:c.reduce((a,b)=>a+b)/c.length,n:c.length}:t?{v:+t[1],n:0}:null};
 // Filas A:M de la pestaña REGISTRO. La columna M lleva una clave para actualizar sin duplicar.
 function filasSesion(id,s){return s.ej.map((x,i)=>{const e=TODOS.get(norm(x.s)),st=x.sets.filter(z=>z.r).slice(0,4);if(!e||!st.length)return null;
  const f=[s.fecha,s.d,e.c];for(let k=0;k<4;k++)f.push(st[k]?st[k].w??"":"",st[k]?st[k].r:"");return[...f,x.rir??"","app "+id+"_"+i]}).filter(Boolean)}
@@ -174,4 +178,4 @@ function leeSemana(h,hoy,desde){h=String(h||"");for(let i=0;i<2&&/%[0-9a-f]{2}/i
  // Si el atajo lee menos días de pasos, el más viejo llega a medias: ese no se usa
  const T=m[1].split(";").map(r=>r.trim().split("_")).filter(q=>q.length===10),co=T.map(q=>n(q[1])||n(q[2])||n(q[3])),ul=co.reduce((a,x,i)=>x?i:a,-1);if(ul>0&&ul<T.length-1){const q=T[ul][0],f=q.slice(0,4)+"-"+q.slice(4,6)+"-"+q.slice(6,8);if(D[f])delete D[f].v.pasos}
  if(!Object.keys(D).length)return null;for(const c of m[2]?leeCardio(m[2]):[])if(c.f&&D[c.f])D[c.f].cardio.push({t:c.t,m:c.m,de:c.de});return D}
-if(typeof module!=="undefined")module.exports={leeCampo,restaSemana,LIMITE,leeSemana,horaC,leeCardio,duraC,uneCardio,huella,leeSalud,filaDia,leeStrong,aLb,plan,filasSesion,RUT,fechaDe,diaDe,lunes,add,norm};
+if(typeof module!=="undefined")module.exports={leeCampo,restaSemana,restaPasos,promPasos,LIMITE,leeSemana,horaC,leeCardio,duraC,uneCardio,huella,leeSalud,filaDia,leeStrong,aLb,plan,filasSesion,RUT,fechaDe,diaDe,lunes,add,norm};
