@@ -37,20 +37,24 @@ const CAMPOS=["peso","pasos","sueno","c","g","p"],MAC=["c","g","p"];
 function metas(){const{p,g,c}=st.M;return{kcal:p*4+g*9+c*4,p,g,c}}
 // Como en tu hoja de Excel: (meta × 7 − lo que llevas) ÷ los días que faltan. Si ya no faltan días, muestra lo que sobró o se pasó.
 // Un día pasado sin comida anotada cuenta como meta cumplida, para no repartir su comida entre los días que siguen
-function quedan(){const F=semana(),h=hoy(),fin=st.fecha<h?st.fecha:h,R={sin:[],dia:F.filter(f=>f<=fin).length};
- for(const c of[...MAC,"kcal"]){const V=f=>{const d=st.D[f]||{};return c==="kcal"?kcalDe(d):d[c]};let u=0,s=0,n=0,faltan=F.filter(f=>f>fin).length;for(const f of F){if(f>fin)break;const v=V(f);if(v!=null){u+=+v;s+=+v;n++}else if(f<h){u+=metas(f)[c]||0;if(c==="kcal")R.sin.push(f)}else faltan++}
-  const t=F.reduce((a,f)=>a+(metas(f)[c]||0),0);R[c]={u,t,r:Math.round(t-u),faltan,dia:faltan?Math.round((t-u)/faltan):null,prom:n?Math.round(s/n):null}}
- return R}
+const valor=(f,c)=>{const d=st.D[f]||{};return c==="kcal"?kcalDe(d):d[c]},metaDe=c=>(c==="pasos"?st.M.pasos:metas()[c])||0;
+function quedan(fin){const F=semana(),h=hoy(),x=fin||(st.fecha<h?st.fecha:h),R={dia:F.filter(f=>f<=x).length};for(const c of[...MAC,"kcal","pasos"])R[c]=restaSemana(F,x,h,f=>valor(f,c),metaDe(c));
+ // Si compensar pide comer muy poco, no se sugiere: se queda tu meta de siempre
+ const K=R.kcal;R.sin=K.sin;R.bajo=K.t>0&&K.faltan>0&&K.r/K.faltan<Math.min(PISO,metas().kcal);return R}
 // Nunca sugiere menos de 1,500 kcal para compensar: en ese caso muestra tu meta de siempre
 const PISO=1500;
 // Promedio de calorías y de los tres macros, para los encabezados
 const promTxt=(k,c,g,p)=>`${n1(k)} kcal prom.<small>C ${c??"–"} · G ${g??"–"} · P ${p??"–"} g</small>`;
-function pintaQuedan(){const R=quedan(),bajo=R.kcal.t>0&&R.kcal.faltan>0&&R.kcal.r/R.kcal.faltan<Math.min(PISO,metas(st.fecha).kcal),dl=f=>DL[mk(f).getDay()].toLowerCase(),fut=R.dia===0,K=R.kcal,m=metas(st.fecha).kcal;$("q-h").textContent=st.fecha===hoy()?"Hoy":"Ese día";$("q-t").textContent=bajo?"Tu meta al día":K.faltan?"Restantes al día":"Cierre de la semana";
+function pintaQuedan(){const R=quedan(),bajo=R.bajo,dl=f=>DL[mk(f).getDay()].toLowerCase(),fut=R.dia===0,K=R.kcal,m=metas(st.fecha).kcal;$("q-h").textContent=st.fecha===hoy()?"Hoy":"Ese día";$("q-t").textContent=bajo?"Tu meta al día":K.faltan?"Restantes al día":"Cierre de la semana";
  for(const c of[...MAC,"kcal"]){const x=R[c],q=$("q-"+c),b=$("b-"+c),mas=x.r<0,u=c==="kcal"?"kcal":"g";q.classList.toggle("mas",mas&&!bajo);b.classList.toggle("mas",mas);
   q.innerHTML=!x.t?"–":bajo?`${n1(metas(st.fecha)[c])}<small>${u}</small>`:mas?`${n1(-x.r)}<small>${u} de más</small>`:x.faltan?`${n1(x.dia)}<small>${u}</small>`:`${n1(x.r)}<small>${x.r?u+" de menos":u}</small>`;$("a-"+c).innerHTML=x.prom==null?"–":`${n1(x.prom)}<small>${u}</small>`;
   b.style.setProperty("--v",x.t?Math.min(100,x.u/x.t*100)+"%":"0%");b.style.setProperty("--d",Math.min(100,R.dia/7*100)+"%")}
  const L=R.sin.map(dl),lista=L.length>1?L.slice(0,-1).join(", ")+" y "+L.at(-1):L[0]||"",tot=c=>n1(Math.max(0,R[c].r));
  $("q-n").textContent=!K.t?"Completa tu plan en Nutrición para ver cuánto te queda de la semana.":fut?"Esta semana todavía no empieza: es tu meta de cada día.":(bajo?`Vas muy arriba de tus calorías de la semana. Para compensar tendrías que comer menos de ${n1(PISO)} kcal al día, y eso no conviene. Vuelve a tu meta diaria.`:K.faltan?`Restantes: lo que toca en cada uno de los ${K.faltan===1?"1 día que falta":K.faltan+" días que faltan"}. En total quedan ${tot("c")} g de carbos, ${tot("g")} g de grasa, ${tot("p")} g de proteína y ${tot("kcal")} kcal.`.replace("cada uno de los 1 día","el día"):"Ya no faltan días en esta semana.")+(L.length?` Sin comida anotada: ${lista}. ${L.length>1?"Los cuento":"Lo cuento"} como meta cumplida.`:"")+(!bajo&&K.faltan&&K.dia<m*.9?" Vas arriba de tu meta. No lo recortes de golpe: vuelve a tu meta diaria.":"")}
+// Pasos: lo que falta ese día y lo que toca por día para cerrar la semana en tu meta
+function pintaPasos(){const M=metaDe("pasos"),v=valor(st.fecha,"pasos"),h=hoy(),es=st.fecha===h,q=$("q-pasos"),x=quedan().pasos,d=v==null?null:M-v;q.hidden=!M||st.fecha>h;if(q.hidden)return"";
+ const a=d==null?(es?`Tu meta de hoy: ${n1(M)} pasos.`:"Sin pasos ese día."):d>0?`${es?"Te faltan":"Ese día faltaron"} ${n1(d)} pasos.`:`Meta cumplida${d<0?`, con ${n1(-d)} de más`:""}.`,s=x.r<0?`En la semana llevas ${n1(-x.r)} de más.`:!x.faltan?(x.r?`La semana cierra ${n1(x.r)} abajo de tu meta.`:"La semana cierra justo en tu meta."):x.dia>M*1.5?`En la semana vas muy abajo. No los recuperes de golpe: vuelve a tu meta diaria.`:`Para cerrar la semana en tu meta: ${n1(x.dia)} ${x.faltan===1?"el día que falta":`en cada uno de los ${x.faltan} días que faltan`}.`;
+ q.innerHTML=`<b>${a}</b> ${s}`;return d==null?"":d>0?`${es?"Faltan":"Faltaron"} ${n1(d)} pasos`:"Meta de pasos cumplida"}
 function pintaDia(){const d=st.D[st.fecha]||{},m=metas(st.fecha),k=kcalDe(d);
  for(const c of CAMPOS)if(document.activeElement!==$("d-"+c))$("d-"+c).value=d[c]??"";
  for(const c of MAC)$("u-"+c).textContent=m[c]?"de "+m[c]+" g":"g";
@@ -59,12 +63,14 @@ function pintaDia(){const d=st.D[st.fecha]||{},m=metas(st.fecha),k=kcalDe(d);
  $("kcal").textContent=k==null?"–":n1(k);$("u-kcal").textContent=m.kcal?"de "+n1(m.kcal):"kcal";pintaQuedan();
  const f=[d.peso==null&&"peso",d.pasos==null&&"pasos",d.sueno==null&&"sueño"].filter(Boolean),n=MAC.filter(c=>d[c]!=null).length;
  const la=!f.length,lb=n===3,va=st.ver.a??!la,vb=st.ver.b??!lb;
- $("e-a").textContent=la?(va?"✓ Listo":"✓ "+n1(d.peso)+" kg · "+n1(d.pasos)+" · "+n1(d.sueno)+" h"):f.length===3?"Falta":f.length===2?"Faltan 2":"Falta "+f[0];
+ const tp=pintaPasos();$("e-a").innerHTML=(la?(va?"✓ Listo":"✓ "+n1(d.peso)+" kg · "+n1(d.pasos)+" · "+n1(d.sueno)+" h"):f.length===3?"Falta":f.length===2?"Faltan 2":"Falta "+f[0])+(tp&&!va?`<small>${tp}</small>`:"");
  {const Q=quedan(),e=lb?"✓ ":st.fecha>hoy()?"":n?n+" de 3 · ":"Falta · ";$("e-b").innerHTML=Q.kcal.prom==null?(n?n+" de 3":"Falta"):e+promTxt(...["kcal","c","g","p"].map(c=>Q[c].prom))}
  for(const[q,v]of[["a",va],["b",vb],["c",st.ver.c??true],["d",!!st.ver.d]]){$("s-"+q).hidden=!v;$("h-"+q).setAttribute("aria-expanded",v)}
  pintaCardio();const y=add(st.fecha,-1),a=st.D[y];$("copia").hidden=!(a&&MAC.some(c=>a[c]!=null)&&n===0);$("copia").textContent="Copiar la comida del "+corta(y);
  $("puente").hidden=Object.values(st.D).some(d=>d.auto&&d.auto.de&&d.auto.via!=="pega")}
-function gDia(){const f=st.fecha,a=st.D[f]||{},v={...a,sync:false};for(const c of CAMPOS){const x=num($("d-"+c).value);if(x!=null)v[c]=x;else delete v[c]}
+// Un dato que no se entiende o es imposible no se guarda ni borra el anterior
+const NOMC={peso:"peso",pasos:"pasos",sueno:"sueño",c:"carbos",g:"grasa",p:"proteína"},malo=(c,k,t)=>{const[a,b]=LIMITE[k];aviso(`No guardé «${t.trim().slice(0,12)}» en ${c}. Escribe un número de ${n1(a)} a ${n1(b)}.`)};
+function gDia(){const f=st.fecha,a=st.D[f]||{},v={...a,sync:false};for(const c of CAMPOS){const x=leeCampo(c,$("d-"+c).value);if(Number.isNaN(x))continue;if(x!=null)v[c]=x;else delete v[c]}
  if(CAMPOS.every(c=>(a[c]??null)===(v[c]??null)))return;if(MAC.some(c=>(a[c]??null)!==(v[c]??null)))delete v.kcal;guarda("dias/"+f,v);pintaDia()}
 
 /* ---------- cardio ---------- */
@@ -76,12 +82,12 @@ $("k-l").addEventListener("click",e=>{const b=e.target.closest("[data-kx]");if(!
 $("k-f").addEventListener("submit",e=>{e.preventDefault();const m=duraC($("k-m").value);if(!m){$("k-e").hidden=false;return}$("k-e").hidden=true;suelta();const f=st.fecha;guarda("dias/"+f,{...st.D[f],cardio:[...cardioDe(f),{t:$("k-t").value,m,de:"mano"}],sync:false});$("k-m").value="";$("k-m").blur();pintaDia()});
 
 /* ---------- tabla de la semana, solo lectura ---------- */
-function pintaSemana(){const F=semana(),K=["c","g","p","kcal"],V=(f,c)=>c==="kcal"?kcalDe(st.D[f]||{}):(st.D[f]||{})[c],pr=c=>{const v=F.map(f=>V(f,c)).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b)/v.length:null},h=hoy();
- const con=F.filter(f=>V(f,"kcal")!=null),falta=F.filter(f=>f>=h&&V(f,"kcal")==null),m=metas(st.fecha),P=pr("peso"),Q=pr("pasos"),Z=pr("sueno"),hay=con.length&&falta.length&&m.kcal;
- const resta=c=>Math.round((con.concat(falta).reduce((a,f)=>a+metas(f)[c],0)-con.reduce((a,f)=>a+(V(f,c)||0),0))/falta.length);
+function pintaSemana(){const F=semana(),K=["c","g","p","kcal"],h=hoy(),V=valor,pr=c=>{const v=F.map(f=>V(f,c)).filter(x=>x!=null);return v.length?v.reduce((a,b)=>+a+ +b)/v.length:null},m=metas(),P=pr("peso"),Q=pr("pasos"),Z=pr("sueno"),R=quedan(F[6]<h?F[6]:h);
+ // La resta usa el mismo cálculo que Comida y Cuerpo. Solo en la semana en curso, mientras falten días
+ const X=F[0]<=h&&F[6]>=h?["pasos",...K].map(c=>{const x=R[c];return!x.t||!x.faltan?"":c==="pasos"?Math.max(0,x.dia):R.bajo?m[c]:x.r<0?"−"+-x.r:x.dia}):[],hay=X.some(x=>x!==""),men=X.some(x=>/^−/.test(x)),red=c=>{const v=pr(c);return v==null?"":Math.round(v)};
  const L=(t,a,k="")=>`<div class="${k}"><b>${t}</b>${a.map(x=>`<span>${x??""}</span>`).join("")}</div>`;
- $("tabla").innerHTML=L("",["Peso","Pasos","Sueño","Carb","Grasa","Prot","kcal"])+F.map(f=>L(DM[mk(f).getDay()]+" "+mk(f).getDate(),["peso","pasos","sueno",...K].map(c=>c==="sueno"&&V(f,c)!=null?V(f,c).toFixed(1):V(f,c)))).join("")+L("Prom.",[P&&P.toFixed(1),Q&&Math.round(Q),Z&&Z.toFixed(1),...K.map(c=>pr(c)&&Math.round(pr(c)))],"m")+L("Meta",["",st.M.pasos||"","",...K.map(c=>m[c]||"")])+(hay?L("Resta",["","","",...K.map(resta)]):"");
- $("nota").hidden=!hay;$("p-sem").textContent=corta(F[0]).slice(4)+" a "+corta(F[6]).slice(4)}
+ $("tabla").innerHTML=L("",["Peso","Pasos","Sueño","Carb","Grasa","Prot","kcal"])+F.map(f=>L(DM[mk(f).getDay()]+" "+mk(f).getDate(),["peso","pasos","sueno",...K].map(c=>c==="sueno"&&V(f,c)!=null?V(f,c).toFixed(1):V(f,c)))).join("")+L("Prom.",[P&&P.toFixed(1),red("pasos"),Z!=null?Z.toFixed(1):"",...K.map(red)],"m")+L("Meta",["",st.M.pasos||"","",...K.map(c=>m[c]||"")])+(hay?L("Resta",["",X[0],"",...X.slice(1)]):"");
+ $("nota").hidden=!hay;$("nota").textContent="Resta: lo que toca en cada día que falta para cerrar la semana en tu meta."+(R.sin.length||R.pasos.t&&R.pasos.sin.length?" Un día pasado sin datos cuenta como meta cumplida.":"")+(R.bajo?" En comida va tu meta de siempre, porque compensar pediría menos de 1,500 kcal.":"")+(men?" Con signo menos: lo que ya te pasaste.":"");$("p-sem").textContent=corta(F[0]).slice(4)+" a "+corta(F[6]).slice(4)}
 
 /* ---------- Salud: los datos llegan en la dirección que abre el Atajo ---------- */
 const PRE=(WEB?location.origin+location.pathname:"")+"#salud-";
@@ -133,8 +139,8 @@ function ponEj(i,sets,rir){const d=dia(),e=RUT[d-1].ej[i],id=idSes(),v=st.S[id],
  const n=$("ses").querySelector(`.ej[data-i="${i}"] .nom`),k=$("ses").querySelector(`.ej[data-i="${i}"] .ck`);
  setTimeout(()=>{if(!n||!n.isConnected||idSes()!==id)return;const y=deEj(deSes(),e),t=document.createElement("div");t.innerHTML=cabEj(e,i,plan(e,st.fecha,ses()),y);n.innerHTML=t.lastChild.innerHTML;k.setAttribute("aria-pressed",!!y)},350)}
 function juntaEj(completa){const i=st.ed,d=dia();if(i==null||!d||!$("r-"+i+"-0"))return;const e=RUT[d-1].ej[i],p=plan(e,st.fecha,ses()),sets=[];
- for(let k=0;$("r-"+i+"-"+k);k++){const R=num($("r-"+i+"-"+k).value);let w=num($("w-"+i+"-"+k).value);if(!R)continue;if(w==null){w=p.w??0;if(completa&&w)$("w-"+i+"-"+k).value=w}sets.push({w,r:R})}
- ponEj(i,sets,num($("rir-"+i).value))}
+ for(let k=0;$("r-"+i+"-"+k);k++){const R=num($("r-"+i+"-"+k).value);let w=num($("w-"+i+"-"+k).value);if(!(R>=1&&R<=200))continue;if(w<0||w>2000)w=null;if(w==null){w=p.w??0;if(completa&&w)$("w-"+i+"-"+k).value=w}sets.push({w,r:R})}
+ const ri=num($("rir-"+i).value);ponEj(i,sets,ri>=0&&ri<=10?ri:null)}
 
 /* ---------- Strong ---------- */
 function revisa(t){t=t||$("txt").value;const b=$("prev-s");if(!t.trim()){st.imp=[];b.innerHTML="";return}
@@ -216,7 +222,7 @@ const abrePega=v=>{$("pega").hidden=!v;$("pegar").setAttribute("aria-expanded",v
 $("prev").onclick=()=>ve(add(st.fecha,-7));$("next").onclick=()=>ve(add(st.fecha,7));$("fecha").onchange=e=>e.target.value&&ve(e.target.value);
 for(const q of["a","b","c","d"])$("h-"+q).onclick=()=>{suelta();st.ver[q]=$("s-"+q).hidden;pintaDia()};
 $("dias").onclick=e=>{const b=e.target.closest("[data-dia]");if(b)ve(b.dataset.dia)};
-for(const c of CAMPOS){const q=$("d-"+c);q.addEventListener("input",()=>{clearTimeout(td);td=setTimeout(()=>{td=0;gDia()},700)});q.addEventListener("change",()=>{clearTimeout(td);td=0;gDia()});
+for(const c of CAMPOS){const q=$("d-"+c);q.addEventListener("input",()=>{clearTimeout(td);td=setTimeout(()=>{td=0;gDia()},700)});q.addEventListener("change",()=>{clearTimeout(td);td=0;const t=q.value,mal=Number.isNaN(leeCampo(c,t));if(mal)q.value=(st.D[st.fecha]||{})[c]??"";gDia();q.value=(st.D[st.fecha]||{})[c]??"";if(mal)malo(NOMC[c],c,t)});
  q.addEventListener("focus",()=>q.select());q.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const n=CAMPOS[CAMPOS.indexOf(c)+1];if(n)$("d-"+n).focus();else q.blur()})}
 $("pegar").onclick=()=>{const v=$("pega").hidden;abrePega(v);if(v)$("txt").focus()};
 $("cual").onchange=e=>{suelta();st.dsel=+e.target.value;st.ed=null;pinta()};
@@ -224,7 +230,8 @@ $("copia").onclick=()=>{suelta();const a=st.D[add(st.fecha,-1)],v={...st.D[st.fe
 const PLAN="https://docs.google.com/spreadsheets/d/"+SHEET+"/edit#gid=9004";
 const pintaMetas=()=>{for(const k of MAC)$("m-"+k).textContent=st.M[k]||"–";$("m-kcal").textContent=metas().kcal?n1(metas().kcal):"–";$("p-metas").textContent=metas().kcal?n1(metas().kcal)+" kcal":"";if(document.activeElement!==$("m-pasos"))$("m-pasos").value=st.M.pasos||"";
  $("m-de").innerHTML=WEB?'Los macros se cambian en tu <a href="../nutricion/">app de nutrición</a>.':(st.mm===false?"No pude leer tu documento; estas son las últimas metas guardadas. ":"")+`Los macros se cambian en la <a href="${PLAN}" target="_blank" rel="noopener">hoja Plan</a>.`};
-$("m-pasos").onchange=e=>{guarda("ajustes/metas",{...st.M,pasos:num(e.target.value)||0});pintaMetas();pintaSemana()};
+const gMeta=fin=>{const q=$("m-pasos"),t=q.value,x=leeCampo("meta",t);if(Number.isNaN(x)){if(fin){q.value=st.M.pasos||"";malo("tu meta de pasos","meta",t)}return}if((x||0)!==(st.M.pasos||0)){guarda("ajustes/metas",{...st.M,pasos:x||0});pintaMetas();pintaDia();pintaSemana()}if(fin)q.value=st.M.pasos||""};let tq;
+$("m-pasos").oninput=()=>{clearTimeout(tq);tq=setTimeout(gMeta,700)};$("m-pasos").onchange=()=>{clearTimeout(tq);gMeta(true)};$("m-pasos").onkeydown=e=>{if(e.key==="Enter")e.target.blur()};
 function metasWeb(){const m=REGISTRO_WEB.metas();if(!m||!st.listo||["p","g","c"].every(k=>m[k]===st.M[k]))return;guarda("ajustes/metas",{...st.M,...m});if(!tecleando())pinta()}
 // Las metas viven en la hoja Plan del constructor; aquí solo queda copia para cuando no hay conexión.
 async function leeMetas(){if(WEB)return metasWeb();if(!st.mcp||!st.db||!st.listo||st.lm)return;st.lm=true;

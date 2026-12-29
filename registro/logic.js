@@ -113,6 +113,16 @@ function plan(e,f,ses){
  if(full&&min>=e.hi)return{n:e.n,r:e.lo,w:w+inc,rir,por:"Subes "+inc+" lb: completaste "+e.n+" × "+e.hi};
  if(min<e.lo)return{n:e.n,r:e.lo,w:Math.max(5,Math.round(w*.95/5)*5),rir,por:"Bajas la carga: quedaste debajo de "+e.lo+" reps"};
  return{n:e.n,r:Math.min(e.hi,min+1),w,rir,por:"Misma carga, busca 1 repetición más"}}
+// Lo escrito en un campo: null si está vacío, NaN si no se entiende o está fuera de rango. En pasos y gramos, "10,000" y "10.000" son diez mil
+const LIMITE={peso:[30,300],pasos:[0,100000],sueno:[0,24],c:[0,1500],g:[0,600],p:[0,800],meta:[1000,50000]};
+function leeCampo(c,t){t=String(t??"").trim().toLowerCase().replace(/\s+/g," ");if(!t)return null;let v,m;
+ if(c==="sueno"&&(m=/^(\d{1,2}) ?(?::|h) ?(\d{1,2})? ?m?(?:in)?$/.exec(t))){v=+(m[2]||0)>59?NaN:+m[1]+(+(m[2]||0))/60;v=Math.round(v*100)/100}
+ else{t=t.replace(/ ?(kg|g|h|horas|pasos)$/,"").replace(/ /g,"");if(c!=="peso"&&c!=="sueno"&&/^\d{1,3}([.,]\d{3})+$/.test(t))t=t.replace(/[.,]/g,"");v=/^\d+([.,]\d+)?$/.test(t)?Number(t.replace(",",".")):NaN;if(c==="pasos"||c==="meta")v=Math.round(v)}
+ const[a,b]=LIMITE[c];return v>=a&&v<=b?v:NaN}
+// La única resta de la semana: (meta × 7 − lo que llevas) ÷ días que faltan. F: los 7 días, fin: último día que cuenta, h: hoy.
+// Un día pasado sin dato cuenta como meta cumplida. Hoy sin dato cuenta entre los que faltan
+function restaSemana(F,fin,h,valor,meta){let u=0,s=0,n=0,faltan=0;const sin=[];for(const f of F){const v=f>fin?null:valor(f);if(v!=null){u+=+v;s+=+v;n++}else if(f<=fin&&f<h){u+=meta;sin.push(f)}else faltan++}
+ const t=meta*7;return{u,t,r:Math.round(t-u),faltan,dia:faltan?Math.round((t-u)/faltan):null,prom:n?Math.round(s/n):null,n,sin}}
 // Filas A:M de la pestaña REGISTRO. La columna M lleva una clave para actualizar sin duplicar.
 function filasSesion(id,s){return s.ej.map((x,i)=>{const e=TODOS.get(norm(x.s)),st=x.sets.filter(z=>z.r).slice(0,4);if(!e||!st.length)return null;
  const f=[s.fecha,s.d,e.c];for(let k=0;k<4;k++)f.push(st[k]?st[k].w??"":"",st[k]?st[k].r:"");return[...f,x.rir??"","app "+id+"_"+i]}).filter(Boolean)}
@@ -162,4 +172,4 @@ function leeSemana(h,hoy,desde){h=String(h||"");for(let i=0;i<2&&/%[0-9a-f]{2}/i
  // Si el atajo lee menos días de pasos, el más viejo llega a medias: ese no se usa
  const T=m[1].split(";").map(r=>r.trim().split("_")).filter(q=>q.length===10),co=T.map(q=>n(q[1])||n(q[2])||n(q[3])),ul=co.reduce((a,x,i)=>x?i:a,-1);if(ul>0&&ul<T.length-1){const q=T[ul][0],f=q.slice(0,4)+"-"+q.slice(4,6)+"-"+q.slice(6,8);if(D[f])delete D[f].v.pasos}
  if(!Object.keys(D).length)return null;for(const c of m[2]?leeCardio(m[2]):[])if(c.f&&D[c.f])D[c.f].cardio.push({t:c.t,m:c.m,de:c.de});return D}
-if(typeof module!=="undefined")module.exports={leeSemana,horaC,leeCardio,duraC,uneCardio,huella,leeSalud,filaDia,leeStrong,aLb,plan,filasSesion,RUT,fechaDe,diaDe,lunes,add,norm};
+if(typeof module!=="undefined")module.exports={leeCampo,restaSemana,LIMITE,leeSemana,horaC,leeCardio,duraC,uneCardio,huella,leeSalud,filaDia,leeStrong,aLb,plan,filasSesion,RUT,fechaDe,diaDe,lunes,add,norm};

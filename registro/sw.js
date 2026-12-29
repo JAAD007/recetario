@@ -1,6 +1,6 @@
 // La página se pide a la red, pero si tarda más de 3 segundos o no hay conexión se abre la copia guardada.
-const COPIA='registro-472e9d758d';
-const ARCHIVOS=["./", "web.js?v=472e9d758d", "enlace.js?v=472e9d758d", "nube.js?v=472e9d758d", "logic.js?v=472e9d758d", "plan.js?v=472e9d758d", "respaldo.js?v=472e9d758d", "app.js?v=472e9d758d", "conecta.js?v=472e9d758d", "manifest.webmanifest", "icono-180.png", "icono-192.png", "barlow-400.woff2", "barlow-500.woff2", "barlow-600.woff2", "barlow-condensed-600.woff2", "barlow-condensed-700.woff2"];
+const COPIA='registro-e0aeb4b9d9';
+const ARCHIVOS=["./", "web.js?v=e0aeb4b9d9", "enlace.js?v=e0aeb4b9d9", "nube.js?v=e0aeb4b9d9", "logic.js?v=e0aeb4b9d9", "plan.js?v=e0aeb4b9d9", "respaldo.js?v=e0aeb4b9d9", "app.js?v=e0aeb4b9d9", "conecta.js?v=e0aeb4b9d9", "manifest.webmanifest", "icono-180.png", "icono-192.png", "barlow-400.woff2", "barlow-500.woff2", "barlow-600.woff2", "barlow-condensed-600.woff2", "barlow-condensed-700.woff2"];
 self.addEventListener('install',ev=>{self.skipWaiting();ev.waitUntil(caches.open(COPIA).then(c=>c.addAll(ARCHIVOS.map(f=>new Request(f,{cache:'reload'})))))});
 self.addEventListener('activate',ev=>ev.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('registro-')&&k!==COPIA).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 const guardado=r=>caches.open(COPIA).then(c=>c.match(r));

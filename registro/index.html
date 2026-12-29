@@ -62,7 +62,7 @@ label{display:block;font-weight:500}small,.mut{color:var(--mut);font-size:15px}
 .fila output{display:grid;place-items:center}
 .mac{grid-template-columns:minmax(0,1fr) 88px 76px 84px;row-gap:9px;padding-block:9px 11px}.mac>span:first-child small{display:block;font-weight:500;font-size:15px}.fila output.qs{height:auto;font-size:25px;line-height:1;gap:3px}.qs small{font:500 13px/1.1 Barlow,sans-serif;color:var(--mut)}.qs.pr{font-weight:600}.qs:not(.pr){background:var(--soft);border-radius:8px;height:50px!important;align-content:center}.qs.mas{color:light-dark(#b3001b,#ff8a97)}.qs.mas small{color:inherit}
 .sb{grid-column:1/-1;position:relative;display:block;height:6px;border-radius:3px;background:light-dark(#e3e6ea,#2e333c)}.sb::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--v,0%);border-radius:3px;background:light-dark(#e0a800,#ffcd00)}.sb::after{content:"";position:absolute;top:-3px;bottom:-3px;left:var(--d,0%);width:2px;margin-left:-1px;background:var(--ink)}.sb.mas::before{background:light-dark(#c8102e,#ff4d63)}
-.fila.cabm{font-size:14px}.s>header span small{display:block;font-size:14px;font-weight:500;line-height:1.25;color:inherit}.s>header span{line-height:1.25}.num-ej{margin:12px 0 2px;font-weight:600}.cabm{min-height:0;padding-block:10px 4px;border:0;font-size:14px;font-weight:500;color:var(--mut);line-height:1.2;text-align:center}#q-n{margin:12px 0 0;font-size:15px}.fila small{font-weight:500}
+.fila.cabm{font-size:14px}.s>header span small{display:block;font-size:14px;font-weight:500;line-height:1.25;color:inherit}.s>header span{line-height:1.25}.num-ej{margin:12px 0 2px;font-weight:600}.cabm{min-height:0;padding-block:10px 4px;border:0;font-size:14px;font-weight:500;color:var(--mut);line-height:1.2;text-align:center}#q-n,#q-pasos{margin:12px 0 0;font-size:15px}#q-pasos b{color:var(--ink);font-weight:600}.fila small{font-weight:500}
 .total{border:0}.barra{height:12px;border-radius:4px;background:var(--soft);overflow:hidden}.barra i{display:block;height:100%;background:var(--yel)}
 .ancho{width:100%;margin-top:14px}
 .guia{background:var(--soft);border-radius:8px;padding:14px;margin-top:12px;font-size:16px}
@@ -90,6 +90,7 @@ label{display:block;font-weight:500}small,.mut{color:var(--mut);font-size:15px}
 <label class="fila">Peso<input id="d-peso" inputmode="decimal" autocomplete="off" enterkeyhint="next"><small>kg</small></label>
 <label class="fila">Pasos<input id="d-pasos" inputmode="numeric" autocomplete="off" enterkeyhint="next"><small id="u-pasos"></small></label>
 <label class="fila">Sueño<input id="d-sueno" inputmode="decimal" autocomplete="off" enterkeyhint="next"><small id="u-sueno"></small></label>
+<p class="mut" id="q-pasos" hidden></p>
 </div></section>
 <section class="s ama"><header><button id="h-b" aria-expanded="true" aria-controls="s-b"><div class="in"><h2>Comida</h2><span id="e-b"></span></div></button></header><div class="in" id="s-b">
 <div class="fila mac cabm" aria-hidden="true"><span></span><span id="q-h">Hoy</span><span>Promedio diario</span><span id="q-t">Restantes al día</span></div>
@@ -161,7 +162,7 @@ details{border-top:1px solid var(--line);padding-block:12px}summary{cursor:point
 <section class="s azul"><header><button data-pl="ses" aria-expanded="false" aria-controls="g-ses"><div class="in"><h2>Sesiones</h2><span id="p-ses"></span></div></button></header><div class="in" id="g-ses" hidden><div id="lista"></div></div></section>
 <section class="s verde"><header><button data-pl="sincro" aria-expanded="false" aria-controls="g-sincro"><div class="in"><h2>Sincronización</h2><span id="p-sincro"></span></div></button></header><div class="in" id="g-sincro" hidden><div id="sincro"></div></div></section>
 <section class="s rojo"><header><button data-pl="resp" aria-expanded="false" aria-controls="g-resp"><div class="in"><h2>Respaldo</h2><span id="p-resp"></span></div></button></header><div class="in" id="g-resp" hidden><div id="respaldo"></div></div></section>
-<section class="s ama"><header><button data-pl="metas" aria-expanded="false" aria-controls="g-metas"><div class="in"><h2>Mis metas</h2><span id="p-metas"></span></div></button></header><div class="in" id="g-metas" hidden><div class="fila">Carbohidratos<output id="m-c"></output><small>g</small></div><div class="fila">Grasa<output id="m-g"></output><small>g</small></div><div class="fila">Proteína<output id="m-p"></output><small>g</small></div><div class="fila">Calorías<output id="m-kcal"></output><small>kcal</small></div><label class="fila">Pasos al día<input id="m-pasos" inputmode="numeric" placeholder="–"><small></small></label><p class="aviso" id="m-de"></p></div></section>
+<section class="s ama"><header><button data-pl="metas" aria-expanded="false" aria-controls="g-metas"><div class="in"><h2>Mis metas</h2><span id="p-metas"></span></div></button></header><div class="in" id="g-metas" hidden><div class="fila">Carbohidratos<output id="m-c"></output><small>g</small></div><div class="fila">Grasa<output id="m-g"></output><small>g</small></div><div class="fila">Proteína<output id="m-p"></output><small>g</small></div><div class="fila">Calorías<output id="m-kcal"></output><small>kcal</small></div><label class="fila">Pasos al día<input id="m-pasos" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="–"><small>pasos</small></label><p class="aviso" id="m-de"></p></div></section>
 </div>
 </main>
 <style>
@@ -172,5 +173,5 @@ body{padding-bottom:84px}
 @media(max-width:700px){body:has(input:not([type=checkbox],[type=file],[type=date]):focus,textarea:focus) .send{display:none}}
 </style>
 <div class="send" id="pie"><div class="in"><span id="estado" role="status">Abriendo tus datos…</span><button id="respalda" hidden>Respaldar</button><button id="enviar" hidden>Enviar al documento</button></div></div>
-<script src="web.js?v=472e9d758d"></script><script src="enlace.js?v=472e9d758d"></script><script src="nube.js?v=472e9d758d"></script><script src="logic.js?v=472e9d758d"></script><script src="plan.js?v=472e9d758d"></script><script src="respaldo.js?v=472e9d758d"></script><script src="app.js?v=472e9d758d"></script><script src="conecta.js?v=472e9d758d"></script>
+<script src="web.js?v=e0aeb4b9d9"></script><script src="enlace.js?v=e0aeb4b9d9"></script><script src="nube.js?v=e0aeb4b9d9"></script><script src="logic.js?v=e0aeb4b9d9"></script><script src="plan.js?v=e0aeb4b9d9"></script><script src="respaldo.js?v=e0aeb4b9d9"></script><script src="app.js?v=e0aeb4b9d9"></script><script src="conecta.js?v=e0aeb4b9d9"></script>
 </body></html>

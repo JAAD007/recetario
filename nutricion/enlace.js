@@ -15,6 +15,9 @@ const reciente=()=>{const s=ses().at(-1);return s?{f:s.fecha,n:DN[s.d-1]||"Entre
 // Cardio de la semana de lunes a domingo que contiene ese día
 const cardio=hoy=>{const D=lee().dias,[a,b,c]=hoy.split("-").map(Number),u=Date.UTC(a,b-1,c)/864e5,l=u-(u+3)%7;let n=0,m=0;for(let i=0;i<7;i++){const k=(D[new Date((l+i)*864e5).toISOString().slice(0,10)]||{}).cardio;if(Array.isArray(k))for(const x of k)if(num(x.m)>0){n++;m+=+x.m}}return{n,m}};
 // En el iPhone, una app web de la pantalla de inicio guarda aparte de Safari: sin sincronizar, ahí no llega lo del atajo
+// Tu meta de pasos es una sola: la que escribes en Registro, en Mis metas
+const metaPasos=()=>{try{const v=+JSON.parse(localStorage.getItem(K)).ajustes.metas.pasos;return v>=1000&&v<=50000?v:null}catch{return null}};
+const ponMetaPasos=v=>{try{const o=JSON.parse(localStorage.getItem(K)||"{}")||{};o.ajustes=o.ajustes||{};o.ajustes.metas={...o.ajustes.metas,pasos:v||0};localStorage.setItem(K,JSON.stringify(o))}catch{}};
 const conectado=()=>{try{return!!JSON.parse(localStorage.getItem("nube-jesus")).u}catch{return false}};
 const oye=fn=>{addEventListener("storage",e=>{if(e.key===K||e.key===null)fn()});document.addEventListener("visibilitychange",()=>{if(!document.hidden)fn()})};
-return{K,inicio,cardio,dias,entrenos,ultima,reciente,conectado,get icono(){return navigator.standalone===true&&!conectado()},oye}})();
+return{K,inicio,metaPasos,ponMetaPasos,cardio,dias,entrenos,ultima,reciente,conectado,get icono(){return navigator.standalone===true&&!conectado()},oye}})();

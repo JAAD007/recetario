@@ -50,7 +50,10 @@ function detecta(salta){const S=sombra();if(!S)return 0;const s=S.s,t0=hora();le
 const avisaApp=a=>dispatchEvent(new StorageEvent("storage",{key:KS[a]}));
 // Pone aquí lo que llegó de Drive, salvo lo que cambió en este aparato después
 function aplica(q,modo){const S=sombra()||{id:q.id,r:0,s:{}},s=S.s,por={},loc={};let cargas=false;for(const a in KS){loc[a]=de(a)||{};por[a]=[]}
- for(const[p,e]of Object.entries(q.c||{})){const a=p[0],[t,v]=e,x=s[p];if(!KS[a]||x&&x[2]&&x[0]>=t)continue;let o;try{o=JSON.parse(v)}catch{continue}
+ for(const[p,e]of Object.entries(q.c||{})){const a=p[0],[t,v]=e,x=s[p];
+  // Las metas van juntas: si aquí cambiaron los macros sin conocer todavía la meta de pasos, se conserva la que ya estaba en Drive
+  if(p==="r/a/metas"&&x&&x[2]&&x[0]>=t){try{const lo=JSON.parse(x[1]),re=JSON.parse(v);if(lo&&re&&lo.pasos===undefined&&re.pasos>0){const j={...lo,pasos:re.pasos};s[p]=[x[0]+1,can(j),1];por.r.push([p,j])}}catch{}}
+  if(!KS[a]||x&&x[2]&&x[0]>=t)continue;let o;try{o=JSON.parse(v)}catch{continue}
   s[p]=[t,v];if(modo==="aqui"&&p in loc[a])continue;const mio=p in loc[a]?can(loc[a][p]):"null";if(mio!==v){por[a].push([p,o]);if(p.startsWith("r/c/"))cargas=true}}
  S.id=q.id;S.r=q.r;const cam=Object.keys(por).filter(a=>por[a].length);for(const a of cam)pon(KS[a],REC[a](lee(KS[a]),por[a]));pon(SO,S);nota();cam.sort((a,b)=>(a==="r")-(b==="r")).forEach(avisaApp);return{cam,cargas}}
 
@@ -103,4 +106,4 @@ document.addEventListener("visibilitychange",()=>{if(!cfg())return;if(!document.
  // Al salir se manda lo pendiente sin esperar respuesta; si no llega, se repite al volver
  if(detecta()&&!enc){const S=sombra(),env=Object.fromEntries(Object.entries(S.s).filter(([,e])=>e[2]).slice(0,60).map(([p,e])=>[p,[e[0],e[1]]]));if(JSON.stringify(env).length<50000)pide(cfg(),env,S,true).catch(()=>{})}});
 addEventListener("online",()=>pronto(500));
-return{cfg,frase,falla:()=>falla,ocupada:()=>enc,dias,codigo,liga,entiende,revisa,conecta,suelta,hay,ahora:()=>{ult=0;return ciclo()},oye:f=>sub.push(f),TX,_:{DES,REC,can,detecta,sombra}}})();
+return{cfg,frase,falla:()=>falla,ocupada:()=>enc,dias,codigo,liga,entiende,revisa,conecta,suelta,hay,ahora:()=>{ult=0;return ciclo()},oye:f=>sub.push(f),TX,_:{DES,REC,can,detecta,sombra,aplica}}})();
