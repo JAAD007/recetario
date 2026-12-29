@@ -1,9 +1,9 @@
 // Respaldo de las tres apps en un archivo. Es la única copia fuera de este navegador.
 window.RESPALDO=(()=>{
-const $=i=>document.getElementById(i),R="registro-jesus",N="nutricion-jesus",U="rutinas-jesus",C="recetario-de-jesus",ANT="respaldo-antes",MARCA="respaldo-jesus",ULT="respaldo-ultimo";
+const $=i=>document.getElementById(i),R="registro-jesus",N="nutricion-jesus",U="rutinas-jesus",C="recetario-de-jesus",B="recetario-bitacora",ANT="respaldo-antes",MARCA="respaldo-jesus",ULT="respaldo-ultimo";
 const lee=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},hoy=()=>{const d=new Date();return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,"0")).join("-")},dn=f=>{const[a,b,c]=f.split("-").map(Number);return Math.round(Date.UTC(a,b-1,c)/864e5)},ob=x=>x&&typeof x==="object"&&!Array.isArray(x)?x:{},pl=(n,a,b)=>n+" "+(n===1?a:b);
 let arch=null,msg="";
-const junta=()=>{const datos={};for(const k of[R,N,U,C]){const v=localStorage.getItem(k);if(v){try{datos[k]=JSON.parse(v)}catch{}}}return{app:MARCA,v:1,fecha:new Date().toISOString(),datos}};
+const junta=()=>{const datos={};for(const k of[R,N,U,C,B]){const v=localStorage.getItem(k);if(v){try{datos[k]=JSON.parse(v)}catch{}}}return{app:MARCA,v:1,fecha:new Date().toISOString(),datos}};
 // Solo pasa lo que tiene la forma esperada
 const FE=/^\d{4}-\d\d-\d\d$/,nu=v=>v!==null&&v!==""&&Number.isFinite(+v)?+v:null;
 function limpiaR(o){o=ob(o);const S={dias:{},sesiones:{},ajustes:{}};for(const[f,d]of Object.entries(ob(o.dias))){if(!FE.test(f))continue;const e={sync:true};for(const c of["peso","cintura","pasos","sueno","p","g","c","kcal"]){const v=nu(ob(d)[c]);if(v!==null&&v>=0)e[c]=v}if(Array.isArray(ob(d).cardio)){const k=d.cardio.filter(x=>x&&nu(x.m)>0).slice(0,12).map(x=>({t:String(x.t||"Otro").slice(0,40),m:Math.round(+x.m),de:x.de==="atajo"?"atajo":"mano"}));if(k.length)e.cardio=k}const a=ob(ob(d).auto);if(Object.keys(a).length){e.auto={};for(const c in a){if(c==="de"||c==="via")e.auto[c]=String(a[c]).slice(0,220);else if(nu(a[c])!==null)e.auto[c]=+a[c]}}if(Object.keys(e).length>1)S.dias[f]=e}
@@ -17,8 +17,8 @@ function trae(todo){const D=arch.datos,pon=[],L={r:limpiaR(lee(R)),n:lee(N),u:ob
  if(D[R]){const r=todo?F:{dias:{...F.dias},sesiones:{...F.sesiones,...L.r.sesiones},ajustes:{...F.ajustes,...L.r.ajustes}};if(!todo)for(const f in L.r.dias)r.dias[f]={...F.dias[f],...L.r.dias[f]};pon.push([R,r])}
  if(ob(D[N]).S){if(todo||!tieneN(L.n))pon.push([N,{S:{...D[N].S,mod:Date.now()},pend:0}]);else{const m=new Map(),a=Array.isArray(D[N].S.h)?D[N].S.h:[];for(const z of[...a,...(L.n.S.h||[])])if(z&&FE.test(z.f))m.set(z.f,{...m.get(z.f),...z});pon.push([N,{...L.n,S:{...L.n.S,h:[...m.values()].sort((x,y)=>x.f<y.f?-1:1),mod:Date.now()}}])}}
  if(ob(D[U]).R){const A=ob(D[U].R),B=ob(L.u.R),r=todo?A:{...A};if(!todo)for(const k in B)if(!r[k]||(B[k].mod||0)>=(r[k].mod||0))r[k]=B[k];pon.push([U,{R:r,pend:{},T:todo?null:L.u.T||null}])}
- if(D[C]&&(todo||!localStorage.getItem(C)))pon.push([C,D[C]]);
- const antes={};for(const k of[R,N,U,C,"jesus-metas"])antes[k]=localStorage.getItem(k);
+ if(D[C]&&(todo||!localStorage.getItem(C)))pon.push([C,D[C]]);if(ob(D[B]).L)pon.push([B,{v:1,L:todo?D[B].L:{...D[B].L,...ob(ob(lee(B)).L)}}]);
+ const antes={};for(const k of[R,N,U,C,B,"jesus-metas"])antes[k]=localStorage.getItem(k);
  try{localStorage.setItem(ANT,JSON.stringify({antes}));if(D[N])localStorage.removeItem("jesus-metas");pon.sort((a,b)=>(a[0]===R)-(b[0]===R)); // Registro va al final: su aviso hace que Nutrición escriba, y para entonces ya debe ver lo nuevo
   for(const[k,v]of pon)localStorage.setItem(k,JSON.stringify(v));localStorage.setItem(ANT,JSON.stringify({antes,dia:hoy(),tras:localStorage.getItem(R)}))}
  catch{for(const k in antes)antes[k]===null?localStorage.removeItem(k):localStorage.setItem(k,antes[k]);msg="No cupo en este dispositivo. No cambié nada.";return pinta()}
