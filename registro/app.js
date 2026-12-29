@@ -85,10 +85,16 @@ function pintaSemana(){const F=semana(),K=["c","g","p","kcal"],V=(f,c)=>c==="kca
 
 /* ---------- Salud: los datos llegan en la dirección que abre el Atajo ---------- */
 const PRE=(WEB?location.origin+location.pathname:"")+"#salud-";
-function salud(pegado){if(!st.db||!st.listo)return;const pega=typeof pegado==="string",h=pega?pegado.trim():location.hash,R=leeSalud(h,hoy());
+function salud(pegado){if(!st.db||!st.listo)return;const pega=typeof pegado==="string",h=pega?pegado.trim():location.hash;if(/salud7-/i.test(h))return saludSemana(h,pega);const R=leeSalud(h,hoy());
  if(!R){if(/salud/i.test(h)||pega&&h)aviso("Llegó un texto de Salud, pero no lo pude leer: "+h.slice(-90));return}
  suelta();const a=st.D[R.f]||{};if(!pega&&Object.values(st.D).some(d=>d.auto&&d.auto.de===huella(h))){if(WEB){limpiaLiga();aviso("Esos datos ya estaban guardados.",4000)}return}llena(R.f,R.v,h,pega,R.cardio);for(const f in R.otros)llena(f,{},null,pega,R.otros[f]);if(!pega)limpiaLiga();st.fecha=R.f;st.dsel=0;st.ed=null;st.tab="hoy";cierra();pinta();const y=Object.keys(R.v),com=y.some(c=>MAC.includes(c)||c==="kcal"),si=[y.includes("peso")&&"peso",y.includes("pasos")&&"pasos",y.includes("sueno")&&"sueño",com&&"comida",(R.cardio&&R.cardio.length||Object.keys(R.otros).length)&&"cardio"].filter(Boolean),no=[!y.includes("pasos")&&"pasos",!y.includes("sueno")&&(R.n.x>0?"sueño (Salud tiene registros, pero ninguno de tiempo dormido)":"sueño"),!com&&(R.n.y==null?"comida":R.n.y>0?"comida de hoy (sí hay de otros días)":"comida (Salud no tiene proteína en 7 días)")].filter(Boolean);
  aviso("Salud: "+(si.length===1&&si[0]!=="pasos"?"llegó ":"llegaron ")+si.join(", ")+(no.length?". Sin datos: "+no.join(", "):""))}
+// Una corrida actualiza los últimos 7 días. Lo que escribiste a mano no se toca
+function saludSemana(h,pega){const D=leeSemana(h,hoy(),WEB?ENLACE.inicio:""),H=hoy();if(!D)return aviso("Llegó un texto de Salud, pero no lo pude leer. Corre el atajo otra vez.");
+ suelta();if(!pega&&Object.values(st.D).some(d=>d.auto&&d.auto.de===huella(h))){limpiaLiga();return aviso("Esos datos ya estaban guardados.",4000)}
+ const cam=Object.keys(D).sort().filter(f=>llena(f,D[f].v,null,pega,D[f].cardio));llena(H,{},h,pega);if(!pega)limpiaLiga();st.fecha=H;st.dsel=0;st.ed=null;st.tab="hoy";cierra();pinta();
+ const v=(D[H]||{v:{}}).v,no=[v.peso==null&&"peso",v.pasos==null&&"pasos",v.sueno==null&&"sueño",!MAC.some(c=>v[c]!=null)&&"comida"].filter(Boolean),n=cam.map(f=>f===H?"hoy":f===add(H,-1)?"ayer":DL[mk(f).getDay()].toLowerCase()+" "+mk(f).getDate()),y=n.length>1?n.slice(0,-1).join(", ")+" y "+n.at(-1):n[0];
+ aviso((y?"Salud: actualicé "+y+".":"Salud: todo estaba al día.")+(no.length?" Hoy sin datos: "+no.join(", ")+".":""))}
 const limpiaLiga=()=>{if(WEB)history.replaceState(null,"",location.pathname)};
 addEventListener("hashchange",()=>salud());
 $("pega-s").addEventListener("input",e=>{clearTimeout(st.tp);st.tp=setTimeout(()=>{const t=e.target.value;if(!t.trim())return;e.target.value="";e.target.blur();salud(t)},250)});

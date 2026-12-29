@@ -155,4 +155,9 @@ function leeSalud(h,hoy){h=String(h||"");for(let i=0;i<2&&/%[0-9a-f]{2}/i.test(h
  // Cada sesión va a su día; solo se aceptan las de la última semana
  const solo=c=>({t:c.t,m:c.m,de:c.de}),cardio=todo&&todo.filter(c=>(c.f||f)===f).slice(0,8).map(solo),otros={};for(const c of todo||[])if(c.f&&c.f!==f&&c.f<=hoy&&c.f>=add(hoy,-7))(otros[c.f]=otros[c.f]||[]).push(solo(c));
  return Object.keys(v).length||todo&&todo.length?{f,v,n,cardio,otros}:null}
-if(typeof module!=="undefined")module.exports={horaC,leeCardio,duraC,uneCardio,huella,leeSalud,filaDia,leeStrong,aLb,plan,filasSesion,RUT,fechaDe,diaDe,lunes,add,norm};
+// Atajo versión 11: #salud7-DÍA_reloj_iphone_otro_sueñoReloj_sueñoOtro_prot_grasa_carb_peso;DÍA_…;-k-cardio. Trae la última semana
+function leeSemana(h,hoy,desde){h=String(h||"");for(let i=0;i<2&&/%[0-9a-f]{2}/i.test(h);i++)try{h=decodeURIComponent(h)}catch{break}const m=/salud7-([^]*?)(?:-k-([^]*))?$/i.exec(h);if(!m)return null;const D={},min=[add(hoy,-8),desde||""].sort().at(-1),n=x=>{const v=Number(String(x||"").replace(/[^\d.]/g,""));return v>0?Math.round(v):0};
+ for(const r of m[1].split(";")){const q=r.trim().split("_"),x=/^(\d{4})(\d{2})(\d{2})$/.exec(q[0]);if(!x||q.length!==10)continue;const f=x[1]+"-"+x[2]+"-"+x[3];if(iso(mk(f))!==f||f>hoy||f<min)continue;const v={},[,w,i,o,s,u,p,g,c,b]=q;
+  const pa=n(w)||Math.max(n(i),n(o)),z=horas(n(s))||horas(n(u)),kg=Math.round(Number(String(b||"").replace(",","."))*10)/10;if(pa)v.pasos=pa;if(z)v.sueno=z;if(n(p))v.p=n(p);if(n(g))v.g=n(g);if(n(c))v.c=n(c);if(kg>=40&&kg<=250)v.peso=kg;D[f]={v,cardio:[]}}
+ if(!Object.keys(D).length)return null;for(const c of m[2]?leeCardio(m[2]):[])if(c.f&&D[c.f])D[c.f].cardio.push({t:c.t,m:c.m,de:c.de});return D}
+if(typeof module!=="undefined")module.exports={leeSemana,horaC,leeCardio,duraC,uneCardio,huella,leeSalud,filaDia,leeStrong,aLb,plan,filasSesion,RUT,fechaDe,diaDe,lunes,add,norm};
