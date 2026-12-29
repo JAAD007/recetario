@@ -230,10 +230,12 @@ $("lista").onclick=e=>{const b=e.target.closest("button");if(!b)return;const id=
  if(b.dataset.abre){st.tab="hoy";return ve(f,+d)}
  if(st.arm===id){st.arm="";guarda("sesiones/"+id,{...st.S[id],ej:[],borrada:true,sync:false});pintaProg()}else{st.arm=id;pintaProg();setTimeout(()=>{if(st.arm===id){st.arm="";if(st.tab==="prog")pintaProg()}},5000)}};
 // Una liga de conexión abre directo su sección
-const vaSin=()=>{suelta();st.tab="prog";abreSec("sincro");pinta();$("sincro").closest("section").scrollIntoView({block:"start"})};addEventListener("hashchange",()=>{if(window.CONECTA&&CONECTA.mira())vaSin()});setTimeout(()=>{if(window.CONECTA&&CONECTA.va)vaSin()},400);addEventListener("conectado",()=>RESPALDO.pinta());
+const vaSin=()=>{suelta();st.tab="prog";abreSec("sincro");pinta();$("sincro").closest("section").scrollIntoView({block:"start"})};addEventListener("hashchange",()=>{if(window.CONECTA&&CONECTA.mira())vaSin()});setTimeout(()=>{if(window.CONECTA&&CONECTA.va)vaSin()},400);addEventListener("conectado",()=>{RESPALDO.pinta();pinta();if(st.tab==="hoy")aviso("Listo. Este aparato ya se sincroniza.",5000)});addEventListener("ver-sincro",vaSin);
 addEventListener("respaldo",()=>aviso("Respaldo guardado.",4000));addEventListener("storage",e=>{if(e.key==="jesus-metas")metasWeb();if(e.key==="nutricion-jesus"&&st.tab==="prog"&&!tecleando())pintaProg()});
 const ro=new ResizeObserver(()=>{if(st.tab==="prog")pintaProg()});ro.observe(document.body);
 addEventListener("pagehide",suelta);
+// Al salir de un campo, la barra de abajo reaparece. Por un momento no recibe toques, para no tapar el botón que estás tocando
+document.addEventListener("focusout",()=>{const p=$("pie");p.style.pointerEvents="none";clearTimeout(st.tpie);st.tpie=setTimeout(()=>{p.style.pointerEvents=""},450)});
 addEventListener("visibilitychange",()=>{if(document.hidden)return;leeMetas();if(pend().flat().length)programa(2000)});
 const inicio=x=>{if(x&&x.fecha){Object.assign(st,{fecha:x.fecha,dsel:x.dsel,tab:x.tab==="prog"?"prog":"hoy",ed:x.ed??null});$("txt").value=x.txt||"";abrePega(!!x.txt)}pinta()};
 const hot=window.claude&&window.claude.hot;hot&&hot.snapshot&&hot.snapshot(()=>{suelta();return{fecha:st.fecha,dsel:st.dsel,tab:st.tab,ed:st.ed,txt:$("txt").value}});

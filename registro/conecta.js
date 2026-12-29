@@ -24,4 +24,7 @@ const A={codigo(){copia(NUBE.codigo(),"Código copiado. Pégalo en Apps Script."
 caja.addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b&&!b.disabled)A[b.dataset.s]()});
 // La liga llega en la dirección y se quita enseguida. Nada se conecta sin que lo aceptes
 function mira(){if(!/^#conecta-/.test(location.hash))return false;const c=NUBE.entiende(location.hash),y=NUBE.cfg();history.replaceState(null,"",location.pathname);if(!c)di("Esa liga no está completa. Cópiala otra vez.",1);else if(y&&y.u===c.u&&y.k===c.k)di("Este aparato ya estaba conectado.");else{llega=c;msg="";pinta()}return true}
+// Desde el ícono: lee la liga que copiaste en Safari y conecta sin más pasos
+if($("pega-liga"))$("pega-liga").onclick=async()=>{const m=t=>{const e=$("icono-m");e.hidden=!t;e.textContent=t};let t="";try{t=await navigator.clipboard.readText()}catch{m("No pude leer lo que copiaste. Toca el botón otra vez y elige Pegar.");return}
+ const c=NUBE.entiende(t);if(!c)return m("Lo que copiaste no es tu liga. Cópiala en Safari con «Conectar otro aparato».");$("pega-liga").disabled=true;m("Conectando…");await une(c);$("pega-liga").disabled=false;if(duda){m("");dispatchEvent(new CustomEvent("ver-sincro"));return}m(NUBE.cfg()?"":msg);if(!NUBE.cfg())return;try{await navigator.clipboard.writeText("")}catch{}};
 NUBE.oye(pinta);const va=mira();pinta();window.CONECTA={va,mira}})();
