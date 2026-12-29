@@ -2,7 +2,8 @@
 // El ritmo sale de una recta ajustada a los pesajes (mínimos cuadrados), con su margen de error.
 const dnum=f=>{const[a,m,d]=f.split("-").map(Number);return Math.round(Date.UTC(a,m-1,d)/864e5)},dfec=n=>new Date(n*864e5).toISOString().slice(0,10);
 // Junta los pesajes de la app (h) con los del Diario (dz). Si un día está en los dos, gana el de la app.
-function pesajes(s){const m=new Map();for(const z of s.dz||[])if(z.p)m.set(z.f,{f:z.f,p:z.p,o:"diario"});for(const z of s.h||[])if(z.p)m.set(z.f,{f:z.f,p:z.p,o:"app"});return[...m.values()].sort((a,b)=>a.f<b.f?-1:1)}
+// pesajes.desde: los pesajes de antes se conservan, pero no cuentan
+function pesajes(s){const m=new Map(),D=pesajes.desde||"";for(const z of s.dz||[])if(z.p&&z.f>=D)m.set(z.f,{f:z.f,p:z.p,o:"diario"});for(const z of s.h||[])if(z.p&&z.f>=D)m.set(z.f,{f:z.f,p:z.p,o:"app"});return[...m.values()].sort((a,b)=>a.f<b.f?-1:1)}
 const MINP=6,MIND=14;
 function tendencia(s,hoy){const H=dnum(hoy),P=pesajes(s).filter(x=>x.f<=hoy),u=P.at(-1);if(!u)return{n:0,P,falta:"sin"};
  const cam=(s.pl||[]).at(-1),desde=cam&&cam.f?dnum(cam.f)+7:-1e9; // tras cambiar el plan, la primera semana es sobre todo agua

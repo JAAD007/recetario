@@ -13,7 +13,7 @@ const DES={
  r(o){const m={};for(const[f,d]of Object.entries(ob(o.dias))){if(!FE.test(f)||!d)continue;const a=ob(d.auto),b="r/d/"+f+"/";for(const c of CAM)if(num(d[c])!==null)m[b+c]=num(a[c])===null?[+d[c]]:[+d[c],+a[c]];
    if(Array.isArray(d.cardio)){const l=q=>d.cardio.filter(x=>x&&(x.de==="atajo")===q).map(x=>({t:x.t,m:x.m}));if(l(true).length)m[b+"cA"]=l(true);if(l(false).length)m[b+"cM"]=l(false)}if(a.de)m[b+"de"]=[a.de,a.via||"liga"]}
   for(const[i,s]of Object.entries(ob(o.sesiones)))if(/^\d{4}-\d\d-\d\d_[1-5]$/.test(i)&&s){const{sync,...q}=s;m["r/s/"+i]=q}
-  const A=ob(o.ajustes);if(A.metas)m["r/a/metas"]=A.metas;for(const[k,v]of Object.entries(ob(A.cargas)))m["r/c/"+k]=v;return m},
+  const A=ob(o.ajustes);if(A.metas)m["r/a/metas"]=A.metas;if(A.ruta)m["r/a/ruta"]=A.ruta;for(const[k,v]of Object.entries(ob(A.cargas)))m["r/c/"+k]=v;return m},
  n(o){const S=ob(o.S),m={};for(const[k,v]of Object.entries(ob(S.d)))if(!vacio(v)&&v!=="")m["n/d/"+k]=v;for(const k of["m","x","pl","ck","mp"])if(!vacio(S[k])&&!(Array.isArray(S[k])&&!S[k].length))m["n/"+k]=S[k];
   for(const z of Array.isArray(S.h)?S.h:[])if(z&&FE.test(z.f)){const{f,...q}=z;m["n/h/"+f]=q}const M=lee("jesus-metas");if(M&&M.p>0)m["n/metas"]=M;return m},
  u(o){const m={};for(const[i,r]of Object.entries(ob(o.R)))if(/^[\w-]{1,60}$/.test(i)&&r&&Array.isArray(r.dias))m["u/"+i]=r;return m}};
@@ -28,6 +28,7 @@ const REC={
     if(!Object.keys(a).length)delete d.auto;if(Object.keys(d).length<2)delete D[f]}
    else if(x=/^r\/s\/((\d{4}-\d\d-\d\d)_([1-5]))$/.exec(p)){if(v===null)delete S[x[1]];else if(Array.isArray(ob(v).ej))S[x[1]]={...v,fecha:x[2],d:+x[3],sync:true}}
    else if(p==="r/a/metas"){if(v===null)delete A.metas;else A.metas=ob(v)}
+   else if(p==="r/a/ruta"){if(v===null)delete A.ruta;else if(FE.test(ob(v).f)&&num(v.w)>0&&num(v.g)>0)A.ruta={f:v.f,w:+v.w,g:+v.g,fm:num(v.fm)||10}}
    else if(x=/^r\/c\/([1-5]_\d+)$/.exec(p)){A.cargas=ob(A.cargas);if(v===null)delete A.cargas[x[1]];else if(Array.isArray(v))A.cargas[x[1]]=[num(v[0]),num(v[1])]}}return o},
  n(o,C){o=ob(o);const S=o.S=ob(o.S);S.d=ob(S.d);let h=new Map((Array.isArray(S.h)?S.h:[]).map(z=>[z.f,z]));
   for(const[p,v]of C){let x;if(x=/^n\/d\/(\w+)$/.exec(p)){if(v===null)delete S.d[x[1]];else S.d[x[1]]=v}else if(x=/^n\/h\/(\d{4}-\d\d-\d\d)$/.exec(p)){if(v===null)h.delete(x[1]);else h.set(x[1],{...ob(v),f:x[1]})}else if(p==="n/metas"){if(ob(v).p>0){pon("jesus-metas",{p:+v.p,g:+v.g,c:+v.c});setTimeout(()=>dispatchEvent(new StorageEvent("storage",{key:"jesus-metas"})),0)}}else if(x=/^n\/(m|x|pl|ck|mp)$/.exec(p)){if(v===null)delete S[x[1]];else S[x[1]]=v}}
