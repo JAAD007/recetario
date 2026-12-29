@@ -18,9 +18,20 @@ async function sube(){if(!st.db||!st.listo||enVuelo)return;enVuelo=true;
 let ta,deshacer;function avisa(t,fn){deshacer=fn;$("aviso").innerHTML=`<span>${esc(t)}</span>`+(fn?'<button data-a="deshacer">Deshacer</button>':"");$("aviso").hidden=false;document.body.classList.add("cav");clearTimeout(ta);ta=setTimeout(callaAviso,fn?8000:4000)}
 function callaAviso(){clearTimeout(ta);$("aviso").hidden=true;deshacer=null;document.body.classList.remove("cav")}
 
-/* ---------- dibujos ---------- */
-const mini=e=>`<span class="mini">${FIG.svg(e.id,e.m)}</span>`;
-const foto=e=>`<div class="foto" role="img" aria-label="Cómo se hace ${esc(e.n)}: posición inicial y final">${FIG.svg(e.id,e.m)}<p><span><i style="background:light-dark(#cfd6d3,#46504c)"></i>Inicio</span><span><i style="background:light-dark(#7c8984,#9aa8a2)"></i>Final</span><span><i style="background:light-dark(#0f8a5f,#4fd39b)"></i>${esc(e.m)}</span></p></div>`;
+/* ---------- imágenes de los ejercicios ---------- */
+// Figuras de open-exercises-3d; si un ejercicio no tiene imagen, o no se puede bajar, se usa el dibujo propio (FIG)
+const mini=e=>{const f=IMG[e.id];return`<span class="mini">${f?`<img src="img/${f[0]}-m.webp" data-fig="${e.id}" alt="" loading="lazy" decoding="async">`:FIG.svg(e.id,e.m)}</span>`};
+const dibujo=e=>`${FIG.svg(e.id,e.m)}<p><span><i style="background:light-dark(#cfd6d3,#46504c)"></i>Inicio</span><span><i style="background:light-dark(#7c8984,#9aa8a2)"></i>Final</span><span><i style="background:light-dark(#0f8a5f,#4fd39b)"></i>${esc(e.m)}</span></p>`;
+let quieta=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const foto=e=>{const f=IMG[e.id],pose=f&&MOV.has(f[0]);return`<div class="foto" data-foto="${e.id}">${f?`<img class="fm" src="img/${f[0]}${quieta&&pose?"-f":""}.webp" data-fig="${e.id}" ${quieta&&pose?"":`width="${f[1]}" height="${f[2]}"`} alt="Persona haciendo ${esc(e.n)}${quieta&&pose?": las dos posiciones del movimiento":""}"><p><span><i style="background:#ff5a1f"></i>Músculo que trabaja</span></p>${f[3]?`<p class="dif"><span><b>Es uno parecido.</b> ${esc(f[3])}</span></p>`:""}${pose?`<button class="liga" data-a="quieta" data-id="${e.id}">${quieta?"Ver en movimiento":"Ver las dos posiciones"}</button>`:""}`:dibujo(e)}</div>`};
+document.addEventListener("error",ev=>{const i=ev.target,e=i.dataset&&i.dataset.fig&&EJ.get(i.dataset.fig);if(!e)return;if(i.classList.contains("fm"))i.parentNode.innerHTML=dibujo(e);else i.outerHTML=FIG.svg(e.id,e.m)},true);
+const CREDITO='<p class="mut" style="margin-top:22px;font-size:13.5px">Imágenes de los ejercicios: <a href="https://github.com/yupipi93/open-exercises-3d" target="_blank" rel="noopener">open-exercises-3d</a>, a partir de wger, Everkinetic y exercises-dataset. Cuerpo: Z-Anatomy y BodyParts3D, © The Database Center for Life Science. Licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Se recortaron y redujeron; estas versiones llevan la misma licencia.</p>';
+// Guarda en el dispositivo las miniaturas y las imágenes de tus rutinas, para verlas sin señal en el gimnasio
+const guardaFotos=async()=>{try{if(!WEB||!navigator.serviceWorker||!navigator.serviceWorker.controller||(navigator.connection||{}).saveData)return;const c=await caches.open("fotos-rutinas"),ya=new Set((await c.keys()).map(q=>q.url.split("/").pop())),L=new Set();
+ for(const r of Object.values(st.R))for(const d of r.dias)for(const x of d.e){const f=IMG[x.id];if(f)L.add(f[0]+"-m.webp").add(f[0]+".webp")}
+ for(const f of Object.values(IMG))L.add(f[0]+"-m.webp");
+ for(const n of L)if(!ya.has(n))await fetch("img/"+n)}catch{}};
+addEventListener("load",()=>setTimeout(guardaFotos,4000));
 
 /* ---------- pantallas ---------- */
 const cab=(t,s)=>`<div class="cab"><button data-a="atras" aria-label="Volver">‹</button><div><b>${esc(t)}</b>${s?`<small>${esc(s)}</small>`:""}</div></div>`;
@@ -84,7 +95,7 @@ ${WEB?"":`<h2>Constructor de Google Sheets</h2><p>${r.rut?`Está guardada como <
 <h2>Eliminar</h2><button data-a="pregunta" data-id="${esc(st.id)}" class="peligro" style="width:100%">Eliminar rutina</button>`;
  return[cab(r.nombre,resumen(r)),h,pie]}
 
-function pBase(){return[tit("Ejercicios"),`<label for="b-q">Buscar<input id="b-q" type="search" data-q="1" value="${esc(st.q)}" placeholder="Ejercicio o músculo"></label><div id="cb" ${st.q?"hidden":""}>${CUERPO.svg(st.mus,"mcuerpo")}</div><div class="dias pega" id="mb">${chipsMus(st.mus,"mus")}</div><div id="res">${resBase()}</div>`,""]}
+function pBase(){return[tit("Ejercicios"),`<label for="b-q">Buscar<input id="b-q" type="search" data-q="1" value="${esc(st.q)}" placeholder="Ejercicio o músculo"></label><div id="cb" ${st.q?"hidden":""}>${CUERPO.svg(st.mus,"mcuerpo")}</div><div class="dias pega" id="mb">${chipsMus(st.mus,"mus")}</div><div id="res">${resBase()}</div>${CREDITO}`,""]}
 const chipsMus=(sel,a,pr=[])=>`<button data-a="${a==="mus"?"vcuerpo":"dvcuerpo"}">Cuerpo ↑</button>`+["",...pr,...MUS.filter(m=>!pr.includes(m))].map(m=>`<button data-a="${a}" data-v="${esc(m)}" class="${sel===m?"on":""}" aria-pressed="${sel===m}">${pr.includes(m)?"★ ":""}${esc(m||"Todos")}</button>`).join("");
 const centra=o=>{const b=o.querySelector(".on");if(b)o.scrollLeft=b.offsetLeft-o.firstChild.offsetWidth-28};
 // Al elegir un músculo se deja ver la marca un momento y se baja a sus ejercicios
@@ -191,7 +202,7 @@ const A={
  blanco(){nuevaR({nombre:st.f.nombre.trim()||"Rutina nueva",obj:st.f.obj,min:st.f.min,nota:"",pri:[...st.f.pri],dias:PLANT[st.f.dias].map(([w],i)=>({w,n:"Día "+(i+1),e:[]}))});st.f.nombre=""},
  tab:b=>{st.tab=b.v;pinta(1)},dia:b=>{st.d=+b.d;pinta(1)},
  masdia(){const r=rut(),w=[1,2,3,4,5,6,7].find(w=>!r.dias.some(d=>d.w===w));if(!w)return avisa("Ya usas los siete días.");let k=r.dias.length+1;while(r.dias.some(d=>d.n==="Día "+k))k++;const d={w,n:"Día "+k,e:[]};r.dias.push(d);r.dias.sort((a,b)=>a.w-b.w);st.d=r.dias.indexOf(d);cambio();pinta(1);hojaDia()},
- ficha:b=>ficha(EJ.get(b.id)),edia:hojaDia,sem:b=>{const r=rut(),d=r.dias[st.d];d.w=+b.v;r.dias.sort((a,c)=>a.w-c.w);st.d=r.dias.indexOf(d);cambio();hojaDia();pinta()},
+ quieta:b=>{quieta=!quieta;const o=document.querySelector(($("dlg").open?"#dc":"#c")+" .foto");if(o)o.outerHTML=foto(EJ.get(b.id))},ficha:b=>ficha(EJ.get(b.id)),edia:hojaDia,sem:b=>{const r=rut(),d=r.dias[st.d];d.w=+b.v;r.dias.sort((a,c)=>a.w-c.w);st.d=r.dias.indexOf(d);cambio();hojaDia();pinta()},
  qdia(){const a=copia(rut()),id=st.id;rut().dias.splice(st.d,1);cambio();$("dlg").close();pinta(1);avisa("Día quitado",()=>{guarda(id,a);pinta()})},
  ej:b=>{st.x=+b.x;$("dc").scrollTop=0;hojaEj()},cambia(){hojaBusca("cambia")},agrega(){hojaBusca("agrega")},agregaPri:b=>hojaBusca("agrega",b.v),hpri(){hojaPri()},rpri:b=>{const r=rut(),p=r.pri=[...(r.pri||[])];p.includes(b.v)?p.splice(p.indexOf(b.v),1):(p.length>1&&p.shift(),p.push(b.v));cambio();pinta();hojaPri()},dmus:b=>{st.bm=b.v;resBusca()},dvcuerpo(){st.bq="";$("d-q").value="";resBusca();$("dc").scrollTo({top:0,behavior:"smooth"})},
  dcuerpo:b=>{st.bm=st.bm===b.v?"":b.v;resBusca();if(st.bm)baja($("dc"),$("dt2"))},

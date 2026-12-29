@@ -1,0 +1,6 @@
+Imágenes de esta carpeta
+Exercises: open-exercises-3d (CC BY-SA 4.0), from wger, Everkinetic and exercises-dataset.
+Body: Z-Anatomy and BodyParts3D, (c) The Database Center for Life Science.
+https://github.com/yupipi93/open-exercises-3d
+Licencia: https://creativecommons.org/licenses/by-sa/4.0/deed.es
+Cambios: se recortaron, se redujeron y se volvieron a comprimir. Estas versiones se comparten con la misma licencia.
