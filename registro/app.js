@@ -35,14 +35,20 @@ function dia(){if(st.dsel)return st.dsel;const s=ses().find(s=>s.fecha===st.fech
 /* ---------- peso, pasos y comida del día ---------- */
 const CAMPOS=["peso","pasos","sueno","c","g","p"],MAC=["c","g","p"];
 function metas(){const{p,g,c}=st.M;return{kcal:p*4+g*9+c*4,p,g,c}}
-// Lo que queda de la semana (lunes a domingo): siete días de tu meta menos lo que llevas hasta el día elegido
+// Como en tu hoja de Excel: (meta × 7 − lo que llevas) ÷ los días que faltan. Si ya no faltan días, muestra lo que sobró o se pasó.
+// Un día pasado sin comida anotada cuenta como meta cumplida, para no repartir su comida entre los días que siguen
 function quedan(){const F=semana(),h=hoy(),fin=st.fecha<h?st.fecha:h,R={sin:[],dia:F.filter(f=>f<=fin).length};
- for(const c of[...MAC,"kcal"]){const V=f=>{const d=st.D[f]||{};return c==="kcal"?kcalDe(d):d[c]};let u=0;for(const f of F){if(f>fin)break;const v=V(f);if(v!=null)u+=+v;else if(f<h){u+=metas(f)[c]||0;if(c==="kcal")R.sin.push(f)}}const t=F.reduce((a,f)=>a+(metas(f)[c]||0),0);R[c]={u:Math.round(u),t,r:Math.round(t-u)}}
+ for(const c of[...MAC,"kcal"]){const V=f=>{const d=st.D[f]||{};return c==="kcal"?kcalDe(d):d[c]};let u=0,s=0,n=0,faltan=F.filter(f=>f>fin).length;for(const f of F){if(f>fin)break;const v=V(f);if(v!=null){u+=+v;s+=+v;n++}else if(f<h){u+=metas(f)[c]||0;if(c==="kcal")R.sin.push(f)}else faltan++}
+  const t=F.reduce((a,f)=>a+(metas(f)[c]||0),0);R[c]={u,t,r:Math.round(t-u),faltan,dia:faltan?Math.round((t-u)/faltan):null,prom:n?Math.round(s/n):null}}
  return R}
-function pintaQuedan(){const R=quedan(),dl=f=>DL[mk(f).getDay()].toLowerCase(),fut=R.dia===0;$("q-h").textContent=st.fecha===hoy()?"Hoy":"Ese día";$("q-t").textContent=fut?"Tu meta de la semana":"Quedan en la semana";
- for(const c of[...MAC,"kcal"]){const x=R[c],q=$("q-"+c),b=$("b-"+c),mas=x.r<0,u=c==="kcal"?"kcal":"g";q.classList.toggle("mas",mas);b.classList.toggle("mas",mas);q.innerHTML=x.t?`${n1(Math.abs(x.r))}<small>${mas?u+" de más":u}</small>`:"–";b.style.setProperty("--v",x.t?Math.min(100,x.u/x.t*100)+"%":"0%");b.style.setProperty("--d",Math.min(100,R.dia/7*100)+"%")}
- const f=7-R.dia,al=f>0&&R.kcal.t&&!fut?R.kcal.r/f:null,m=metas(st.fecha).kcal,L=R.sin.map(dl),lista=L.length>1?L.slice(0,-1).join(", ")+" y "+L.at(-1):L[0]||"";
- $("q-n").textContent=!R.kcal.t?"Completa tu plan en Nutrición para ver cuánto te queda de la semana.":fut?"Esta semana todavía no empieza.":`Día ${R.dia} de 7. La barra es lo que llevas de la semana y la marca, el día en que vas.`+(L.length?` Sin comida anotada: ${lista}. ${L.length>1?"Los cuento":"Lo cuento"} como meta cumplida.`:"")+(al!==null&&al<m*.85?" Vas arriba de tu meta. No lo recortes de golpe: vuelve a tu meta diaria.":"")}
+// Nunca sugiere menos de 1,500 kcal para compensar: en ese caso muestra tu meta de siempre
+const PISO=1500;
+function pintaQuedan(){const R=quedan(),bajo=R.kcal.t>0&&R.kcal.faltan>0&&R.kcal.r/R.kcal.faltan<Math.min(PISO,metas(st.fecha).kcal),dl=f=>DL[mk(f).getDay()].toLowerCase(),fut=R.dia===0,K=R.kcal,m=metas(st.fecha).kcal;$("q-h").textContent=st.fecha===hoy()?"Hoy":"Ese día";$("q-t").textContent=bajo?"Tu meta al día":K.faltan?"Restantes al día":"Cierre de la semana";
+ for(const c of[...MAC,"kcal"]){const x=R[c],q=$("q-"+c),b=$("b-"+c),mas=x.r<0,u=c==="kcal"?"kcal":"g";q.classList.toggle("mas",mas&&!bajo);b.classList.toggle("mas",mas);
+  q.innerHTML=!x.t?"–":bajo?`${n1(metas(st.fecha)[c])}<small>${u}</small>`:mas?`${n1(-x.r)}<small>${u} de más</small>`:x.faltan?`${n1(x.dia)}<small>${u}</small>`:`${n1(x.r)}<small>${x.r?u+" de menos":u}</small>`;$("a-"+c).innerHTML=x.prom==null?"–":`${n1(x.prom)}<small>${u}</small>`;
+  b.style.setProperty("--v",x.t?Math.min(100,x.u/x.t*100)+"%":"0%");b.style.setProperty("--d",Math.min(100,R.dia/7*100)+"%")}
+ const L=R.sin.map(dl),lista=L.length>1?L.slice(0,-1).join(", ")+" y "+L.at(-1):L[0]||"",tot=c=>n1(Math.max(0,R[c].r));
+ $("q-n").textContent=!K.t?"Completa tu plan en Nutrición para ver cuánto te queda de la semana.":fut?"Esta semana todavía no empieza: es tu meta de cada día.":(bajo?`Vas muy arriba de tus calorías de la semana. Para compensar tendrías que comer menos de ${n1(PISO)} kcal al día, y eso no conviene. Vuelve a tu meta diaria.`:K.faltan?`Restantes: lo que toca en cada uno de los ${K.faltan===1?"1 día que falta":K.faltan+" días que faltan"}. En total quedan ${tot("c")} g de carbos, ${tot("g")} g de grasa, ${tot("p")} g de proteína y ${tot("kcal")} kcal.`.replace("cada uno de los 1 día","el día"):"Ya no faltan días en esta semana.")+(L.length?` Sin comida anotada: ${lista}. ${L.length>1?"Los cuento":"Lo cuento"} como meta cumplida.`:"")+(!bajo&&K.faltan&&K.dia<m*.9?" Vas arriba de tu meta. No lo recortes de golpe: vuelve a tu meta diaria.":"")}
 function pintaDia(){const d=st.D[st.fecha]||{},m=metas(st.fecha),k=kcalDe(d);
  for(const c of CAMPOS)if(document.activeElement!==$("d-"+c))$("d-"+c).value=d[c]??"";
  for(const c of MAC)$("u-"+c).textContent=m[c]?"de "+m[c]+" g":"g";

@@ -60,7 +60,7 @@ label{display:block;font-weight:500}small,.mut{color:var(--mut);font-size:15px}
 .fila{display:grid;grid-template-columns:minmax(0,1fr) 116px 74px;gap:10px;align-items:center;min-height:66px;border-bottom:1px solid var(--line);font-size:18px;font-weight:600}
 .fila input,.fila output{font:700 28px/1 "Barlow Condensed","Arial Narrow",sans-serif;text-align:center;height:50px}
 .fila output{display:grid;place-items:center}
-.mac{grid-template-columns:minmax(0,1fr) 104px 96px;row-gap:9px;padding-block:9px 11px}.mac>span:first-child small{display:block;font-weight:500;font-size:15px}.fila output.qs{height:auto;font-size:25px;line-height:1;gap:3px}.qs small{font:500 13px/1.1 Barlow,sans-serif;color:var(--mut)}.qs.mas{color:light-dark(#b3001b,#ff8a97)}.qs.mas small{color:inherit}
+.mac{grid-template-columns:minmax(0,1fr) 88px 76px 84px;row-gap:9px;padding-block:9px 11px}.mac>span:first-child small{display:block;font-weight:500;font-size:15px}.fila output.qs{height:auto;font-size:25px;line-height:1;gap:3px}.qs small{font:500 13px/1.1 Barlow,sans-serif;color:var(--mut)}.qs.pr{font-weight:600}.qs:not(.pr){background:var(--soft);border-radius:8px;height:50px!important;align-content:center}.qs.mas{color:light-dark(#b3001b,#ff8a97)}.qs.mas small{color:inherit}
 .sb{grid-column:1/-1;position:relative;display:block;height:6px;border-radius:3px;background:light-dark(#e3e6ea,#2e333c)}.sb::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--v,0%);border-radius:3px;background:light-dark(#e0a800,#ffcd00)}.sb::after{content:"";position:absolute;top:-3px;bottom:-3px;left:var(--d,0%);width:2px;margin-left:-1px;background:var(--ink)}.sb.mas::before{background:light-dark(#c8102e,#ff4d63)}
 .fila.cabm{font-size:14px}.cabm{min-height:0;padding-block:10px 4px;border:0;font-size:14px;font-weight:500;color:var(--mut);line-height:1.2;text-align:center}#q-n{margin:12px 0 0;font-size:15px}.fila small{font-weight:500}
 .total{border:0}.barra{height:12px;border-radius:4px;background:var(--soft);overflow:hidden}.barra i{display:block;height:100%;background:var(--yel)}
@@ -92,11 +92,11 @@ label{display:block;font-weight:500}small,.mut{color:var(--mut);font-size:15px}
 <label class="fila">Sueño<input id="d-sueno" inputmode="decimal" autocomplete="off" enterkeyhint="next"><small id="u-sueno"></small></label>
 </div></section>
 <section class="s ama"><header><button id="h-b" aria-expanded="true" aria-controls="s-b"><div class="in"><h2>Comida</h2><span id="e-b"></span></div></button></header><div class="in" id="s-b">
-<div class="fila mac cabm" aria-hidden="true"><span></span><span id="q-h">Hoy</span><span id="q-t">Quedan en la semana</span></div>
-<label class="fila mac"><span>Carbohidratos<small id="u-c"></small></span><input id="d-c" inputmode="decimal" autocomplete="off" enterkeyhint="next"><output class="qs" id="q-c"></output><i class="sb" id="b-c" aria-hidden="true"></i></label>
-<label class="fila mac"><span>Grasa<small id="u-g"></small></span><input id="d-g" inputmode="decimal" autocomplete="off" enterkeyhint="next"><output class="qs" id="q-g"></output><i class="sb" id="b-g" aria-hidden="true"></i></label>
-<label class="fila mac"><span>Proteína<small id="u-p"></small></span><input id="d-p" inputmode="decimal" autocomplete="off" enterkeyhint="done"><output class="qs" id="q-p"></output><i class="sb" id="b-p" aria-hidden="true"></i></label>
-<div class="fila mac total"><span>Calorías<small id="u-kcal"></small></span><output id="kcal"></output><output class="qs" id="q-kcal"></output><i class="sb" id="b-kcal" aria-hidden="true"></i></div>
+<div class="fila mac cabm" aria-hidden="true"><span></span><span id="q-h">Hoy</span><span>Promedio diario</span><span id="q-t">Restantes al día</span></div>
+<label class="fila mac"><span>Carbos<small id="u-c"></small></span><input id="d-c" inputmode="decimal" autocomplete="off" enterkeyhint="next"><output class="qs pr" id="a-c"></output><output class="qs" id="q-c"></output><i class="sb" id="b-c" aria-hidden="true"></i></label>
+<label class="fila mac"><span>Grasa<small id="u-g"></small></span><input id="d-g" inputmode="decimal" autocomplete="off" enterkeyhint="next"><output class="qs pr" id="a-g"></output><output class="qs" id="q-g"></output><i class="sb" id="b-g" aria-hidden="true"></i></label>
+<label class="fila mac"><span>Proteína<small id="u-p"></small></span><input id="d-p" inputmode="decimal" autocomplete="off" enterkeyhint="done"><output class="qs pr" id="a-p"></output><output class="qs" id="q-p"></output><i class="sb" id="b-p" aria-hidden="true"></i></label>
+<div class="fila mac total"><span>Calorías<small id="u-kcal"></small></span><output id="kcal"></output><output class="qs pr" id="a-kcal"></output><output class="qs" id="q-kcal"></output><i class="sb" id="b-kcal" aria-hidden="true"></i></div>
 <p class="mut" id="q-n"></p>
 <button class="ancho" id="copia" hidden></button>
 </div></section>
@@ -133,7 +133,7 @@ details{border-top:1px solid var(--line);padding-block:12px}summary{cursor:point
 .s>header button .in::after{content:"";flex:none;width:9px;height:9px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform .15s}.s>header button[aria-expanded=true] .in::after{transform:translateY(2px) rotate(-135deg)}.s>header button .in span{margin-left:auto}
 .kc{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:0 10px;align-items:center;border-bottom:1px solid var(--line);padding:9px 0;font-size:18px}.kc b{font-weight:600}.kc .num{font-size:24px}.kc small{grid-column:1/-1}.kc button{border:0;background:none;padding:0;color:var(--mut);display:grid;place-items:center}.kc svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #k-f{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px;margin-top:14px;align-items:end}#k-f button{grid-column:1/-1}#k-e{grid-column:1/-1}#k-s{margin-top:14px}
-@media(max-width:350px){.mac{grid-template-columns:minmax(0,1fr) 84px 78px!important}.mac:not(.cabm){font-size:16.5px}.fila{grid-template-columns:minmax(0,1fr) 92px 66px;gap:8px}}
+@media(max-width:350px){.mac{grid-template-columns:minmax(0,1fr) 72px 60px 72px!important}.mac:not(.cabm){font-size:16.5px}.fila{grid-template-columns:minmax(0,1fr) 92px 66px;gap:8px}}
 @media(prefers-reduced-motion:reduce){.s>header button .in::after{transition:none}}
 </style>
 <section class="s verde"><header><button id="h-d" aria-expanded="false" aria-controls="s-d"><div class="in"><h2>Cardio</h2><span id="e-d"></span></div></button></header><div class="in" id="s-d" hidden>
@@ -171,5 +171,5 @@ body{padding-bottom:84px}
 @media(max-width:700px){body:has(input:not([type=checkbox],[type=file],[type=date]):focus,textarea:focus) .send{display:none}}
 </style>
 <div class="send" id="pie"><div class="in"><span id="estado" role="status">Abriendo tus datos…</span><button id="respalda" hidden>Respaldar</button><button id="enviar" hidden>Enviar al documento</button></div></div>
-<script src="web.js?v=9e5313c666"></script><script src="enlace.js?v=9e5313c666"></script><script src="nube.js?v=9e5313c666"></script><script src="logic.js?v=9e5313c666"></script><script src="plan.js?v=9e5313c666"></script><script src="respaldo.js?v=9e5313c666"></script><script src="app.js?v=9e5313c666"></script><script src="conecta.js?v=9e5313c666"></script>
+<script src="web.js?v=1e8ea4f793"></script><script src="enlace.js?v=1e8ea4f793"></script><script src="nube.js?v=1e8ea4f793"></script><script src="logic.js?v=1e8ea4f793"></script><script src="plan.js?v=1e8ea4f793"></script><script src="respaldo.js?v=1e8ea4f793"></script><script src="app.js?v=1e8ea4f793"></script><script src="conecta.js?v=1e8ea4f793"></script>
 </body></html>
