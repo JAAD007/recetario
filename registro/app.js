@@ -6,7 +6,7 @@ const hoy=()=>iso(new Date()),n1=x=>x.toLocaleString("es-MX",{maximumFractionDig
 const WEB=!!window.REGISTRO_WEB,METAS=WEB?{p:0,g:0,c:0}:{p:160,g:50,c:190};
 // En la versión en línea las cargas de la rutina llegan con el respaldo, no con el código
 if(WEB)for(const r of RUT)r.ej.forEach((e,i)=>{const c=REGISTRO_WEB.cargas[r.d+"_"+i];if(c)[e.w0,e.w1]=c});
-const st={fecha:hoy(),dsel:0,ed:null,tab:"hoy",D:{},S:{},M:{...METAS},db:null,mcp:null,listo:false,falla:"",imp:[],msg:"",ver:{},mios:new Set(),auto:true};
+const st={fecha:hoy(),dsel:0,ed:null,tab:"hoy",D:{},S:{},M:{...METAS},db:null,mcp:null,listo:false,falla:"",imp:[],msg:"",ver:{a:false,b:false,c:false,d:false},mios:new Set(),auto:true};
 const tecleando=()=>/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)&&document.activeElement.id!=="fecha";
 const ses=()=>Object.values(st.S).filter(s=>!s.borrada);
 const dir=x=>{const[c,i]=x.split("/");return c==="dias"?st.D:c==="sesiones"?st.S:null};
@@ -194,10 +194,10 @@ const ponDia=async(a,V)=>{const z=a+V.length-1;await pon(`${DIA}!A${a}:B${z}`,V.
 let td,ts,tm;function aviso(t,ms=9000){st.msg=t;cab();clearTimeout(tm);tm=setTimeout(()=>{st.msg="";cab()},ms)}
 
 /* ---------- progreso ---------- */
-// Cada sección de Progreso se abre y se cierra, y este aparato recuerda cómo la dejaste
-const PL="registro-progreso",pl={semana:true,peso:true,sincro:!(window.NUBE&&NUBE.cfg()),...(()=>{try{return JSON.parse(localStorage.getItem(PL))||{}}catch{return{}}})()};
+// Secciones abiertas de Progreso. Al entrar, ninguna
+const pl={};
 function pliega(){for(const b of document.querySelectorAll("[data-pl]")){const v=!!pl[b.dataset.pl];b.setAttribute("aria-expanded",v);$("g-"+b.dataset.pl).hidden=!v}}
-function abreSec(k,v=true){pl[k]=v;try{const o={...pl};delete o.sincro;localStorage.setItem(PL,JSON.stringify(o))}catch{}pliega()}
+function abreSec(k,v=true){pl[k]=v;pliega()}
 $("v-prog").addEventListener("click",e=>{const b=e.target.closest("[data-pl]");if(!b)return;abreSec(b.dataset.pl,!pl[b.dataset.pl]);if(b.dataset.pl==="peso")pintaProg()});
 // El plan arranca en tu primer pesaje y se queda fijo; solo cambia si cambias tus calorías o tu meta en Nutrición
 function rutaDe(f,w){let o=(REGISTRO_WEB.lee().ajustes||{}).ruta;if(!o||o.f!==f||o.w!==w){o=PLANPESO.parte(f,w);if(!o)return null;if(st.db)st.db.doc("ajustes/ruta").set(o).catch(()=>{})}return PLANPESO.ruta(o)}
@@ -205,9 +205,9 @@ function rutaDe(f,w){let o=(REGISTRO_WEB.lee().ajustes||{}).ruta;if(!o||o.f!==f|
 function tablaRuta(Q,P,A,C7){const h=hoy(),l0=lunes(P[0][0]),lh=lunes(h),M=new Map(A.map(x=>[x[0],x]));let L=[];for(let l=l0;l<=add(lh,28);l=add(l,7))L.push(l);L=L.slice(-7);
  const plan=l=>{const V=P.filter(x=>lunes(x[0])===l);return V.length?V.reduce((a,[f])=>a+Q.en(f),0)/V.length:Q.en(add(l,3))},d=r1(r1(C7.real)-r1(C7.plan)),listo=(mk(h)-mk(P[0][0]))/864e5>=7&&C7.n>=2,baja=Q.sem<0,x=Math.abs(d)<.5?"Vas según tu plan.":`Vas ${n1(Math.abs(d))} kg ${d>0?"arriba":"abajo"} de tu plan.`;
  return`<p class="aviso">${listo?x:`Tu plan empieza en ${n1(P[0][1].peso)} kg y ${baja?"baja":"sube"} unos ${n1(Math.abs(Q.sem))} kg por semana. En una semana te digo si vas al día.`}${Q.meta&&Q.fin?` Con él llegarías a ${n1(Q.meta)} kg hacia ${ML[mk(Q.fin).getMonth()]} de ${mk(Q.fin).getFullYear()}.`:""}</p><table class="ruta"><thead><tr><th>Semana del</th><th>Plan</th><th>Real</th><th>Diferencia</th></tr></thead><tbody>${L.map(l=>{const m=M.get(l);return`<tr${l===lh?' class="hoy"':""}><td>${mk(l).getDate()} ${MS[mk(l).getMonth()]}${l===lh?" (esta)":""}</td><td>${plan(l).toFixed(1)} kg</td><td>${m?`${r1(m[1]).toFixed(1)} kg`:"–"}</td><td>${m?(x=>(x>0?"+":x<0?"−":"")+Math.abs(x).toFixed(1))(r1(r1(m[1])-Number(plan(l).toFixed(1)))):"–"}</td></tr>`}).join("")}</tbody></table><small>Es una estimación: tu gasto real puede ser distinto. Los primeros días cambia sobre todo el agua.</small>`}
-// Próximas cargas: un grupo por día de tu rutina. Se abre el que sigue; los demás, al tocarlos
+// Próximas cargas: un grupo por día de tu rutina. Cada uno se abre al tocarlo
 const abG={};function pintaCargas(S,h){const dh=guardada(h)||diaDe(h),G=RUT.map(r=>{const u=S.filter(s=>s.d===r.d&&s.fecha>=h&&s.ej.length).map(s=>s.fecha).sort().at(-1);const c=diaDe(h);return{r,f:r.d===dh&&!u?h:proxima(r.d,u||c===r.d&&dh!==c?add(u||h,1):h)}}),s=G.reduce((a,b)=>b.f<a.f?b:a),cu=f=>f===h?"Hoy":f===add(h,1)?"Mañana":corta(f);$("p-cargas").textContent=cu(s.f)+": "+s.r.n;
- $("cargas").innerHTML=G.map(({r,f})=>`<details class="gd" data-g="${r.d}" ${(abG[r.d]??r.d===s.r.d)?"open":""}><summary><b>${r.dia} · ${r.n}</b><span>${cu(f)}</span></summary>${r.ej.map(e=>{const u=ultima(S,e),q=plan(e,f,S);return`<div class="cg"><b>${esc(e.s)}</b><span>${q.n} × ${q.r} · ${carga(q.w)}</span><small>${esc(q.por)}${u?". Último, "+corta(u.fecha)+": "+series(u):""}</small></div>`}).join("")}</details>`).join("")}
+ $("cargas").innerHTML=G.map(({r,f})=>`<details class="gd" data-g="${r.d}" ${abG[r.d]?"open":""}><summary><b>${r.dia} · ${r.n}</b><span>${cu(f)}</span></summary>${r.ej.map(e=>{const u=ultima(S,e),q=plan(e,f,S);return`<div class="cg"><b>${esc(e.s)}</b><span>${q.n} × ${q.r} · ${carga(q.w)}</span><small>${esc(q.por)}${u?". Último, "+corta(u.fecha)+": "+series(u):""}</small></div>`}).join("")}</details>`).join("")}
 $("cargas").addEventListener("click",e=>{const x=e.target.closest("summary");if(x)abG[x.parentNode.dataset.g]=!x.parentNode.open});
 function pintaProg(){pliega();pintaSemana();const P=Object.entries(st.D).filter(([f,d])=>d.peso&&(!WEB||f>=ENLACE.inicio)).sort((a,b)=>a[0]<b[0]?-1:1),W=new Map();for(const[f,d]of P){const l=lunes(f);(W.get(l)||W.set(l,[]).get(l)).push(d.peso)}
  const A=[...W].map(([l,v])=>[l,v.reduce((a,b)=>a+b)/v.length,v.length]),ult=A.at(-1),pre=A.at(-2),h=hoy(),d7=Object.entries(st.D).filter(([f])=>f>add(h,-7)&&f<=h&&(!WEB||f>=ENLACE.inicio)).map(x=>x[1]),prom=g=>{const v=d7.map(g).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b)/v.length):null};
@@ -238,11 +238,12 @@ function pintaProg(){pliega();pintaSemana();const P=Object.entries(st.D).filter(
 function pinta(){suelta();const act=document.activeElement,sel=act&&act.dataset&&Object.entries(act.dataset).map(([k,v])=>`[data-${k}="${v}"]`).join("");cab();for(const t of["hoy","prog"])$("v-"+t).hidden=st.tab!==t;$("vista").textContent=st.tab==="prog"?"Registro":"Progreso";$("cal").hidden=st.tab==="prog";
  if(st.tab==="hoy"){pintaMetas();pintaDia();pintaSes()}else if(st.tab==="prog")pintaProg()
  if(sel&&!act.isConnected){const n=document.querySelector(sel);n&&n.focus({preventScroll:true})}}
-const cierra=()=>{const d=st.D[st.fecha]||{};st.ver={a:["peso","pasos","sueno"].some(c=>d[c]==null),b:MAC.some(c=>d[c]==null),c:!completa(),d:false}};
+// Al entrar a Registro o a Progreso todo aparece contraído. Se abre solo lo que tocas
+const cierra=()=>{st.ver={a:false,b:false,c:false,d:false};for(const k in pl)delete pl[k];for(const k in abG)delete abG[k]};
 const completa=()=>{const d=dia(),s=d&&deSes();return!!s&&RUT[d-1].ej.every(e=>deEj(s,e))};
-const ve=(f,d=0)=>{suelta();st.fecha=f;st.dsel=d;st.ed=null;cierra();pinta()};
+const ve=(f,d=0)=>{suelta();st.fecha=f;st.dsel=d;st.ed=null;pinta()};
 function suelta(){if(td){clearTimeout(td);td=0;gDia()}if(ts){clearTimeout(ts);ts=0;juntaEj(true)}}
-$("vista").onclick=()=>{suelta();st.tab=st.tab==="prog"?"hoy":"prog";pinta();scrollTo(0,0)};
+$("vista").onclick=()=>{suelta();st.tab=st.tab==="prog"?"hoy":"prog";cierra();pinta();scrollTo(0,0)};
 const abrePega=v=>{$("pega").hidden=!v;$("pegar").setAttribute("aria-expanded",v)};
 $("prev").onclick=()=>ve(add(st.fecha,-7));$("next").onclick=()=>ve(add(st.fecha,7));$("fecha").onchange=e=>e.target.value&&ve(e.target.value);
 for(const q of["a","b","c","d"])$("h-"+q).onclick=()=>{suelta();st.ver[q]=$("s-"+q).hidden;pintaDia()};
@@ -286,13 +287,13 @@ $("desde").value="2026-12-01";
 $("prev-s").onclick=e=>{if(e.target.id==="g")importa();if(e.target.id==="g-env"){importa();envia()}};
 $("enviar").onclick=()=>{suelta();envia()};
 $("lista").onclick=e=>{const b=e.target.closest("button");if(!b)return;const id=b.dataset.abre||b.dataset.borra,[f,d]=id.split("_");
- if(b.dataset.abre){st.tab="hoy";return ve(f,+d)}
+ if(b.dataset.abre){st.tab="hoy";cierra();st.ver.c=true;return ve(f,+d)}
  if(st.arm===id){st.arm="";guarda("sesiones/"+id,{...st.S[id],ej:[],borrada:true,sync:false});pintaProg()}else{st.arm=id;pintaProg();setTimeout(()=>{if(st.arm===id){st.arm="";if(st.tab==="prog")pintaProg()}},5000)}};
 // Una liga de conexión abre directo su sección
 const vaSin=()=>{suelta();st.tab="prog";abreSec("sincro");pinta();$("sincro").closest("section").scrollIntoView({block:"start"})};addEventListener("hashchange",()=>{if(window.CONECTA&&CONECTA.mira())vaSin()});setTimeout(()=>{if(window.CONECTA&&CONECTA.va)vaSin()},400);addEventListener("conectado",()=>{RESPALDO.pinta();pinta();if(st.tab==="hoy")aviso("Listo. Este aparato ya se sincroniza.",5000)});addEventListener("ver-sincro",vaSin);
 addEventListener("respaldo",()=>aviso("Respaldo guardado.",4000));addEventListener("storage",e=>{if(e.key==="jesus-metas")metasWeb();if(e.key==="nutricion-jesus"&&st.tab==="prog"&&!tecleando())pintaProg()});
 const ro=new ResizeObserver(()=>{if(st.tab==="prog")pintaProg()});ro.observe(document.body);
-addEventListener("pagehide",suelta);
+addEventListener("pagehide",suelta);addEventListener("pageshow",e=>{if(e.persisted&&!tecleando()){cierra();pinta()}});
 // Al salir de un campo, la barra de abajo reaparece. Por un momento no recibe toques, para no tapar el botón que estás tocando
 document.addEventListener("focusout",()=>{const p=$("pie");p.style.pointerEvents="none";clearTimeout(st.tpie);st.tpie=setTimeout(()=>{p.style.pointerEvents=""},450)});
 addEventListener("visibilitychange",()=>{if(document.hidden)return;leeMetas();if(pend().flat().length)programa(2000)});
