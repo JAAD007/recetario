@@ -87,29 +87,26 @@ label{display:block;font-weight:500}small,.mut{color:var(--mut);font-size:15px}
 <h3 style="margin-top:14px">4. Abre el registro</h3><p>Agrega la acción <b>Abrir URL</b> con ese texto. Guarda el atajo y agrégalo a tu pantalla de inicio.</p>
 <p class="mut" style="margin-top:10px">Úsalo al final del día. Si lo repites, los datos se actualizan. En MacroFactor debe estar activo el envío de nutrición a Salud.</p></div></div>
 <style>
-.mt{padding-block:12px 14px}.mt h2{font-size:22px}.mtc{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
-.mtc button{border:0;background:none;padding:8px 0;min-height:44px;color:var(--link);text-decoration:underline;text-underline-offset:3px;font-size:16px}
-.mt dl{display:grid;grid-template-columns:1.1fr 1fr .9fr 1fr 1.15fr;margin:0;background:var(--soft);border-radius:8px;padding:10px 4px;text-align:center}
-.mt dl div{display:flex;flex-direction:column;min-width:0}.mt dl div+div{border-inline-start:1px solid var(--line)}
-.mt dt{font-size:13px;color:var(--mut);line-height:1.25}.mt dd{margin:2px 0 0;font:700 23px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;white-space:nowrap}
-.mt dd small{font:500 13px/1 Barlow,sans-serif;margin-inline-start:2px}#mt-p .aviso{margin-top:12px}@media(max-width:350px){.mt dt{font-size:12px}.mt dd{font-size:20px}.mt dd small{display:none}}
+.bt{display:grid;grid-template-columns:minmax(0,1.15fr) repeat(4,minmax(0,1fr));max-width:640px;box-sizing:border-box;margin:0 auto;padding:0 16px 12px;text-align:center;align-items:stretch;row-gap:3px}
+.bt i{font:500 13px/1.2 Barlow,sans-serif}.bt b{display:flex;align-items:center;font:600 15px/1.2 Barlow,sans-serif;text-align:start}.bt u{text-decoration:none;font:700 23px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}
+.bt .mm{padding-top:4px;border-top:1px solid #14161a55}.liga2{border:0;background:none;padding:8px 0;min-height:44px;color:var(--link);text-decoration:underline;text-underline-offset:3px;font-size:16px;text-align:start}
+#m-de{margin-top:12px}@media(max-width:350px){.bt u{font-size:20px}.bt b{font-size:13px}.bt i{font-size:12px}}
 </style>
-<section class="mt in" id="metas" aria-labelledby="mt-t"><div class="mtc"><h2 id="mt-t">Mis metas al día</h2><button id="mt-e" aria-expanded="false" aria-controls="mt-p">Cambiar</button></div>
-<dl><div><dt>kcal</dt><dd><output id="m-kcal"></output></dd></div><div><dt>Carbos</dt><dd><output id="m-c"></output></dd></div><div><dt>Grasa</dt><dd><output id="m-g"></output></dd></div><div><dt>Proteína</dt><dd><output id="m-p"></output></dd></div><div><dt>Pasos</dt><dd><output id="m-pv"></output></dd></div></dl>
-<div id="mt-p" hidden><label class="fila">Meta de pasos<input id="m-pasos" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="–"><small>pasos</small></label><p class="aviso" id="m-de"></p></div></section>
 <section class="s azul"><header><button id="h-a" aria-expanded="true" aria-controls="s-a"><div class="in"><h2>Cuerpo</h2><span id="e-a"></span></div></button></header><div class="in" id="s-a">
 <label class="fila">Peso<input id="d-peso" inputmode="decimal" autocomplete="off" enterkeyhint="next"><small>kg</small></label>
 <label class="fila">Pasos<input id="d-pasos" inputmode="numeric" autocomplete="off" enterkeyhint="next"><small id="u-pasos"></small></label>
 <label class="fila">Sueño<input id="d-sueno" inputmode="decimal" autocomplete="off" enterkeyhint="next"><small id="u-sueno"></small></label>
 <p class="mut" id="q-pasos" hidden></p>
+<button class="liga2" id="mt-e" aria-expanded="false" aria-controls="mt-p"></button><label class="fila" id="mt-p" hidden>Meta de pasos<input id="m-pasos" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="–"><small>al día</small></label>
 </div></section>
-<section class="s ama"><header><button id="h-b" aria-expanded="true" aria-controls="s-b"><div class="in"><h2>Comida</h2><span id="e-b"></span></div></button></header><div class="in" id="s-b">
+<section class="s ama"><header><button id="h-b" aria-expanded="true" aria-controls="s-b"><div class="in"><h2>Comida</h2><span id="e-b"></span></div><span class="oculto" id="bt-t"></span><div class="bt" id="bt" aria-hidden="true"></div></button></header><div class="in" id="s-b">
 <div class="fila mac cabm" aria-hidden="true"><span></span><span id="q-h">Hoy</span><span>Promedio diario</span><span id="q-t">Restantes al día</span></div>
 <label class="fila mac"><span>Carbos<small id="u-c"></small></span><input id="d-c" inputmode="decimal" autocomplete="off" enterkeyhint="next"><output class="qs pr" id="a-c"></output><output class="qs" id="q-c"></output><i class="sb" id="b-c" aria-hidden="true"></i></label>
 <label class="fila mac"><span>Grasa<small id="u-g"></small></span><input id="d-g" inputmode="decimal" autocomplete="off" enterkeyhint="next"><output class="qs pr" id="a-g"></output><output class="qs" id="q-g"></output><i class="sb" id="b-g" aria-hidden="true"></i></label>
 <label class="fila mac"><span>Proteína<small id="u-p"></small></span><input id="d-p" inputmode="decimal" autocomplete="off" enterkeyhint="done"><output class="qs pr" id="a-p"></output><output class="qs" id="q-p"></output><i class="sb" id="b-p" aria-hidden="true"></i></label>
 <div class="fila mac total"><span>Calorías<small id="u-kcal"></small></span><output id="kcal"></output><output class="qs pr" id="a-kcal"></output><output class="qs" id="q-kcal"></output><i class="sb" id="b-kcal" aria-hidden="true"></i></div>
 <p class="mut" id="q-n"></p>
+<p class="mut" id="m-de"></p>
 <button class="ancho" id="copia" hidden></button>
 </div></section>
 <style>
@@ -184,5 +181,5 @@ body{padding-bottom:84px}
 @media(max-width:700px){body:has(input:not([type=checkbox],[type=file],[type=date]):focus,textarea:focus) .send{display:none}}
 </style>
 <div class="send" id="pie"><div class="in"><span id="estado" role="status">Abriendo tus datos…</span><button id="respalda" hidden>Respaldar</button><button id="enviar" hidden>Enviar al documento</button></div></div>
-<script src="web.js?v=5e877991bb"></script><script src="enlace.js?v=5e877991bb"></script><script src="nube.js?v=5e877991bb"></script><script src="logic.js?v=5e877991bb"></script><script src="plan.js?v=5e877991bb"></script><script src="respaldo.js?v=5e877991bb"></script><script src="app.js?v=5e877991bb"></script><script src="conecta.js?v=5e877991bb"></script>
+<script src="web.js?v=f1e38d9d11"></script><script src="enlace.js?v=f1e38d9d11"></script><script src="nube.js?v=f1e38d9d11"></script><script src="logic.js?v=f1e38d9d11"></script><script src="plan.js?v=f1e38d9d11"></script><script src="respaldo.js?v=f1e38d9d11"></script><script src="app.js?v=f1e38d9d11"></script><script src="conecta.js?v=f1e38d9d11"></script>
 </body></html>

@@ -66,7 +66,10 @@ function pintaDia(){const d=st.D[st.fecha]||{},m=metas(st.fecha),k=kcalDe(d);
  const f=[d.peso==null&&"peso",d.pasos==null&&"pasos",d.sueno==null&&"sueño"].filter(Boolean),n=MAC.filter(c=>d[c]!=null).length;
  const la=!f.length,lb=n===3,va=st.ver.a??!la,vb=st.ver.b??!lb;
  const tp=pintaPasos();$("e-a").innerHTML=(la?(va?"✓ Listo":"✓ "+n1(d.peso)+" kg · "+n1(d.pasos)+" · "+n1(d.sueno)+" h"):f.length===3?"Falta":f.length===2?"Faltan 2":"Falta "+f[0])+(tp&&!va?`<small>${tp}</small>`:"");
- {const Q=quedan(),e=lb?"✓ ":st.fecha>hoy()?"":n?n+" de 3 · ":"Falta · ";$("e-b").innerHTML=Q.kcal.prom==null?(n?n+" de 3":"Falta"):e+promTxt(...["kcal","c","g","p"].map(c=>Q[c].prom))}
+ {// El encabezado de Comida compara tu promedio de la semana con tu meta
+  const Q=quedan(),B=[["kcal","kcal"],["c","Carbos"],["g","Grasa"],["p","Proteína"]],u=c=>c==="kcal"?"":" g",z=(x,c)=>x?n1(x)+u(c):"–",fila=(t,g,k)=>`<b class="${k}">${t}</b>`+B.map(([c])=>`<u class="${k}">${g(c)}</u>`).join("");
+  $("e-b").textContent=lb?"✓ Listo":st.fecha>hoy()?"":n?n+" de 3":"Falta";$("bt").innerHTML="<i></i>"+B.map(x=>`<i>${x[1]}</i>`).join("")+fila("Promedio",c=>Q[c].prom==null?"–":n1(Q[c].prom)+u(c),"")+fila("Meta",c=>z(m[c],c),"mm");
+  $("bt-t").textContent=". Promedio de la semana: "+(Q.kcal.prom==null?"sin datos":B.map(([c,t])=>`${t} ${Q[c].prom??"sin datos"}`).join(", "))+". Meta: "+(m.kcal?B.map(([c,t])=>`${t} ${m[c]}`).join(", "):"sin definir")+"."}
  for(const[q,v]of[["a",va],["b",vb],["c",st.ver.c??true],["d",!!st.ver.d]]){$("s-"+q).hidden=!v;$("h-"+q).setAttribute("aria-expanded",v)}
  pintaCardio();const y=add(st.fecha,-1),a=st.D[y];$("copia").hidden=!(a&&MAC.some(c=>a[c]!=null)&&n===0);$("copia").textContent="Copiar la comida del "+corta(y);
  $("puente").hidden=Object.values(st.D).some(d=>d.auto&&d.auto.de&&d.auto.via!=="pega")}
@@ -230,10 +233,10 @@ $("pegar").onclick=()=>{const v=$("pega").hidden;abrePega(v);if(v)$("txt").focus
 $("cual").onchange=e=>{suelta();st.dsel=+e.target.value;st.ed=null;pinta()};
 $("copia").onclick=()=>{suelta();const a=st.D[add(st.fecha,-1)],v={...st.D[st.fecha],sync:false};for(const c of[...MAC,"kcal"])if(a[c]!=null)v[c]=a[c];guarda("dias/"+st.fecha,v);pintaDia()};
 const PLAN="https://docs.google.com/spreadsheets/d/"+SHEET+"/edit#gid=9004";
-const pintaMetas=()=>{for(const k of MAC)$("m-"+k).innerHTML=st.M[k]?st.M[k]+"<small>g</small>":"–";$("m-pv").textContent=st.M.pasos?n1(st.M.pasos):"–";$("m-kcal").textContent=metas().kcal?n1(metas().kcal):"–";if(document.activeElement!==$("m-pasos"))$("m-pasos").value=st.M.pasos||"";
- $("m-de").innerHTML=WEB?'Las calorías y los macros se cambian en tu <a href="../nutricion/">app de nutrición</a>.':(st.mm===false?"No pude leer tu documento; estas son las últimas metas guardadas. ":"")+`Los macros se cambian en la <a href="${PLAN}" target="_blank" rel="noopener">hoja Plan</a>.`};
+const pintaMetas=()=>{if($("mt-p").hidden)$("mt-e").textContent=st.M.pasos?"Cambiar mi meta de pasos":"Poner una meta de pasos";if(document.activeElement!==$("m-pasos"))$("m-pasos").value=st.M.pasos||"";
+ $("m-de").innerHTML=WEB?'Tus metas de comida se cambian en tu <a href="../nutricion/">app de nutrición</a>.':(st.mm===false?"No pude leer tu documento; estas son las últimas metas guardadas. ":"")+`Los macros se cambian en la <a href="${PLAN}" target="_blank" rel="noopener">hoja Plan</a>.`};
 const gMeta=fin=>{const q=$("m-pasos"),t=q.value,x=leeCampo("meta",t);if(Number.isNaN(x)){if(fin){q.value=st.M.pasos||"";malo("tu meta de pasos","meta",t)}return}if((x||0)!==(st.M.pasos||0)){guarda("ajustes/metas",{...st.M,pasos:x||0});pintaMetas();pintaDia();pintaSemana()}if(fin)q.value=st.M.pasos||""};let tq;
-$("mt-e").onclick=()=>{const v=$("mt-p").hidden;$("mt-p").hidden=!v;$("mt-e").setAttribute("aria-expanded",v);$("mt-e").textContent=v?"Listo":"Cambiar"};
+$("mt-e").onclick=()=>{const v=$("mt-p").hidden;$("mt-p").hidden=!v;$("mt-e").setAttribute("aria-expanded",v);if(v)$("mt-e").textContent="Listo";else pintaMetas()};
 $("m-pasos").oninput=()=>{clearTimeout(tq);tq=setTimeout(gMeta,700)};$("m-pasos").onchange=()=>{clearTimeout(tq);gMeta(true)};$("m-pasos").onkeydown=e=>{if(e.key==="Enter")e.target.blur()};
 function metasWeb(){const m=REGISTRO_WEB.metas();if(!m||!st.listo||["p","g","c"].every(k=>m[k]===st.M[k]))return;guarda("ajustes/metas",{...st.M,...m});if(!tecleando())pinta()}
 // Las metas viven en la hoja Plan del constructor; aquí solo queda copia para cuando no hay conexión.
