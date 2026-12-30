@@ -27,7 +27,7 @@ const DES={
  c(o){const m={},P=PRE.c;if(o.v!==1||!Array.isArray(o.qty)||!Array.isArray(o.ovens))return m;for(const k of AJR)if(!vacio(o[k]))m[P+"a/"+k]=[o[k]];for(let i=0;i<o.qty.length;i++)if(i!==1&&i!==12&&o.qty[i]>0)m[P+"q/"+i]=o.qty[i];for(let i=0;i<o.ovens.length;i++)if(i!==1&&!vacio(o.ovens[i]))m[P+"h/"+i]=[o.ovens[i]];pizzas(o).forEach((z,i)=>{if(z.qty>0)m[P+"pz/"+i]=z});(o.cakeQty||[]).forEach((z,i)=>{if(z>0)m[P+"cq/"+i]=z});
   for(const x of Array.isArray(o.service)?o.service:[])if(Array.isArray(x)&&/^\w+$/.test(x[0]))m[P+"s/"+(typeof x[0]==="number"?"n":"t")+x[0]]=[x[1]];if((o.checks||[]).length)m[P+"i"]=[...o.checks].sort();
   for(const x of Array.isArray(o.books)?o.books:[]){const b=ob(x[1]);if(TOC.test(x[0]))m[P+"m/"+x[0]]={marks:[...(b.marks||[])].sort(),skips:[...(b.skips||[])].sort((a,b)=>a-b),at:b.at||0,sig:b.sig||"",ini:b.ini||0,fin:b.fin||{}}}
-  for(const t of Array.isArray(o.timers)?o.timers:[])if(t&&TOC.test(t.k))m[P+"t/"+t.k+"/"+t.i+"-"+t.j]=t;if(o.active&&o.active.id)m[P+"en"]={id:o.active.id,total:o.active.total};return m},
+  for(const t of Array.isArray(o.timers)?o.timers:[])if(t&&TOC.test(t.k))m[P+"t/"+t.k+"/"+t.i+"-"+t.j]=t;if(o.active&&o.active.id)m[P+"en"]={id:o.active.id,total:o.active.total,...(o.active.t?{t:o.active.t}:{})};if(o.w)Object.assign(m,{[P+"w"]:[o.w],[P+"v"]:[o.wv||0]});return m},
  b(o){const m={};for(const[i,v]of Object.entries(ob(o.L)))if(/^[\w-]{4,40}$/.test(i)&&v)m[PRE.b+i]=v;return m}};
 const cadL=L=>(Array.isArray(L)?L:[]).filter(x=>x&&num(x.m)>0).slice(0,12).map(x=>({t:String(x.t||"Otro").slice(0,40),m:Math.round(+x.m)}));
 // Escribe en cada app solo los datos que llegaron. v en null significa que se borró
@@ -54,7 +54,9 @@ const REC={
     else{o.cakeQty=[0,1].map(k=>(o.cakeQty||[])[k]??1);o.cakeQty[i]=v;if(i===(o.panque===false?0:1))o.qty[12]=v}}
    else if(x=/^a\/(\w+)$/.exec(q)){if(AJR.includes(x[1])&&Array.isArray(v))o[x[1]]=v[0]}else if(x=/^s\/([nt])(\w+)$/.exec(q)){const k=x[1]==="n"?+x[2]:x[2];if(Array.isArray(v))S.set(k,v[0])}else if(q==="i")o.checks=Array.isArray(v)?v:[];
    else if(q.startsWith("m/")){const k=q.slice(2);if(v===0)B.delete(k);else{const l=ob(B.get(k));B.set(k,{page:l.page||0,...(l.cur===undefined?{}:{cur:l.cur}),...v})}}else if(q.startsWith("t/")){if(v===0)T.delete(q.slice(2));else T.set(q.slice(2),v)}
-   else if(q==="en")o.active=v===0?null:o.active&&o.active.id===v.id?{...o.active,total:v.total}:{id:v.id,step:-1,total:v.total}}
+   else if(q==="en")o.active=v===0?null:{...(o.active&&o.active.id===v.id?o.active:{id:v.id,step:-1}),total:v.total,t:v.t||0}
+   // El plan que lee el widget del iPhone
+   else if(q==="w"){if(Array.isArray(v))o.w=v[0]}else if(q==="v"){if(Array.isArray(v))o.wv=v[0]||null}}
   o.service=[...S];o.books=[...B];o.timers=[...T.values()];return o},
  b(o,C){o=ob(o);const L=o.L=ob(o.L);for(const[p,v]of C){const i=p.slice(PRE.b.length);if(vacio(v))continue;if(v===0)delete L[i];else L[i]=v}return o}};
 const de=a=>{const o=lee(KS[a]);return o&&typeof o==="object"?DES[a](o):null};
