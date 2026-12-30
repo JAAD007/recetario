@@ -55,7 +55,9 @@ const det=(k,t,h)=>`<details data-d="${k}" ${st.ab[k]?"open":""}><summary>${t}</
 /* ---------- tarjetas: lo principal abierto y lo demás a un toque ---------- */
 // Todas entran contraídas. Solo se abre sola la que buscabas: la sugerencia, o tus datos cuando faltan
 const abierta=k=>st.sec[k]??k==="sug";
-const bd=(k,t,h)=>`<section class="s"><h2 class="bh"><button class="pleg" data-a="sec" data-k="${k}" aria-expanded="${abierta(k)}" aria-controls="s-${k}"><span class="t">${t}</span><span class="v re" data-l="h.${k}"></span></button></h2><div class="cu" id="s-${k}" ${abierta(k)?"":"hidden"}>${h}</div></section>`;
+// Color e ícono de cada sección. El mismo tema lleva el mismo color en toda la app
+const GEMA={sem7:"esm comida",meta:"oro meta",lle:"tur llego",sug:"oro foco",camino:"ama bascula",cop:"zaf copia",pas:"tur pasar",carg:"esm archivo",cero:"roj basura",sobre:"zaf persona",grasa:"ama porciento",prog:"cob regla",dia:"tur sol",ejer:"esm pesa",gasto:"tur pulso",obj:"zaf brujula",mkcal:"oro meta",llega:"ama bandera",real:"cob flama",calc:"gra calculo",mac:"esm dona",cmac:"oro ajuste",rep:"zaf reloj",evi:"esm matraz",con:"oro foco",sol:"zaf escudo",cuid:"roj alerta",fue:"gra libro"};
+const bd=(k,t,h)=>`<section class="s" data-g="${(GEMA[k]||"gra lista").split(" ")[0]}"><h2 class="bh"><button class="pleg" data-i="${(GEMA[k]||"gra lista").split(" ")[1]}" data-a="sec" data-k="${k}" aria-expanded="${abierta(k)}" aria-controls="s-${k}"><span class="t">${t}</span><span class="v re" data-l="h.${k}"></span></button></h2><div class="cu" id="s-${k}" ${abierta(k)?"":"hidden"}>${h}</div></section>`;
 const entra=()=>{st.sec=falta(S.d).length?{sobre:true}:{}};
 const nota=(t,x)=>`<b>${t}</b>${x?` · ${x}`:""}`,mas3=q=>`C&nbsp;${q.c} · G&nbsp;${q.g} · P&nbsp;${q.p}&nbsp;g`;
 const junto=()=>{const r=calcula(S),q=macros(r,S.x),t=tendencia(S,hoy()),C=consolida(S,r,q,hoy());return{r,q,t,C}};
