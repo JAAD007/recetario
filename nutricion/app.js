@@ -280,7 +280,7 @@ async function copiar(x,ok){try{await navigator.clipboard.writeText(x);$("dlg").
 
 /* ---------- acciones ---------- */
 const A={
- ir:b=>va(b.v),todo(){const K=secs(),v=!K.every(abierta);for(const k of K)st.sec[k]=v;pinta()},volver(b,ev){if(!st.movi&&document.referrer.startsWith(location.origin)&&history.length>1){ev.preventDefault();history.back()}},sec(b){const k=b.k,v=!abierta(k),e=$("s-"+k);st.sec[k]=v;e.hidden=!v;e.previousElementSibling.firstElementChild.setAttribute("aria-expanded",v);ponTodo()},cierra(){$("dlg").close()},pesos,diario:()=>diario(true),
+ ir:b=>va(b.v),todo(){const K=secs(),v=!K.every(abierta);for(const k of K)st.sec[k]=v;pinta()},volver(b,ev){if(!st.movi&&(st.vino||document.referrer.startsWith(location.origin))&&history.length>1){ev.preventDefault();history.back()}},sec(b){const k=b.k,v=!abierta(k),e=$("s-"+k);st.sec[k]=v;e.hidden=!v;e.previousElementSibling.firstElementChild.setAttribute("aria-expanded",v);ponTodo()},cierra(){$("dlg").close()},pesos,diario:()=>diario(true),
  pesa(){const m=pesaje(hoy(),nn($("i-hoy").value),"e-hoy");if(m)listo(m,"Peso guardado.")},otro(){const f=$("n-f").value;if(!/^\d{4}-\d\d-\d\d$/.test(f)||f>hoy()){$("e-n").textContent="Elige una fecha de hoy o antes.";return}if(f<(pesajes.desde||"")){$("e-n").textContent=`Tu registro de peso empieza el ${fecha(pesajes.desde)}.`;return}const m=pesaje(f,nn($("n-p").value),"e-n");if(m){$("dlg").close();listo(m,"Pesaje agregado.")}},
  siesta:b=>{const m=pesaje(b.f,+b.p,"e-hoy",true);if($("dlg").open)$("dlg").close();if(m)listo(m,"Peso guardado.")},
  quita:b=>{const a=copia(S);anota("peso",b.f,null);sigue();guarda();pesos();vivo();avisa("Pesaje borrado",()=>{S=a;cam();if($("dlg").open)pesos()})},
@@ -319,12 +319,13 @@ document.addEventListener("toggle",ev=>{const k=ev.target.dataset&&ev.target.dat
 for(const e of["pointermove","pointerdown"])document.addEventListener(e,marca);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(st.dia!==hoy())repinta();sube();if(S.gs&&Date.now()-(st.tl||0)>6e5){st.tl=Date.now();diario()}});
 document.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.id==="i-hoy")A.pesa()});
-// Al cerrar el teclado, Safari puede dejar la página corrida
-document.addEventListener("focusout",()=>setTimeout(()=>scrollTo(0,0),80));
 
 /* ---------- inicio ---------- */
 try{const l=JSON.parse(localStorage.getItem(LOCAL)||"{}"),o=l.S&&limpia(l.S);if(o){S=o;st.pend=l.pend||0}}catch{}
-st.v=porDir();entra();if(location.hash==="#gasto"){st.sec.real=true;setTimeout(()=>{const e=$("s-real");if(e)e.closest("section").scrollIntoView({block:"start"})},60)}addEventListener("pageshow",e=>{if(e.persisted)pinta()});
+st.v=porDir();entra();const aGasto=()=>{st.sec.real=true;setTimeout(()=>{const e=$("s-real");if(e)e.closest("section").scrollIntoView({block:"start"})},60)};if(location.hash==="#gasto")aGasto();
+// Llegar aquí desde otra sección es como entrar de nuevo
+window.ABRE=h=>{history.replaceState(null,"",location.pathname+h);st.movi=false;st.vino=true;st.v=porDir();entra();if(h==="#gasto")aGasto();deRegistro();pinta(1);sube()};
+addEventListener("pageshow",e=>{if(e.persisted)pinta()});
 const hot=window.claude&&window.claude.hot;hot&&hot.snapshot&&hot.snapshot(()=>({v:st.v}));pinta();
 if(WEB){deRegistro();addEventListener("storage",e=>{if(e.key===LOCAL)relee()});ENLACE.oye(deRegistro)}
 if(hot&&hot.ready)hot.ready(s=>{if(s&&SEC[s.v])st.v=s.v;pinta()});

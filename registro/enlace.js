@@ -45,4 +45,13 @@ const cambiaSes=fn=>{let o={};try{o=JSON.parse(localStorage.getItem(K)||"{}")||{
 // Escribe datos de un día desde otra sección
 const ponDia=(f,v)=>{try{const o=JSON.parse(localStorage.getItem(K)||"{}")||{};o.dias=o.dias||{};o.sesiones=o.sesiones||{};o.ajustes=o.ajustes||{};o.dias[f]={...o.dias[f],...v,sync:true};localStorage.setItem(K,JSON.stringify(o));return true}catch{return false}};
 const cargas=()=>{try{return(JSON.parse(localStorage.getItem(K)).ajustes||{}).cargas||{}}catch{return{}}};
-return{ses,ponDia,nom,mismo,conocido,rutina,nomDia,nomSes,cambiaSes,cargas,norm,historia,objetivo,K,EL,elegida,elige,inicio,metaPasos,ponMetaPasos,cardio,dias,entrenos,ultima,reciente,conectado,get icono(){return navigator.standalone===true&&!conectado()},oye}})();
+// Récord: tu mejor serie de un ejercicio cuando supera a todas tus sesiones anteriores. Se comparan series con el mismo tipo de carga.
+// No cuentan las máquinas asistidas, donde más peso es más ayuda, ni un salto mayor a 60%, que casi siempre es un dato mal escrito
+const e1=z=>z.w?z.w*(1+Math.min(z.r,20)/30):z.r;
+function records(s,todas){const R=[];if(!s||!s.ej)return R;const A=todas.filter(o=>o.fecha<s.fecha&&o.ej.length);for(const x of s.ej){if(/assist|asistid/i.test(x.s+" "+nom(x)))continue;const w=x.sets.some(z=>z.w>0),L=x.sets.filter(z=>z.r>0&&(z.w>0)===w);if(!L.length)continue;
+  const mejor=L=>L.reduce((a,z)=>!a||e1(z)>e1(a)?z:a,null),z=mejor(L),a=mejor(A.flatMap(o=>o.ej.filter(y=>mismo(y,x)).flatMap(y=>y.sets.filter(z=>z.r>0&&(z.w>0)===w))));if(!a)continue;const p=e1(z)/e1(a)-1;if(p>.002&&p<=.6)R.push({n:nom(x),z,a,p})}
+ return R.sort((a,b)=>b.p-a.p)}
+// Lo que resume una sesión: series, volumen (peso por repeticiones) y la vez anterior que hiciste ese mismo día de tu rutina
+const volumenS=s=>Math.round(s.ej.reduce((a,x)=>a+sets(x).reduce((b,z)=>b+z.w*z.r,0),0));
+function cierre(s,todas){const n=norm(nomSes(s)),a=todas.filter(o=>o.fecha<s.fecha&&o.ej.length&&norm(nomSes(o))===n).sort((x,y)=>x.fecha<y.fecha?1:-1)[0];return{se:s.ej.reduce((k,x)=>k+sets(x).length,0),ej:s.ej.length,vol:volumenS(s),R:records(s,todas),a:a?{f:a.fecha,vol:volumenS(a)}:null}}
+return{e1,records,cierre,ses,ponDia,nom,mismo,conocido,rutina,nomDia,nomSes,cambiaSes,cargas,norm,historia,objetivo,K,EL,elegida,elige,inicio,metaPasos,ponMetaPasos,cardio,dias,entrenos,ultima,reciente,conectado,get icono(){return navigator.standalone===true&&!conectado()},oye}})();

@@ -51,7 +51,7 @@ const col=()=>"",cifras=L=>`<div class="dat">${L.map(([t,v,k])=>`<div><small>${t
 const ser=n=>n+(n===1?" serie":" series"),eje=n=>n+(n===1?" ejercicio":" ejercicios");
 const resumen=r=>`${r.dias.length} ${r.dias.length===1?"día":"días"} · ${ser(series(r))}`;
 function pinta(arriba){const V={home:pHome,lista:pLista,crear:pCrear,base:pBase,ver:pVer,entrena:pEntrena};if((st.v==="ver"||st.v==="entrena")&&!rut())st.v="lista";
- const y=$("pan").scrollTop;const[a,b,c]=V[st.v]();$("cab").innerHTML=a;$("c").innerHTML=b;$("pie").innerHTML=c||"";$("pie").closest("footer").hidden=!c;ponTodo();document.body.dataset.v=st.v;window.OCUPADO=st.v==="entrena";$("pan").scrollTop=arriba?0:y;const o=document.querySelector("#c .dias:not(.pega)"),q=o&&o.querySelector(".on");if(q)o.scrollLeft=q.offsetLeft-o.offsetLeft-(o.clientWidth-q.offsetWidth)/2}
+ const y=$("pan").scrollTop;const[a,b,c]=V[st.v]();enciende();$("cab").innerHTML=a;$("c").innerHTML=b;$("pie").innerHTML=c||"";$("pie").closest("footer").hidden=!c;ponTodo();document.body.dataset.v=st.v;window.OCUPADO=st.v==="entrena";$("pan").scrollTop=arriba?0:y;const o=document.querySelector("#c .dias:not(.pega)"),q=o&&o.querySelector(".on");if(q)o.scrollLeft=q.offsetLeft-o.offsetLeft-(o.clientWidth-q.offsetWidth)/2}
 // Cada pantalla deja su huella en el historial: el botón Atrás del teléfono regresa a la anterior
 const huella=()=>({v:st.v,id:st.id,d:st.d,tab:st.tab,de:st.de,prof:st.prof||0}),anima=()=>{const c=$("c");c.classList.remove("entra");void c.offsetWidth;c.classList.add("entra")};
 function va(v,cambia){st.v=v;st.sec={};const m=[huella(),"",location.pathname+DIR[v]];cambia?history.replaceState(...m):history.pushState(...m);pinta(1);anima()}
@@ -224,7 +224,11 @@ ${an?setsT(x,st.T.v[x.id],p):Array.from({length:x.s},(_,k)=>`<button class="set 
 ${fin?`<div class="caja" style="margin-top:20px"><h3>Sesión completa</h3><p>${an?'Ya está en <a href="../registro/">Hoy</a>. No hace falta pegar nada.':WEB?'En Strong comparte tu entrenamiento y cópialo. Después <a href="../registro/#strong">pégalo en Hoy</a>.':`Anota cargas y repeticiones en tu <a href="${REGISTRO}" target="_blank" rel="noopener">Registro</a>.`}</p></div>`:""}
 <h2>Toda la sesión</h2><ul class="lista">${d.e.map((y,k)=>{const n=(st.T.h[y.id]||[]).filter(q=>q<y.s).length;return`<li><button data-a="salta" data-v="${k}" ${k===st.T.x?'aria-current="step"':""}><span class="num">${n>=y.s?"✓":k+1}</span><span class="cu">${k===st.T.x?"<b>":""}${esc(EJ.get(y.id).n)}${k===st.T.x?"</b>":""}</span><span class="der">${n}/${y.s}</span></button></li>`}).join("")}</ul>${WEB?`<button class="liga" data-a="aqui" style="margin-top:14px">${an?"Volver a anotar en Strong":"Anotar aquí en lugar de Strong"}</button>`:""}`;
  return[cab(d.n,`${SEM[d.w]} · ${minutos(d)} min`),b,`<div class="reloj" id="reloj" hidden></div><div class="fila"><button class="f0" data-a="salta" data-v="${st.T.x-1}" ${st.T.x?"":"disabled"} aria-label="Ejercicio anterior">‹</button><button class="pri" data-a="${ult?"termina":"salta"}" data-v="${st.T.x+1}">${ult?"Terminar":"Siguiente ejercicio"}</button></div>`]}
-function reloj(){clearTimeout(tr);const o=$("reloj");if(!o||st.v!=="entrena")return;const z=st.T.z;if(!z){o.hidden=true;return}const s=Math.ceil((z-Date.now())/1000);if(s<-120){st.T.z=0;o.hidden=true;return}
+// Mientras entrenas la pantalla no se apaga. Si dejas el teléfono 20 minutos sin tocarlo, vuelve a lo normal para cuidar la batería
+let luz=null,pideL=false,toque=Date.now(),tl;const quiereL=()=>st.v==="entrena"&&!document.hidden&&!window.DORMIDA&&Date.now()-toque<12e5;
+async function enciende(){clearTimeout(tl);if(!quiereL()){if(luz){const l=luz;luz=null;l.release().catch(()=>{})}return}tl=setTimeout(enciende,60000);if(luz||pideL||!navigator.wakeLock)return;pideL=true;try{const l=await navigator.wakeLock.request("screen");if(!quiereL())return void l.release().catch(()=>{});luz=l;l.addEventListener("release",()=>{if(luz===l)luz=null})}catch{}finally{pideL=false}}
+document.addEventListener("pointerdown",()=>{const v=Date.now()-toque;toque=Date.now();if(st.v==="entrena"&&(!luz||v>6e4))enciende()},true);
+function reloj(){enciende();clearTimeout(tr);const o=$("reloj");if(!o||st.v!=="entrena")return;const z=st.T.z;if(!z){o.hidden=true;return}const s=Math.ceil((z-Date.now())/1000);if(s<-120){st.T.z=0;o.hidden=true;return}
  o.hidden=false;o.className="reloj"+(s<=0?" ya":"");const t=s>0?Math.floor(s/60)+":"+String(s%60).padStart(2,"0"):"Siguiente serie";
  if(!o.firstChild)o.innerHTML='<b></b><button data-a="mas30">+30 s</button><button data-a="noreloj">Quitar</button>';o.firstChild.textContent=t;tr=setTimeout(reloj,500)}
 
@@ -284,7 +288,7 @@ const A={
  mcuerpo:b=>{st.mus=st.mus===b.v?"":b.v;pinta();centra($("mb"));if(st.mus)baja($("pan"),$("mb"))},
  entrenar:b=>{const r=st.R[b.id],i=+b.d,T=st.T,q=T&&st.R[T.id],j=q?q.dias.findIndex(d=>d.w===T.w):-1;
   if(!b.si&&j>=0&&enCurso(T.id,j)&&!(T.id===b.id&&T.w===r.dias[i].w)){const n=Object.values(T.h).flat().length;return abre("Tienes una sesión en curso",`<p><b>${esc(q.dias[j].n)}</b> de ${esc(q.nombre)}, con ${ser(n)} ${n===1?"marcada":"marcadas"} hoy. Si empiezas otra, se pierden esas marcas.</p><button class="pri" data-a="entrenar" data-id="${esc(T.id)}" data-d="${j}" style="width:100%;margin-top:18px">Continuar en ${esc(q.nombre)}</button><button data-a="entrenar" data-si="1" data-id="${esc(b.id)}" data-d="${i}" style="width:100%;margin-top:10px">Empezar ${esc(r.dias[i].n)} de ${esc(r.nombre)}</button>`)}
-  $("dlg").close();callaAviso();st.de=st.v;if(!enCurso(b.id,i))st.T={id:b.id,w:r.dias[i].w,f:hoy(),x:0,h:{},z:0};st.id=b.id;st.d=i;if(WEB&&r.uso)ENLACE.elige(hoy(),r.dias[i].w===hoyW()?null:ENLACE.nomDia(r.dias,i));local();st.prof=(st.prof||0)+1;va("entrena");reloj()},
+  $("dlg").close();callaAviso();st.de=st.v;if(!enCurso(b.id,i))st.T={id:b.id,w:r.dias[i].w,f:hoy(),x:0,h:{},z:0,i:Date.now()};st.id=b.id;st.d=i;if(WEB&&r.uso)ENLACE.elige(hoy(),r.dias[i].w===hoyW()?null:ENLACE.nomDia(r.dias,i));local();st.prof=(st.prof||0)+1;va("entrena");reloj()},
  serie:b=>{const r=rut(),i=r.dias.findIndex(d=>d.w===st.T.w),d=r.dias[i],x=d.e[st.T.x];
   if(aq()){const L=filasT(x,regT(r,i)),k=+b.v,z=L[k];if(!z)return;if(z.ok){z.ok=0;st.T.z=0}else{const v=valT(L,k,pideT(x)),mal=t=>{const c=document.querySelector(`[data-t${t}="${k}"]`);$("t-e").textContent=t==="w"?"Falta el peso. Escribe cuántas libras usaste, o 0 si fue con tu peso corporal.":"Escribe repeticiones de 1 a 100.";c&&c.focus()};
     if(v.w===null||v.w<0||v.w>2000)return mal("w");if(!(v.r>=1&&v.r<=100))return mal("r");z.w=Math.round(v.w*10)/10;z.r=Math.round(v.r);z.ok=1;st.T.z=Date.now()+x.d*1000}
@@ -294,7 +298,13 @@ const A={
  aqui(){const v=!aq();try{v?localStorage.setItem(AQUI,"1"):localStorage.removeItem(AQUI)}catch{}if(v&&st.T){st.T.h={};st.T.v={}}local();pinta();avisa(v?"Ahora tus series se guardan aquí. No pegues el mismo entrenamiento de Strong.":"Listo: anota en Strong y pega en Hoy.")},
  otraSerie(){const r=rut(),i=r.dias.findIndex(d=>d.w===st.T.w),x=r.dias[i].e[st.T.x];filasT(x,regT(r,i)).push({w:"",r:"",ok:0});local();pinta()},
  salta:b=>{st.T.x=+b.v;local();pinta(1);reloj()},mas30(){st.T.z=Math.max(st.T.z,Date.now())+30000;local();reloj()},noreloj(){st.T.z=0;local();reloj()},
- termina(){const T=st.T,id=st.id,d=st.d;const n=aq()&&T?Object.values(T.h).flat().length:0;st.T=null;local();st.prof=0;va("home",1);avisa(n?`Guardado en Hoy: ${ser(n)}`:"Sesión terminada",()=>{st.T=T;st.id=id;st.d=d;local();va("entrena",1);reloj()})}};
+ termina(){const T=st.T,id=st.id,d=st.d,an=aq(),n=T?Object.values(T.h).flat().length:0,r=rut(),D=T&&r.dias.find(x=>x.w===T.w),m=T&&T.i?Math.round((Date.now()-T.i)/6e4):0,min=m>=5&&m<=300?m:null;
+  // La duración se queda para mostrarla cuando pegues la sesión de Strong
+  if(T&&D&&min&&n)try{localStorage.setItem("entreno-cierre",JSON.stringify({f:T.f,n:D.n,m:min}))}catch{}
+  const s=an&&n&&D?regT(r,r.dias.indexOf(D)):null;st.T=null;local();st.prof=0;va("home",1);avisa(an&&n?`Guardado en Hoy: ${ser(n)}`:"Sesión terminada",()=>{if($("dlg").open)$("dlg").close();st.T=T;st.id=id;st.d=d;local();va("entrena",1);reloj()});if(n&&D)hojaFin(D,n,min,s)}};
+// Resumen al terminar: lo que ya se sabe aquí. Si anotas en Strong, el volumen y los récords salen al pegar la sesión
+function hojaFin(D,n,min,s){const c=s?ENLACE.cierre(s,ENLACE.ses()):null,num=v=>Math.round(v).toLocaleString("es-MX"),fe=f=>new Date(f+"T12:00").toLocaleDateString("es-MX",{day:"numeric",month:"short"}).replace(".",""),tot=D.e.reduce((a,x)=>a+x.s,0),p=c&&c.a&&c.a.vol&&c.vol?Math.round((c.vol/c.a.vol-1)*100):null;
+ abre("Entrenamiento terminado",`<div class="cie"><b>${esc(D.n)}</b><div class="dat3">${[min&&["Duración",min>=60?`${Math.floor(min/60)} h${min%60?" "+min%60+" m":""}`:min+" min"],["Series",`${c?c.se:n} de ${tot}`],c&&c.vol?["Volumen",(c.vol>=1e4?num(c.vol/1e3)+" mil":num(c.vol))+" lb"]:["Ejercicios",D.e.length]].filter(Boolean).map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join("")}</div>${p!==null?`<p class="mut">${p?`${Math.abs(p)}% ${p>0?"más":"menos"} volumen que la última vez, el ${fe(c.a.f)}.`:`El mismo volumen que la última vez, el ${fe(c.a.f)}.`}</p>`:""}</div>${c&&c.R.length?`<div class="caja"><h3>${c.R.length===1?"Récord personal":c.R.length+" récords personales"}</h3>${c.R.slice(0,5).map(x=>`<p>${esc(x.n)}: <b>${x.z.w?`${num(x.z.w)} lb × ${x.z.r}`:x.z.r+" reps"}</b></p>`).join("")}</div>`:""}${c?'<a class="btn" href="../registro/" style="width:100%">Verlo en Hoy</a>':'<p style="margin-bottom:12px">En Strong comparte tu entrenamiento y cópialo. Al pegarlo verás tu volumen y tus récords.</p><a class="btn pri" href="../registro/#strong" style="width:100%">Pegar de Strong</a>'}`)}
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(b&&!b.disabled&&A[b.dataset.a])A[b.dataset.a](b.dataset);else if(ev.target===$("dlg"))$("dlg").close()});
 // Peso y repeticiones de Entrenar. Una serie ya marcada se corrige en Registro al salir del campo
 const campoT=(t,fin)=>{const s=t.dataset,w=s.tw!==undefined;if(!st.T||!w&&s.tr===undefined)return false;const r=rut(),i=r.dias.findIndex(d=>d.w===st.T.w),x=r.dias[i].e[st.T.x],z=st.T.v[x.id][+(w?s.tw:s.tr)],v=nT(t.value),c=w?"w":"r",ok=v!==null&&(w?v>=0&&v<=2000:v>=1&&v<=100);if(!z)return true;
@@ -302,7 +312,7 @@ const campoT=(t,fin)=>{const s=t.dataset,w=s.tw!==undefined;if(!st.T||!w&&s.tr==
 document.addEventListener("change",ev=>{campoT(ev.target,true)});
 document.addEventListener("input",ev=>{const t=ev.target,s=t.dataset;if(campoT(t))return;if(s.i)st.f[s.i]=t.value;if(s.q){st.q=t.value;if(st.q&&st.mus){st.mus="";$("mb").innerHTML=chipsMus("","mus")}$("cb").hidden=!!st.q;$("res").innerHTML=resBase()}if(s.dq){st.bq=t.value;if(t.value&&st.bm){st.bm=""}resBusca()}
  if(s.x){xx()[s.x]=t.value.trim();cambio()}if(s.y){rut().dias[st.d][s.y]=t.value.trim()||"Día";cambio()}if(s.r){rut()[s.r]=s.r==="min"?+t.value:t.value.trim()||(s.r==="nombre"?"Rutina":"");cambio();const q=document.querySelector(".volver b");if(s.r==="nombre"&&q)q.textContent=rut().nombre}});
-$("dlg").addEventListener("close",()=>pinta());document.addEventListener("visibilitychange",()=>{if(!document.hidden){reloj();sube()}});
+$("dlg").addEventListener("close",()=>pinta());document.addEventListener("visibilitychange",()=>{if(!document.hidden){toque=Date.now();reloj();sube()}else enciende()});
 
 /* ---------- inicio ---------- */
 try{const l=JSON.parse(localStorage.getItem(LOCAL)||"{}");st.R=l.R||{};st.pend=l.pend||{};st.T=l.T||null}catch{}
@@ -311,9 +321,13 @@ function cambia(){const K="rutinas-completa",c=st.R["cloud-jesus"];try{if(!WEB||
 cambia();
 const vuelve=s=>{if(s&&s.v){Object.assign(st,{v:s.v,id:s.id,d:s.d,tab:s.tab,f:s.f||st.f,T:s.T||st.T});if(st.v==="entrena"&&!st.T)st.v="home"}pinta();reloj()};
 const hot=window.claude&&window.claude.hot;hot&&hot.snapshot&&hot.snapshot(()=>({v:st.v,id:st.id,d:st.d,tab:st.tab,f:st.f,T:st.T}));
-{const h=location.hash;st.v=porDir();if(h==="#respaldo")st.v="lista";history.replaceState(huella(),"",location.pathname+DIR[st.v]);pinta();if(h==="#respaldo")hojaResp();
+const entraA=h=>{st.v=porDir();if(h==="#respaldo")st.v="lista";st.prof=0;history.replaceState(huella(),"",location.pathname+DIR[st.v]);pinta(1);if(h==="#respaldo")hojaResp();
  // Desde Hoy se entra directo al entrenamiento de este día
- if(h==="#entrenar"){const u=uso(),i=u?hoyD(u[1]).i:-1;if(i>=0&&u[1].dias[i].e.length)A.entrenar({id:u[0],d:i})}}
+ if(h==="#entrenar"){const u=uso(),i=u?hoyD(u[1]).i:-1;if(i>=0&&u[1].dias[i].e.length)A.entrenar({id:u[0],d:i})}};
+// Llegar aquí desde otra sección es como entrar de nuevo
+window.ABRE=h=>{history.replaceState(null,"",location.pathname+h);try{const l=JSON.parse(localStorage.getItem(LOCAL)||"{}");st.R=l.R||{};st.pend=l.pend||{};st.T=l.T||null}catch{}st.sec={};callaAviso();entraA(h);reloj()};
+for(const e of["duerme","despierta"])addEventListener(e,()=>{toque=Date.now();enciende()});
+entraA(location.hash);
 if(WEB){const re=()=>{const a=document.activeElement;if(!$("dlg").open&&!(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)))pinta()};const relee=()=>{try{const l=JSON.parse(localStorage.getItem(LOCAL)||"{}");st.R=l.R||{};st.pend=l.pend||{};st.T=l.T||null}catch{}cambia();re()};ENLACE.oye(relee);addEventListener("storage",e=>{if(e.key===LOCAL)relee()})}
 (async()=>{const C=window.claude;if(!C||!C.use){st.nube="local";return pinta()}
  C.use("mcp").then(m=>{st.mcp=m});const t=setTimeout(()=>{if(!st.listo){st.nube="falla";if(st.v==="home")pinta()}},12000);
