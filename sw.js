@@ -1,6 +1,6 @@
 // Abre al instante la copia guardada, con o sin conexión. El navegador busca una versión nueva cada vez que entras.
-const COPIA='recetario-abd4ede1ce';
-const ARCHIVOS=['./','manifest.webmanifest','icono-180.png','icono-192.png','nube.js?v=abd4ede1ce','letra.woff2'];
+const COPIA='recetario-9940cc4bd8';
+const ARCHIVOS=['./','manifest.webmanifest','icono-180.png','icono-192.png','nube.js?v=9940cc4bd8','letra.woff2'];
 self.addEventListener('install',ev=>{self.skipWaiting();ev.waitUntil(caches.open(COPIA).then(c=>c.addAll(ARCHIVOS.map(f=>new Request(f,{cache:'reload'})))))});
 self.addEventListener('activate',ev=>ev.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('recetario-')&&k!==COPIA).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 const guardado=r=>caches.open(COPIA).then(c=>c.match(r));
