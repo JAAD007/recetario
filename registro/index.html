@@ -130,7 +130,7 @@ details{border-top:1px solid var(--line);padding-block:12px}summary{cursor:point
 <select id="cual" aria-label="Rutina de este día"></select>
 <p class="mut" id="otra-r" hidden style="margin-top:8px"></p>
 <button class="ancho" id="pegar" aria-expanded="false" style="margin-block:10px 4px">Traer entrenamiento de Strong</button>
-<div class="guia" id="pega" hidden style="margin-block:6px 10px"><textarea id="txt" rows="3" aria-label="Texto del entrenamiento de Strong" placeholder="Pega aquí el texto del entrenamiento"></textarea>
+<div class="guia" id="pega" hidden style="margin-block:6px 10px"><button class="pri ancho" id="pega-ya" hidden style="margin-bottom:10px">Pegar lo que copié</button><p class="mut" id="pega-no" role="status" hidden style="margin-bottom:10px"></p><textarea id="txt" rows="3" aria-label="Texto del entrenamiento de Strong" placeholder="Pega aquí el texto del entrenamiento"></textarea>
 <label class="btn ancho">O elige el archivo CSV<input type="file" id="csv" accept=".csv,.txt,text/csv,text/comma-separated-values,text/plain"></label>
 <details style="border:0;margin-top:8px;padding:0"><summary>Más opciones</summary><div class="tres"><label>Traer desde<input type="date" id="desde"></label><label>Si falta la unidad<select id="uni"><option value="lb">Está en lb</option><option value="kg">Está en kg</option></select></label></div>
 <label style="display:flex;gap:10px;align-items:center;font-size:16px"><input type="checkbox" id="fix" checked style="width:24px;min-height:24px;flex:none">Corregir las cargas que Strong marcaba en kg pero eran lb</label></details></div>
@@ -187,5 +187,5 @@ body{padding-bottom:84px}
 @media(max-width:700px){body:has(input:not([type=checkbox],[type=file],[type=date]):focus,textarea:focus) .send{display:none}}
 </style>
 <div class="send" id="pie"><div class="in"><span id="estado" role="status">Abriendo tus datos…</span><button id="respalda" hidden>Respaldar</button><button id="enviar" hidden>Enviar al documento</button></div></div>
-<script src="web.js?v=6b3f6b8f49"></script><script src="enlace.js?v=6b3f6b8f49"></script><script src="nube.js?v=6b3f6b8f49"></script><script src="ejercicios.js?v=6b3f6b8f49"></script><script src="logic.js?v=6b3f6b8f49"></script><script src="plan.js?v=6b3f6b8f49"></script><script src="respaldo.js?v=6b3f6b8f49"></script><script src="app.js?v=6b3f6b8f49"></script><script src="conecta.js?v=6b3f6b8f49"></script>
+<script src="web.js?v=c53d94466e"></script><script src="enlace.js?v=c53d94466e"></script><script src="nube.js?v=c53d94466e"></script><script src="ejercicios.js?v=c53d94466e"></script><script src="logic.js?v=c53d94466e"></script><script src="plan.js?v=c53d94466e"></script><script src="respaldo.js?v=c53d94466e"></script><script src="app.js?v=c53d94466e"></script><script src="conecta.js?v=c53d94466e"></script>
 </body></html>
