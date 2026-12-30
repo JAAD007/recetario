@@ -3,7 +3,7 @@ window.PLANPESO=(()=>{
 const TRAB={sentado:["Sentado casi todo el día",1.3],oficina:["Oficina con algo de movimiento",1.5],pie:["De pie o caminando",2.3],fisico:["Trabajo físico",3.5]};
 const NIVEL={nuevo:"Principiante",medio:"Intermedio",alto:"Avanzado"};
 const META={bajar:"Bajar grasa",recomp:"Recomposición",mantener:"Mantener",subir:"Ganar músculo"};
-const FORM={auto:"Automática",mifflin:"Mifflin 1990",cunningham:"Cunningham 1991 (masa magra)",henry:"Henry 2005",tenhaaf:"Ten Haaf 2014 (deportistas)"};
+const FORM={auto:"Automática",mifflin:"Mifflin 1990",cunningham:"Katch-McArdle o Cunningham 1991",henry:"Henry 2005",tenhaaf:"Ten Haaf 2014 (deportistas)",helms:"Helms (22 × peso)"};
 const BASE={d:{sexo:"",edad:null,est:null,peso:null,cuello:null,cintura:null,cadera:null,pecho:null,brazoR:null,brazoF:null,muslo:null,nivel:"medio",trab:"oficina",trabH:8,sueno:7,pasos:7000,pd:3,pm:60,cd:0,cm:30},
  m:{obj:"",dif:null,propia:null,form:"auto",real:null,pesoMeta:null},x:{p:null,g:null,pre:"rec",n:3,peso:[1,1,1,1,1,1]},h:[],dz:[],en:[],pl:[],ck:null,gs:null,mp:null};
 const RANGO={edad:[18,90],est:[130,220],peso:[35,250],cuello:[25,65],cintura:[50,200],cadera:[60,200],pecho:[60,200],brazoR:[15,70],brazoF:[15,70],muslo:[30,110]};
@@ -23,7 +23,8 @@ const gall=d=>{const i=d.edad<40?0:d.edad<60?1:2;return d.sexo==="H"?[[8,20,25],
 function basal(d,mlg,imc,cinta,form){const H=d.sexo==="H",w=d.peso,e=d.edad,t=d.est;
  const F={mifflin:10*w+6.25*t-5*e+(H?5:-161),cunningham:370+21.6*mlg,
   henry:H?e<30?16*w+545:e<60?14.2*w+593:e<70?13*w+567:13.7*w+481:e<30?13.1*w+558:e<60?9.74*w+694:e<70?10.2*w+572:10*w+577,
-  tenhaaf:11.936*w+5.87728*t-8.129*e+(H?191.027:0)+29.279};
+  tenhaaf:11.936*w+5.87728*t-8.129*e+(H?191.027:0)+29.279,
+  helms:22*w}; // Helms es una regla práctica de entrenador, no una ecuación validada
  const a=imc>=30?"mifflin":e>=60?"henry":d.nivel==="alto"&&cinta?"cunningham":"mifflin",u=form&&F[form]?form:a;return{F,usa:u,auto:a,v:F[u]}}
 
 // Ecuación oficial de gasto (Academias Nacionales 2023), interpolada entre categorías de actividad
