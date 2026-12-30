@@ -42,5 +42,7 @@ const conectado=()=>{try{return!!JSON.parse(localStorage.getItem("nube-jesus")).
 const oye=fn=>{addEventListener("storage",e=>{if(e.key===K||e.key===EL||e.key===null)fn()});document.addEventListener("visibilitychange",()=>{if(!document.hidden)fn()})};
 // Cambia tus sesiones desde otra app. Se vuelve a leer antes de escribir para no perder nada
 const cambiaSes=fn=>{let o={};try{o=JSON.parse(localStorage.getItem(K)||"{}")||{}}catch{return false}o.dias=o.dias||{};o.ajustes=o.ajustes||{};o.sesiones=o.sesiones||{};fn(o.sesiones);try{localStorage.setItem(K,JSON.stringify(o));return true}catch{return false}};
+// Escribe datos de un día desde otra sección
+const ponDia=(f,v)=>{try{const o=JSON.parse(localStorage.getItem(K)||"{}")||{};o.dias=o.dias||{};o.sesiones=o.sesiones||{};o.ajustes=o.ajustes||{};o.dias[f]={...o.dias[f],...v,sync:true};localStorage.setItem(K,JSON.stringify(o));return true}catch{return false}};
 const cargas=()=>{try{return(JSON.parse(localStorage.getItem(K)).ajustes||{}).cargas||{}}catch{return{}}};
-return{ses,nom,mismo,conocido,rutina,nomDia,nomSes,cambiaSes,cargas,norm,historia,objetivo,K,EL,elegida,elige,inicio,metaPasos,ponMetaPasos,cardio,dias,entrenos,ultima,reciente,conectado,get icono(){return navigator.standalone===true&&!conectado()},oye}})();
+return{ses,ponDia,nom,mismo,conocido,rutina,nomDia,nomSes,cambiaSes,cargas,norm,historia,objetivo,K,EL,elegida,elige,inicio,metaPasos,ponMetaPasos,cardio,dias,entrenos,ultima,reciente,conectado,get icono(){return navigator.standalone===true&&!conectado()},oye}})();

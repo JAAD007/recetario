@@ -54,7 +54,7 @@ function sugiere(s,r,t,hoy){const w=t.w||t.prom||s.d.peso,o=r.obj,ck=s.ck&&dnum(
  if(G<.1&&!cerca(G,.1)){if(cumple!=="si")return S(cumple?"ojo":"falta",cumple?"Primero la constancia":"¿Cumpliste tus calorías?",cumple?"No subas la meta todavía. Cúmplela 2 semanas.":"Tu peso no sube. Antes de sugerirte un cambio necesito saber cómo te fue.",[],["bur"]);return S("lento","No estás subiendo","Come un poco más y dale 3 semanas.",[op(r.kcal+paso(max*.6/100*w/7),"Subir a")],["ira"])}
  if(G<.1)return S("espera","Aún no es claro, espera una semana","Tu peso casi no se mueve, pero puede ser agua. No ajustes todavía.",[],["ors"]);
  return S("ok","Vas bien, no cambies nada",`Tu cambio es de ${(t.sem>0?"+":"−")+kg(t.sem)} por semana, dentro de lo recomendable.`,[],["ira"])}
-function camino(s,r,t){if(r.obj!=="bajar")return null;const w=t.prom||s.d.peso,m=s.m.pesoMeta??pesoSug(s,r);if(!m||m>=w)return null;
+function camino(s,r,t){if(r.obj!=="bajar")return null;const w=t.p7?Math.round(t.p7*10)/10:t.prom||s.d.peso,m=s.m.pesoMeta??pesoSug(s,r);if(!m||m>=w)return null;
  const ini=pesajes(s)[0],de=ini&&ini.p>m?ini:null,X={...s,d:{...s.d,peso:w}},sem=b=>{if(b>-.02/7)return null;const i=proyecta(X,r,r.kcal-b*r.dens,156).findIndex(x=>x<=m);return i<0?null:i};
  const R={w,m,falta:w-m,real:!t.falta,ini:de,hecho:de?Math.max(0,de.p-w):0,av:de?Math.min(1,Math.max(0,(de.p-w)/(de.p-m))):0,plan:sem(r.sem/7)};
  if(R.real){R.sem=sem(t.b);const a=sem(t.b-t.err/7),b=sem(t.b+t.err/7);R.min=a;R.max=b}else R.sem=R.plan;return R}
