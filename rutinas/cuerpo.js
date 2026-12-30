@@ -20,4 +20,11 @@ const E=[["Cuello","M1,49L9,50L10,59L1,62Z"],["Trapecio","M1,64L11,62C18,68 30,7
 const lin="M0,122V214M2,141H21M2,160H21M2,180H19";
 const fig=(M,x,n,sel,acc,extra)=>{const mitad=`<path class="sil" d="${SIL}"/>`+M.map(([m,d])=>`<path class="mus${m===sel?" sel":""}" data-a="${acc}" data-v="${m}" d="${d}"><title>${m}</title></path>`).join("");
  return`<g transform="translate(${x} 4)"><g>${mitad}</g><g transform="scale(-1 1)">${mitad}</g>${extra?`<path class="lin" d="${extra}"/><path class="lin" transform="scale(-1 1)" d="${extra}"/>`:""}<text x="0" y="440" text-anchor="middle">${n}</text></g>`};
-return{musculos:[...new Set([...F,...E].map(x=>x[0]))],svg:(sel,acc)=>`<svg class="cuerpo" viewBox="0 0 400 452" role="group" aria-label="Elige un músculo en el cuerpo">${fig(F,100,"Frente",sel,acc,lin)}${fig(E,300,"Espalda",sel,acc)}</svg>`}})();
+// Miniaturas: el mismo cuerpo, acercado a la zona y con el músculo marcado. La silueta se dibuja una vez y cada miniatura la reutiliza
+const base=()=>`<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>${[["cuF",F],["cuE",E]].map(([id,M])=>{const h=`<path class="ms" d="${SIL}"/><path class="mm" d="${M.map(x=>x[1]).join("")}"/>`;return`<g id="${id}"><g>${h}</g><g transform="scale(-1 1)">${h}</g></g>`}).join("")}</defs></svg>`;
+const ATRAS=["Trapecio","Espalda media (grosor)","Espalda (dorsal ancho)"],LADO=["Bíceps","Tríceps","Antebrazo","Hombro lateral","Serrato"],
+ caja=d=>{const n=d.match(/-?[\d.]+/g).map(Number),X=n.filter((_,i)=>!(i%2)),Y=n.filter((_,i)=>i%2);return[Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)]};
+const mini=L=>{L=[].concat(L);const atras=ATRAS.includes(L[0])||!F.some(x=>x[0]===L[0]),M=(atras?E:F).filter(x=>L.includes(x[0]));if(!M.length)return"";
+ const B=M.map(x=>caja(x[1])),a=Math.min(...B.map(b=>b[0])),b=Math.min(...B.map(b=>b[1])),p=Math.max(...B.map(b=>b[2])),q=Math.max(...B.map(b=>b[3])),uno=L.length===1&&LADO.includes(L[0]),s=Math.round(Math.max(uno?96:112,Math.max(uno?p-a:2*p,q-b)*1.2)),x=Math.round((uno?(a+p)/2-8:0)-s/2),y=Math.round((b+q)/2-s/2),d=M.map(x=>x[1]).join("");
+ return`<svg class="mcu" viewBox="${x} ${y} ${s} ${s}" aria-hidden="true"><use href="#${atras?"cuE":"cuF"}"/><path class="mk" d="${d}"/><path class="mk" transform="scale(-1 1)" d="${d}"/></svg>`};
+return{base,mini,musculos:[...new Set([...F,...E].map(x=>x[0]))],svg:(sel,acc)=>`<svg class="cuerpo" viewBox="0 0 400 452" role="group" aria-label="Elige un músculo en el cuerpo">${fig(F,100,"Frente",sel,acc,lin)}${fig(E,300,"Espalda",sel,acc)}</svg>`}})();
