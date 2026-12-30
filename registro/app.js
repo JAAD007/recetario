@@ -546,7 +546,7 @@ function hojaImg(){abreH("Tu mes",`<canvas id="mi" width="1080" height="1350" ro
 // La imagen se dibuja aquí mismo: nada sale de tu aparato hasta que tú la compartes
 function dibuja(c,x,conPeso){const g=c.getContext("2d"),W=1080,H=1350,M=72,C={esm:"#4ebe7d",zaf:"#67a1eb",ama:"#b58fe7",tur:"#65d0dc",cob:"#e68a58",oro:"#e2be6a"},INK="#f5f3ee",MU="#a8a49a",F=(p,w=400)=>g.font=`${w} ${p}px Instrument, system-ui, sans-serif`,T=(t,X,Y,p,w,col,al="left",mx)=>{F(p,w);g.fillStyle=col;g.textAlign=al;let q=p;while(mx&&g.measureText(t).width>mx&&q>18){q-=2;F(q,w)}g.fillText(t,X,Y)},caja=(X,Y,w,h,r,col)=>{g.fillStyle=col;g.beginPath();g.roundRect(X,Y,w,h,r);g.fill()};
  g.textBaseline="alphabetic";g.fillStyle="#141412";g.fillRect(0,0,W,H);
- T("Quilate",M,112,38,600,C.oro);const[mm,aa]=nomM(x.m).split(" ");T(mm,M,214,96,700,INK);T(aa,W-M,214,44,400,MU,"right");
+ T("Rutinas Jesús",M,112,38,600,C.oro);const[mm,aa]=nomM(x.m).split(" ");T(mm,M,214,96,700,INK);T(aa,W-M,214,44,400,MU,"right");
  // Calendario: cada círculo azul es un día con entrenamiento
  const col=(W-2*M)/7,a0=(mk(x.F[0]).getDay()+6)%7,y0=300,al=58;["L","M","M","J","V","S","D"].forEach((d,i)=>T(d,M+col*i+col/2,y0-22,26,400,MU,"center"));
  x.F.forEach((f,i)=>{const n=a0+i,X=M+col*(n%7)+col/2,Y=y0+18+Math.floor(n/7)*al,si=x.dias.has(f);if(si){g.fillStyle=C.zaf;g.beginPath();g.arc(X,Y,25,0,7);g.fill()}T(String(i+1),X,Y+9,26,si?700:400,si?"#10203a":f<ENLACE.inicio&&!x.A.e.length||f>hoy()?"#5b5850":MU,"center")});
@@ -555,7 +555,7 @@ function dibuja(c,x,conPeso){const g=c.getContext("2d"),W=1080,H=1350,M=72,C={es
  D.forEach(([k,t,v,s],i)=>{const X=M+(i%2)*(w+24),Y=y1+Math.floor(i/2)*(h+18);caja(X,Y,w,h,24,"#201f1c");caja(X+24,Y+27,10,h-54,5,C[k]);T(t,X+54,Y+46,26,400,MU);T(v,X+54,Y+90,42,700,INK,"left",w-80);T(s,X+54,Y+119,22,400,MU,"left",w-80)});
  const y2=y1+3*(h+18)+26,R=x.R.slice(0,3);if(R.length&&y2+R.length*44<H-70){T(x.R.length===1?"1 récord personal":`${n1(x.R.length)} récords personales`,M,y2+10,30,600,C.oro);R.forEach((r,i)=>{const Y=y2+58+i*42;T(r.n,M,Y,28,400,INK,"left",620);T(pcz(r.z).replace(/\u00a0/g," "),W-M,Y,28,600,INK,"right")})}
  if(!x.fin)T(`Hasta el ${f2(hoy())}`,W-M,112,26,400,MU,"right")}
-async function compartir(){const c=$("mi"),e=$("mi-e"),n=`quilate-${st.mes}.png`,b=await new Promise(r=>c.toBlob(r,"image/png"));if(!b){e.textContent="No se pudo crear la imagen.";return}const f=new File([b],n,{type:"image/png"});
+async function compartir(){const c=$("mi"),e=$("mi-e"),n=`rutinas-jesus-${st.mes}.png`,b=await new Promise(r=>c.toBlob(r,"image/png"));if(!b){e.textContent="No se pudo crear la imagen.";return}const f=new File([b],n,{type:"image/png"});
  if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia("(pointer:coarse)").matches){try{await navigator.share({files:[f]});e.textContent="Listo.";return}catch(x){if(x&&x.name==="AbortError"){e.textContent="";return}}}
  const a=document.createElement("a"),u=URL.createObjectURL(b);a.href=u;a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);e.textContent="Imagen guardada en tus descargas."}
 
