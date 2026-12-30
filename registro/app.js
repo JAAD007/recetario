@@ -71,8 +71,8 @@ function pintaDia(){const d=st.D[st.fecha]||{},m=metas(st.fecha),k=kcalDe(d);
  const la=!f.length,lb=n===3,va=!!st.ver.a,vb=!!st.ver.b;
  const tp=pintaPasos();$("e-a").textContent=la?"✓ Listo":st.fecha>hoy()?"":f.length===3?"Falta":f.length===2?"Faltan 2":"Falta "+f[0];
 $("e-b").textContent=lb?"✓ Listo":st.fecha>hoy()?"":n?n+" de 3":"Falta";verComida(d,m,k);verCuerpo(d,tp);
- for(const[q,v]of[["a",va],["b",vb],["c",!!st.ver.c],["d",!!st.ver.d]]){$("s-"+q).hidden=!v;$("h-"+q).setAttribute("aria-expanded",v)}
- pintaCardio();pintaAvisos()}
+ for(const[q,v]of[["a",va],["b",vb],["c",!!st.ver.c],["d",!!st.ver.d],["e",!!st.ver.e]]){$("s-"+q).hidden=!v;$("h-"+q).setAttribute("aria-expanded",v)}
+ pintaCardio();verGasto();pintaAvisos()}
 const pct=(a,b)=>b?Math.max(0,Math.min(100,a/b*100)).toFixed(1)+"%":"0%",barra=(a,b,k="")=>`<i class="pb ${k}" style="--v:${pct(a,b)}" aria-hidden="true"></i>`,NM={c:"Carbos",g:"Grasa",p:"Proteína"};
 // Comida: lo de este día contra tu meta y, abajo, tu promedio de 7 días
 function verComida(d,m,k){const es=st.fecha===hoy(),Q=prom7(st.fecha),q=k==null||!m.kcal?null:m.kcal-k,alto=q!==null&&k>m.kcal*1.05;
@@ -85,6 +85,19 @@ function verCuerpo(d,tp){const f=st.fecha,W=Object.entries(st.D).filter(([x,z])=
 <div class="cu2"><div><small>Pasos</small><b>${d.pasos==null?"–":n1(d.pasos)}</b>${M?`<small>${tp?tp.replace(/ pasos$/,"").replace("de pasos ",""):"Meta "+n1(M)}</small>${barra(d.pasos||0,M)}`:""}</div><div><small>Sueño</small><b>${d.sueno==null?"–":horas(d.sueno)}</b></div></div>`}
 const horas=x=>{const m=Math.round(x*60);return Math.floor(m/60)+" h"+(m%60?" "+m%60+" min":"")};
 const linea1=W=>{const t0=+mk(W[0][0]),t1=+mk(W.at(-1)[0]),V=W.map(x=>x[1]),lo=Math.min(...V),hi=Math.max(...V),X=f=>4+(+mk(f)-t0)/(t1-t0||1)*152,Y=v=>6+(hi>lo?(hi-v)/(hi-lo):.5)*40,P=W.map(([f,v])=>[r1(X(f)),r1(Y(v))]);return`<svg viewBox="0 0 160 52" preserveAspectRatio="none" role="img" aria-label="Peso de ${n1(V[0])} a ${n1(V.at(-1))} kg"><polyline points="${P.map(p=>p.join(",")).join(" ")}" fill="none" stroke="var(--oro)" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`};
+// Tu gasto real: cuántos días llevas, qué falta y el resultado de cada periodo de 14 días. La cuenta es la misma de Comida
+const f2=f=>mk(f).getDate()+" "+MS[mk(f).getMonth()],rg=q=>`${f2(q.de)} al ${f2(q.a)}`,PARA={bajar:"Para bajar grasa",recomp:"Para recomposición",mantener:"Para mantenerte",subir:"Para ganar músculo"},cta=(n,a,b)=>`${n} ${n===1?a:b}`;
+function verGasto(){const G=WEB?PLANPESO.gasto(hoy()):null;$("gasto").hidden=!G||!G.u;if(!G||!G.u)return;const{L,u,b,MINP,MINK}=G,F=L.filter(q=>q.fin),z=F.at(-1),c=b&&G.come(b.v),queda=14-u.dia+1,fp=Math.max(0,MINP-u.np),fk=Math.max(0,MINK-u.nk),hp=u.dias.some(d=>d.t==="hoy"&&d.p);
+ const tira=(q,t,n)=>`<div><div class="fl3"><span>${t}</span><span>${n} de 14</span></div><div class="d14" role="img" aria-label="${t}: ${n} de 14">${u.dias.map((d,i)=>`${i===7?"<u></u>":""}<i class="${d[q]?"si":d.t==="ya"?"no":d.t==="hoy"?"ho":""}"></i>`).join("")}</div></div>`;
+ const tarde=u.dia>4&&!u.dias.slice(0,4).some(d=>d.p),sin=tarde||fp>queda+(hp?0:1)?"pesajes":fk>queda?"días con comida":"",falta=[fp&&cta(fp,"pesaje","pesajes"),fk&&cta(fk,"día con comida","días con comida")].filter(Boolean).join(" y ");
+ $("e-e").textContent=`Día ${u.dia} de 14`;
+ $("r-e").innerHTML=`${b?`<div class="gr1"><small>Último resultado, ${rg(b)}</small>${c&&c.ok?`<div class="gran"><b class="num">${n1(b.v)}</b><span>kcal al día</span></div><small>Es lo que gastas y lo que comerías para mantener tu peso. Margen: ±${n1(b.m)}.${b.n===1?" En el primer periodo puede salir alto por el agua que pierdes.":""}</small><div class="cu2"><div><small>Comiste</small><b>${n1(Math.round(b.k))}</b><small>kcal al día</small></div><div><small>${PARA[c.obj]}</small><b>${n1(c.k)}</b><small>${Math.abs(c.sem)<.05?"kcal al día":`${c.sem>0?"+":"−"}${n1(r1(Math.abs(c.sem)))} kg por semana`}</small></div></div>${G.meta&&G.meta!==c.k?`<small style="display:block;margin-top:10px">Tu meta sigue en ${n1(G.meta)} kcal. No cambia sola.</small>`:""}`:`<p>Salió poco creíble. Suele faltar comida por anotar.</p>`}</div>`:""}
+${z&&z.falta.length?`<p class="mut" style="margin-bottom:14px">El periodo del ${rg(z)} no dio resultado: ${z.falta.map(f=>f==="comida"?`hubo ${cta(z.nk,"día","días")} con comida de ${MINK}`:`faltaron pesajes`).join(" y ")}.</p>`:""}
+<div class="gm">${tira("p","Pesajes",u.np)}${tira("k","Días con comida",u.nk)}</div>
+<p class="mut" style="margin-top:12px">${sin?`A este periodo ya no le alcanzan los ${sin}. El siguiente empieza el ${f2(u.sale)}.`:`<b style="color:var(--ink)">${F.length?"Siguiente resultado":"Resultado"} el ${f2(u.sale)}.</b> ${falta?`${fp+fk===1?"Falta":"Faltan"} al menos ${falta}.`:"Ya tienes lo mínimo. Cada día que anotes lo hace más exacto."}`}</p>`;
+ const H=u.dias.filter(d=>d.t==="ya"&&(!d.p||!d.k));
+ $("s-e").innerHTML=`${H.length?`<b>Días incompletos</b><div class="fal">${H.map(d=>`<button data-falta="${d.f}" data-q="${d.p?"b":"a"}">${corta(d.f)}: ${[!d.p&&"peso",!d.k&&"comida"].filter(Boolean).join(" y ")}</button>`).join("")}</div><p class="mut" style="margin:8px 0 16px">Toca uno para completarlo. El atajo también trae los últimos 7 días.</p>`:""}${F.length?`<b>Tu registro</b><table class="gh" style="margin:4px 0 14px"><thead><tr><th>Periodo</th><th>Comiste</th><th>Peso</th><th>Gasto</th></tr></thead><tbody>${[...F].reverse().map(q=>`<tr><td>${rg(q)}</td><td>${q.k?n1(Math.round(q.k)):"–"}</td><td>${q.v?`${q.cierra-q.ini>=.05?"+":q.cierra-q.ini<=-.05?"−":""}${n1(r1(Math.abs(q.cierra-q.ini)))} kg`:"–"}</td><td>${q.v?n1(q.v):"Sin dato"}</td></tr>`).join("")}</tbody></table>`:""}<p class="mut">Cuenta tu peso de la mañana y la comida de cada día terminado; la de hoy se suma mañana. Cada 14 días sale un resultado y empieza otro periodo.</p><a class="btn ancho" href="../nutricion/#gasto" style="margin-top:12px">Ver cómo se calcula</a>`}
+$("s-e").addEventListener("click",e=>{const b=e.target.closest("[data-falta]");if(!b)return;suelta();st.fecha=b.dataset.falta;st.dsel=0;st.ed=null;cierra();st.ver[b.dataset.q]=true;pinta();$("s-"+b.dataset.q).closest("section").scrollIntoView({block:"start"})});
 // Entrenamiento: lo que toca o lo que ya hiciste, y tus récords
 const TROFEO='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg>',pcz=z=>z.w?`${n1(z.w)}\u00a0lb\u00a0×\u00a0${z.r}`:`${z.r}\u00a0reps`;
 function verSes(){const d=dia(),es=st.fecha===hoy(),s=deSes(),r=d?RD(d):null,cu=es?"Hoy":"Ese día";let h;
@@ -106,11 +119,12 @@ const abreH=(t,h)=>{$("dt").textContent=t;$("dc").innerHTML=h;if(!$("dlg").open)
 const VISTA="semana-vista",SV={res:'<path d="M4 4v16h16M8 15l3.500-4 3 2.500L20 7.500"/>',sug:'<path d="M9 18h6M10 21h4M8.500 15A6 6 0 1 1 15.500 15c-.5.4-.5 1-.5 1h-6s0-.6-.5-1z"/>',ojo:'<path d="M12 4 3 20h18zM12 10v4M12 17h.01"/>'};
 function pintaAvisos(){const h=hoy(),L=[];if(st.listo&&st.fecha===h){const u=add(lunes(h),-7),v=localStorage.getItem(VISTA)||"",w=mk(h).getDay();
   if(u>=lunes(ENLACE.inicio)&&v<u&&w>=1&&w<=3&&semana(u).some(f=>st.D[f]||entreno(f)))L.push(["res","Tu semana está lista",`Del ${rango(u)}. Mira cómo te fue.`,'data-ir="semana"']);
+  const G=PLANPESO.gasto(h),gz=G&&G.L.filter(q=>q.fin).at(-1);if(gz&&gz.v&&G.u.dia<=3&&G.come(gz.v).ok)L.push(["res",`Tu gasto real: ${n1(gz.v)} kcal`,`Del ${rg(gz)}. Mira cuánto comer.`,'data-ir="gasto"']);
   const V=Object.values(st.D).some(d=>d.peso)?PLANPESO.veredicto(h):null;if(V)L.push([V.tipo==="mal"||V.tipo==="ojo"?"ojo":"sug",V.t,"Mira qué sugiero",'href="../nutricion/#sugiero"']);
   const c=window.NUBE&&NUBE.cfg(),t=window.RESPALDO&&RESPALDO.toca(st.D,st.S);if(c&&NUBE.falla())L.push(["ojo","La sincronización necesita revisión","Tus datos siguen en este aparato",'data-ir="sincro"']);else if(t)L.push(["ojo",t.replace(/\.$/,""),c?"Abrir sincronización":"Guardar una copia",`data-ir="${c?"sincro":"resp"}"`])}
  $("avisos").innerHTML=L.map(([k,t,x,a])=>{const e=a.startsWith("href")?"a":"button";return`<${e} class="avi ${k==="ojo"?"rojo":""}" ${a}><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${SV[k]}</svg><span><b>${esc(t)}</b><small>${esc(x)}</small></span></${e}>`}).join("")}
 const rango=l=>{const a=mk(l),b=mk(add(l,6));return a.getDate()+(a.getMonth()===b.getMonth()?"":" "+MS[a.getMonth()])+" al "+b.getDate()+" "+MS[b.getMonth()]};
-$("avisos").addEventListener("click",e=>{const b=e.target.closest("[data-ir]");if(!b)return;const k=b.dataset.ir;if(k==="semana"){st.sm=add(lunes(hoy()),-7);return navega("prog")}navega("mas",k)});
+$("avisos").addEventListener("click",e=>{const b=e.target.closest("[data-ir]");if(!b)return;const k=b.dataset.ir;if(k==="gasto")return $("gasto").scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});if(k==="semana"){st.sm=add(lunes(hoy()),-7);return navega("prog")}navega("mas",k)});
 
 // Un dato que no se entiende o es imposible no se guarda ni borra el anterior
 const NOMC={peso:"peso",pasos:"pasos",sueno:"sueño",c:"carbos",g:"grasa",p:"proteína"},malo=(c,k,t)=>{const[a,b]=LIMITE[k];aviso(`No guardé «${t.trim().slice(0,12)}» en ${c}. Escribe un número de ${n1(a)} a ${n1(b)}.`)};
@@ -348,13 +362,13 @@ $("menu").addEventListener("click",e=>{const a=e.target.closest("a"),t=a&&{hoy:"
 const porDir=()=>{const h=location.hash;if(h==="#sincro"||h==="#respaldo"){history.replaceState(null,"",location.pathname+"#mas");navega("mas",h==="#sincro"?"sincro":"resp",1);return true}const t={"":"hoy","#progreso":"prog","#mas":"mas"}[h];if(t&&t!==st.tab){navega(t,null,1);return true}return false};
 addEventListener("popstate",porDir);$("a-hoy").onclick=()=>ve(hoy());
 // Al entrar, los detalles aparecen contraídos. Se abre solo lo que tocas
-const cierra=()=>{st.ver={a:false,b:false,c:false,d:false};for(const k in pl)delete pl[k];for(const o of[abS,abF])for(const k in o)delete o[k]};
+const cierra=()=>{st.ver={a:false,b:false,c:false,d:false,e:false};for(const k in pl)delete pl[k];for(const o of[abS,abF])for(const k in o)delete o[k]};
 const completa=()=>{const d=dia(),s=d&&deSes();return!!s&&RD(d).ej.every(e=>deEj(s,e))};
 const ve=(f,d=0,sid=null)=>{suelta();st.fecha=f;st.dsel=d;st.sid=sid;st.ed=null;pinta()};
 function suelta(){if(td){clearTimeout(td);td=0;gDia()}if(ts){clearTimeout(ts);ts=0;juntaEj(true)}}
 const abrePega=v=>{$("pega").hidden=!v;$("pegar").setAttribute("aria-expanded",v)};
 $("prev").onclick=()=>ve(add(st.fecha,-7));$("next").onclick=()=>ve(add(st.fecha,7));$("fecha").onchange=e=>e.target.value&&ve(e.target.value);
-for(const q of["a","b","c","d"])$("h-"+q).onclick=()=>{suelta();st.ver[q]=$("s-"+q).hidden;pintaDia()};
+for(const q of["a","b","c","d","e"])$("h-"+q).onclick=()=>{suelta();st.ver[q]=$("s-"+q).hidden;pintaDia()};
 $("dias").onclick=e=>{const b=e.target.closest("[data-dia]");if(b)ve(b.dataset.dia)};
 for(const c of CAMPOS){const q=$("d-"+c);q.addEventListener("input",()=>{clearTimeout(td);td=setTimeout(()=>{td=0;gDia()},700)});q.addEventListener("change",()=>{clearTimeout(td);td=0;const t=q.value,mal=Number.isNaN(leeCampo(c,t));if(mal)q.value=(st.D[st.fecha]||{})[c]??"";gDia();q.value=(st.D[st.fecha]||{})[c]??"";if(mal)malo(NOMC[c],c,t)});
  q.addEventListener("focus",()=>q.select());q.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const n=CAMPOS[CAMPOS.indexOf(c)+1];if(n)$("d-"+n).focus();else q.blur()})}

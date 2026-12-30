@@ -191,11 +191,30 @@ function parte(f,w){const S=lee();if(!S)return null;const s={...S,d:{...S.d,peso
 function ruta(o,sem=104){const S=lee();if(!S||!o)return null;const r=calcula({...S,d:{...S.d,peso:o.w}});if(!r)return null;const pl=(S.pl||[]).filter(x=>x&&x.k>0),n0=nd(o.f),meta=S.m.pesoMeta>=35&&(S.m.pesoMeta-o.w)*(r.kcal-o.g)>0?+S.m.pesoMeta:null;
  let w=o.w,fm=o.fm,fin=null;const P=[w];for(let i=0;i<sem;i++){const f=fd(n0+i*7),u=pl.filter(x=>!x.f||x.f<=f).at(-1),k=u?u.k:r.kcal,dw=(k-(o.g-24*(o.w-w)))*7/densidad(Math.max(fm,2)),q=fm/(fm+10.4);w+=dw;fm=Math.max(2,fm+dw*q);if(meta&&(meta-o.w)*(meta-w)<=0){w=meta;P.push(w);fin=fin??i+1;continue}P.push(w)}
  const en=f=>{const x=Math.min(sem,Math.max(0,(nd(f)-n0)/7)),i=Math.floor(x);return i>=sem?P[sem]:P[i]+(P[i+1]-P[i])*(x-i)};return{en,meta,fin:fin===null?null:fd(n0+fin*7),sem:P[1]-P[0]}}
+// Gasto real por periodos seguidos de 14 días. El día 15 es el día 1 del siguiente, y su pesaje de la mañana cierra el anterior.
+// El peso al inicio y al final sale de una recta por todos los pesajes: se equivoca menos que restar dos pesajes sueltos.
+// Cada periodo usa tu cintura de esas fechas, así un resultado guardado no cambia con tus medidas nuevas
+const DPER=14,MINK=10;
+function cinturaEn(s,f){let v=null,u="";for(const z of[...(s.h||[]),...(s.dz||[])])if(z.c&&z.f<=f&&z.f>=u){v=z.c;u=z.f}return v??s.d.cintura}
+function periodos(s,hoy,desde){const H=dnum(hoy),I=dnum(desde),P=pesajes(s).filter(x=>x.f<=hoy),K=(s.dz||[]).filter(z=>z.k>=800&&z.f<hoy).map(z=>[dnum(z.f),z.k]),L=[];
+ for(let a=I;a<=H;a+=DPER){const z=a+DPER-1,B=K.filter(([d])=>d>=a&&d<=z),k=B.map(x=>x[1]),W=P.filter(x=>dnum(x.f)>=a&&dnum(x.f)<=z+1),X=W.map(x=>dnum(x.f)-a),n=W.length,cp=new Set(X),ck=new Set(B.map(([d])=>d-a));
+  const q={n:L.length+1,de:dfec(a),a:dfec(z),sale:dfec(z+1),dia:Math.min(H-a+1,DPER),fin:H>z,nk:k.length,k:k.length?k.reduce((x,y)=>x+y)/k.length:null,np:n,p0:W[0]||null,p1:W.at(-1)||null,falta:[],v:null,
+   dias:Array.from({length:DPER},(_,i)=>({f:dfec(a+i),p:cp.has(i),k:ck.has(i),t:a+i<H?"ya":a+i===H?"hoy":"luego"}))};
+  if(q.fin){if(k.length<MINK)q.falta.push("comida");if(n<MINP||X[0]>3||X.at(-1)<DPER-4)q.falta.push("peso");
+   if(!q.falta.length){const mx=X.reduce((x,y)=>x+y)/n,my=W.reduce((x,w)=>x+w.p,0)/n,sx=X.reduce((x,y)=>x+(y-mx)**2,0),b=X.reduce((x,y,i)=>x+(y-mx)*(W[i].p-my),0)/sx,sd=Math.max(Math.sqrt(X.reduce((x,y,i)=>x+(W[i].p-my-b*(y-mx))**2,0)/(n-2)),.4),D={...s.d,peso:my,cintura:cinturaEn(s,q.a)};
+    q.dens=densidad(my*grasa(D,my/(s.d.est/100)**2).bf/100);q.ini=my-b*mx;q.cierra=q.ini+b*DPER;q.v=gastoReal(q.k,q.ini,q.cierra,DPER,q.dens);q.m=Math.max(50,Math.round(sd/Math.sqrt(sx)*q.dens/50)*50)}}
+  L.push(q)}
+ return L}
+// Cuánto comerías con ese gasto, para tu objetivo. Es la misma cuenta de «Tu meta de calorías»
+const ingesta=(s,v)=>{const r=calcula({...s,m:{...s.m,real:{v},propia:null}});return r&&{k:r.kcal,sem:r.sem,obj:r.obj,ok:v>=r.b.v&&v<=r.b.v*2.8}};
 // La misma conclusión que muestra Nutrición en «Qué sugiero», con los mismos datos y las mismas reglas
-function veredicto(H){const S0=lee();if(!S0||typeof ENLACE==="undefined")return null;try{pesajes.desde=ENLACE.inicio;consolida.meta=ENLACE.metaPasos;const s=JSON.parse(JSON.stringify(S0));
- s.dz=ENLACE.dias(H).map(z=>{const e={f:z.f};for(const q in CDZ)if(z[q]!==null&&z[q]>=CDZ[q][0]&&z[q]<=CDZ[q][1])e[q]=z[q];return e}).filter(e=>Object.keys(e).length>1);s.en=ENLACE.entrenos(H);Object.assign(s.d,habitos(s,H));
+function junta(H){const S0=lee();if(!S0||typeof ENLACE==="undefined")return null;pesajes.desde=ENLACE.inicio;consolida.meta=ENLACE.metaPasos;const s=JSON.parse(JSON.stringify(S0));
+ s.dz=ENLACE.dias(H).map(z=>{const e={f:z.f};for(const q in CDZ)if(z[q]!==null&&z[q]>=CDZ[q][0]&&z[q]<=CDZ[q][1])e[q]=z[q];return e}).filter(e=>Object.keys(e).length>1);s.en=ENLACE.entrenos(H);Object.assign(s.d,habitos(s,H));return s}
+// Tu gasto real para la pantalla Hoy, con la misma cuenta de Comida
+function gasto(H){try{const s=junta(H),r=s&&calcula(s);if(!r)return null;const L=periodos(s,H,ENLACE.inicio);return{L,u:L.at(-1),b:L.filter(q=>q.v).at(-1),come:v=>ingesta(s,v),meta:r.kcal,MINP,MINK}}catch{return null}}
+function veredicto(H){try{const s=junta(H);if(!s)return null;
  const r=calcula(s);if(!r)return null;const t=tendencia(s,H),C=consolida(s,r,macros(r,s.x),H),x=sugiere(C.S2,r,t,H);return{t:x.t,x:x.x,tipo:x.tipo,prom:t.prom??null,sem:t.b!=null&&!t.falta?t.sem:null,fz:C.fz,cam:(k=>k&&k.ini?{hecho:k.hecho,falta:k.falta}:null)(camino(s,r,t))}}catch{return null}}
 // Tus calorías meta, las mismas que muestra Nutrición. La suma de los macros redondeados puede dar 2 o 3 más
 let km=null,kt=null;const meta=()=>{let t="";try{t=localStorage.getItem("nutricion-jesus")||""}catch{}if(t!==kt){kt=t;const s=lee(),r=s&&calcula(s);km=r?r.kcal:null}return km};
-return{parte,ruta,veredicto,fuerza,meta};
+return{parte,ruta,veredicto,gasto,fuerza,meta};
 })();

@@ -59,14 +59,19 @@ function camino(s,r,t){if(r.obj!=="bajar")return null;const w=t.p7?Math.round(t.
  const R={w,m,falta:w-m,real:!t.falta,ini:de,hecho:de?Math.max(0,de.p-w):0,av:de?Math.min(1,Math.max(0,(de.p-w)/(de.p-m))):0,plan:sem(r.sem/7)};
  if(R.real){R.sem=sem(t.b);const a=sem(t.b-t.err/7),b=sem(t.b+t.err/7);R.min=a;R.max=b}else R.sem=R.plan;return R}
 // Gasto real por periodos seguidos de 14 días. El día 15 es el día 1 del siguiente, y su pesaje de la mañana cierra el anterior.
-// El peso al inicio y al final sale de una recta por todos los pesajes: se equivoca menos que restar dos pesajes sueltos
+// El peso al inicio y al final sale de una recta por todos los pesajes: se equivoca menos que restar dos pesajes sueltos.
+// Cada periodo usa tu cintura de esas fechas, así un resultado guardado no cambia con tus medidas nuevas
 const DPER=14,MINK=10;
-function periodos(s,hoy,dens,desde){const H=dnum(hoy),I=dnum(desde),P=pesajes(s).filter(x=>x.f<=hoy),K=(s.dz||[]).filter(z=>z.k>=800&&z.f<hoy).map(z=>[dnum(z.f),z.k]),L=[];
- for(let a=I;a<=H;a+=DPER){const z=a+DPER-1,k=K.filter(([d])=>d>=a&&d<=z).map(x=>x[1]),W=P.filter(x=>dnum(x.f)>=a&&dnum(x.f)<=z+1),X=W.map(x=>dnum(x.f)-a),n=W.length;
-  const q={n:L.length+1,de:dfec(a),a:dfec(z),sale:dfec(z+1),dia:Math.min(H-a+1,DPER),fin:H>z,nk:k.length,k:k.length?k.reduce((x,y)=>x+y)/k.length:null,np:n,p0:W[0]||null,p1:W.at(-1)||null,falta:[],v:null};
+function cinturaEn(s,f){let v=null,u="";for(const z of[...(s.h||[]),...(s.dz||[])])if(z.c&&z.f<=f&&z.f>=u){v=z.c;u=z.f}return v??s.d.cintura}
+function periodos(s,hoy,desde){const H=dnum(hoy),I=dnum(desde),P=pesajes(s).filter(x=>x.f<=hoy),K=(s.dz||[]).filter(z=>z.k>=800&&z.f<hoy).map(z=>[dnum(z.f),z.k]),L=[];
+ for(let a=I;a<=H;a+=DPER){const z=a+DPER-1,B=K.filter(([d])=>d>=a&&d<=z),k=B.map(x=>x[1]),W=P.filter(x=>dnum(x.f)>=a&&dnum(x.f)<=z+1),X=W.map(x=>dnum(x.f)-a),n=W.length,cp=new Set(X),ck=new Set(B.map(([d])=>d-a));
+  const q={n:L.length+1,de:dfec(a),a:dfec(z),sale:dfec(z+1),dia:Math.min(H-a+1,DPER),fin:H>z,nk:k.length,k:k.length?k.reduce((x,y)=>x+y)/k.length:null,np:n,p0:W[0]||null,p1:W.at(-1)||null,falta:[],v:null,
+   dias:Array.from({length:DPER},(_,i)=>({f:dfec(a+i),p:cp.has(i),k:ck.has(i),t:a+i<H?"ya":a+i===H?"hoy":"luego"}))};
   if(q.fin){if(k.length<MINK)q.falta.push("comida");if(n<MINP||X[0]>3||X.at(-1)<DPER-4)q.falta.push("peso");
-   if(!q.falta.length){const mx=X.reduce((x,y)=>x+y)/n,my=W.reduce((x,w)=>x+w.p,0)/n,sx=X.reduce((x,y)=>x+(y-mx)**2,0),b=X.reduce((x,y,i)=>x+(y-mx)*(W[i].p-my),0)/sx,sd=Math.max(Math.sqrt(X.reduce((x,y,i)=>x+(W[i].p-my-b*(y-mx))**2,0)/(n-2)),.4);
-    q.ini=my-b*mx;q.cierra=q.ini+b*DPER;q.v=gastoReal(q.k,q.ini,q.cierra,DPER,dens);q.m=Math.max(50,Math.round(sd/Math.sqrt(sx)*dens/50)*50)}}
+   if(!q.falta.length){const mx=X.reduce((x,y)=>x+y)/n,my=W.reduce((x,w)=>x+w.p,0)/n,sx=X.reduce((x,y)=>x+(y-mx)**2,0),b=X.reduce((x,y,i)=>x+(y-mx)*(W[i].p-my),0)/sx,sd=Math.max(Math.sqrt(X.reduce((x,y,i)=>x+(W[i].p-my-b*(y-mx))**2,0)/(n-2)),.4),D={...s.d,peso:my,cintura:cinturaEn(s,q.a)};
+    q.dens=densidad(my*grasa(D,my/(s.d.est/100)**2).bf/100);q.ini=my-b*mx;q.cierra=q.ini+b*DPER;q.v=gastoReal(q.k,q.ini,q.cierra,DPER,q.dens);q.m=Math.max(50,Math.round(sd/Math.sqrt(sx)*q.dens/50)*50)}}
   L.push(q)}
  return L}
-if(typeof module!=="undefined")module.exports={periodos,camino,tendencia,sugiere,pesajes,comido,dnum,dfec};
+// Cuánto comerías con ese gasto, para tu objetivo. Es la misma cuenta de «Tu meta de calorías»
+const ingesta=(s,v)=>{const r=calcula({...s,m:{...s.m,real:{v},propia:null}});return r&&{k:r.kcal,sem:r.sem,obj:r.obj,ok:v>=r.b.v&&v<=r.b.v*2.8}};
+if(typeof module!=="undefined")module.exports={periodos,ingesta,camino,tendencia,sugiere,pesajes,comido,dnum,dfec};
