@@ -465,6 +465,8 @@ $("dc").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)re
 for(const b of document.querySelectorAll("[data-orden]"))b.addEventListener("click",()=>hojaOrden());
 addEventListener("storage",e=>{if(e.key===OK){ordena();ponTodo()}});
 
+// Buscar versión nueva desde Más
+$("ver-b").onclick=async()=>{const b=$("ver-b"),e=$("ver-e"),N=window.DENTRO?window.top.NUEVA:window.NUEVA;if(!N){location.reload();return}b.disabled=true;e.textContent="Buscando…";const r=await N.revisa();if(r==="nueva"){e.textContent="Encontré una versión nueva. Abriéndola…";(window.DENTRO?window.top:window).location.reload();return}b.disabled=false;e.textContent=r==="igual"?"Ya tienes la versión más nueva.":"Sin conexión. Inténtalo cuando tengas internet."};
 {const b=$("inm"),v=()=>localStorage.getItem("sin-marco")!=="1",p=()=>b.setAttribute("aria-checked",v());p();b.onclick=()=>{try{v()?localStorage.setItem("sin-marco","1"):localStorage.removeItem("sin-marco")}catch{}p();setTimeout(()=>{v()||!window.DENTRO?location.reload():window.top.location.href=location.pathname+"#mas"},250)}}
 
 /* ---------- gráficas por rango ---------- */
