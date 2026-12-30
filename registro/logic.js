@@ -38,6 +38,9 @@ const RUT=[
  {"s": "Shoulder Press (Plate Loaded)", "c": "[S] Converging Machine Shoulder Press", "n": 2, "lo": 8, "hi": 12, "rir": "1-2", "desc": 150, "w0": null, "r0": 8, "w1": null},
  {"s": "Lateral Raise (Cable)", "c": "[S] Behind-the-Back Cable Lateral Raise", "n": 2, "lo": 12, "hi": 20, "rir": "1-2", "desc": 90, "w0": null, "r0": 15, "w1": null},
  {"s": "Reverse Fly (Machine)", "c": "[S] Reverse Pec Deck", "n": 2, "lo": 12, "hi": 20, "rir": "1-2", "desc": 90, "w0": null, "r0": 15, "w1": null}]}];
+// La lista de arriba es la rutina con la que empezó Registro. Si en Rutinas hay una en uso, usaRutina la pone en su lugar
+RUT.forEach(r=>{r.w=[1,2,3,5,6][r.d-1]});
+const FIJA=RUT.slice(),DSE=["","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
 const LB=2.2046226;
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const mk=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
@@ -45,9 +48,20 @@ const add=(s,n)=>{const d=mk(s);d.setDate(d.getDate()+n);return iso(d)};
 const lunes=s=>add(s,-((mk(s).getDay()+6)%7));
 const num=v=>{if(v==null)return null;v=String(v).trim().replace(/\s/g,"");if(!v)return null;
  if(/,\d{3}\./.test(v))v=v.replace(/,/g,"");else v=v.replace(",",".");const n=Number(v);return Number.isFinite(n)?n:null};
-const diaDe=f=>f<ARRANQUE?0:[0,1,2,3,0,4,5][mk(f).getDay()];
+const diaDe=f=>f<ARRANQUE?0:(RUT.find(r=>r.w===(mk(f).getDay()||7))||{d:0}).d;
 const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
-const TODOS=new Map(RUT.flatMap(r=>r.ej.map(e=>[norm(e.s),e])));
+const TODOS=new Map(FIJA.flatMap(r=>r.ej.map(e=>[norm(e.s),e])));
+const HAYE=typeof ENLACE!=="undefined",nomE=x=>HAYE?ENLACE.nom(x):x.s,mismo=(a,b)=>norm(nomE(a))===norm(nomE(b));
+// Un ejercicio de Rutinas {id,s,r,rir,d,c} con la forma que usa Registro. b: {n,m} de la base de ejercicios
+const PMUS=/Cuádriceps|Isquio|Glúteo|Pantorrillas|Aductores/,lbDe=c=>/^Peso corporal/.test(c||"")?0:(m=>m?num(m[1]):null)(/^([\d.,]+) ?lb/.exec(c||""));
+function deRutina(x,b,C){const n=b.n,k=norm(n);let w1=lbDe(x.c);if(w1===null)FIJA.forEach(r=>r.ej.forEach((e,i)=>{const c=(C||{})[r.d+"_"+i];if(w1===null&&c&&c[1]!=null&&norm(e.c.replace(/^\[[A-Z]\]\s*/,""))===k)w1=+c[1]}));
+ return{s:n,e:n,c:n,id:x.id,n:x.s,lo:x.r[0],hi:x.r[1],rir:x.rir,desc:x.d,w0:null,r0:x.r[0],w1,pierna:PMUS.test(b.m)}}
+// R: ENLACE.rutina() · base: id a {n,m} · C: cargas iniciales guardadas
+function usaRutina(R,base,C){const L=R&&R.dias.map((d,i)=>({d:i+1,n:d.n,w:d.w,dia:DSE[d.w],ej:d.e.map(x=>base(x.id)&&deRutina(x,base(x.id),C)).filter(Boolean)})).filter(r=>r.ej.length);RUT.length=0;RUT.push(...(L&&L.length?L:FIJA));return RUT!==FIJA}
+// El nombre del día manda. El número solo sirve para las sesiones de antes, que no llevaban nombre
+const nomS=s=>String(s.n||(FIJA[s.d-1]||{}).n||"Entrenamiento"),diaS=s=>{const n=norm(nomS(s)),r=RUT.find(r=>norm(r.n)===n);return r?r.d:100};
+// Clave de la sesión de un día: la que ya existe con ese nombre o un lugar libre. La sincronización acepta del 1 al 5
+function claveS(S,f,n,d){const L=[1,2,3,4,5].map(i=>f+"_"+i),ya=L.find(k=>S[k]&&norm(nomS(S[k]))===norm(n));if(ya)return ya;const libre=k=>!S[k]||S[k].borrada;return[f+"_"+d,...L].find(k=>L.includes(k)&&libre(k))||null}
 // Peso leído -> lb. "fix" detecta cargas que se escribieron en lb con la etiqueta kg.
 function aLb(w,u,fix){
  if(!w)return{w:0};const mult=(x,m,t)=>Math.abs(x-Math.round(x/m)*m)<=t;
@@ -66,12 +80,12 @@ function filasCsv(t,sep){const R=[];let r=[],c="",q=false;for(let i=0;i<t.length
  if(q){if(x==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=x}
  else if(x==='"')q=true;else if(x===sep){r.push(c);c=""}else if(x==="\n"){r.push(c);R.push(r);r=[];c=""}else if(x!=="\r")c+=x}
  if(c||r.length){r.push(c);R.push(r)}return R}
-const diaNombre=n=>{const x=norm(n),r=RUT.find(r=>x.includes(norm(r.n)));return r?r.d:0};
+const diaNombre=n=>{const x=norm(n),r=RUT.find(r=>x===norm(r.n))||RUT.filter(r=>(" "+x+" ").includes(" "+norm(r.n)+" ")).sort((a,b)=>b.n.length-a.n.length)[0]||(HAYE?null:RUT.find(r=>x.includes(norm(r.n))));return r?r.d:0};
 function agrupa(sets){ // sets: {fecha,nombre,ej,w,r,rir,fix}
  const S=new Map();for(const s of sets){const k=s.fecha+"|"+s.nombre;if(!S.has(k))S.set(k,{fecha:s.fecha,nombre:s.nombre,ej:new Map()});
   const E=S.get(k).ej;if(!E.has(s.ej))E.set(s.ej,{s:s.ej,sets:[],rir:null,fix:false});const e=E.get(s.ej);e.sets.push({w:s.w,r:s.r});if(s.rir!=null)e.rir=s.rir;if(s.fix)e.fix=true}
  return[...S.values()].map(x=>{const ej=[...x.ej.values()];let d=diaNombre(x.nombre);
-  if(!d){let best=0;for(const r of RUT){const n=ej.filter(e=>r.ej.some(y=>norm(y.s)===norm(e.s))).length;if(n>best){best=n;d=r.d}}}
+  if(!d){let best=0;for(const r of RUT){const n=ej.filter(e=>r.ej.some(y=>mismo(y,e))).length;if(n>best){best=n;d=r.d}}}
   return{fecha:x.fecha,d,nombre:x.nombre,ej}}).filter(x=>x.ej.length).sort((a,b)=>a.fecha<b.fecha?1:-1)}
 function leeStrong(t,o={}){const fix=o.fix!==false,u0=o.uni||"lb";t=t.replace(/^\ufeff/,"").replace(/\u00a0/g," ");
  const cab=t.split("\n")[0];
@@ -89,7 +103,7 @@ function leeStrong(t,o={}){const fix=o.fix!==false,u0=o.uni||"lb";t=t.replace(/^
  const re=/^(?:(?:set|serie)\s*)?([a-z]?\d*)\s*[:.)]\s*\+?\s*([\d.,]+)\s*(kg|lbs?)?\s*[×x*]\s*(\d+)(?:.*?@\s*([\d.,]+))?/i,rb=/^(?:set|serie)\s*(\d+)\s*[:.]\s*(\d+)\s*(?:reps?|repeticiones|rep\.)?\s*$/i;
  for(const l of L){if(!l){if(ej){ej=null;buf=[]}else buf.push("");continue}
   const m=l.match(re),b=!m&&l.match(rb);
-  if(m||b){if(!ej){ej=[...buf].reverse().find(x=>x&&TODOS.has(norm(x)));
+  if(m||b){if(!ej){ej=[...buf].reverse().find(x=>x&&(TODOS.has(norm(x))||HAYE&&ENLACE.conocido(x)!==null));
      if(!ej){while(buf.at(-1)==="")buf.pop();ej=buf.slice(buf.lastIndexOf("")+1)[0]}buf=[]}
    if(!ej||/^[wcp]/i.test((m||b)[1])||/\[\s*(calentamiento|warm)/i.test(l))continue; // P1, W1, C1: calentamiento
    if(m){const a=aLb(num(m[2])||0,m[3]?(/kg/i.test(m[3])?"kg":"lb"):u0,fix),p=num(m[5]);sets.push({ej,w:a.w,fix:a.fix,r:+m[4],rir:p?Math.max(0,10-p):null})}
@@ -101,14 +115,14 @@ function leeStrong(t,o={}){const fix=o.fix!==false,u0=o.uni||"lb";t=t.replace(/^
   if(ej){ej=null;buf=[]}buf.push(l)}
  return agrupa(sets.map(s=>({...s,nombre:nombre||"Entrenamiento",fecha:fecha||o.fecha})))}
 // Última vez de un ejercicio antes de una fecha. ses: lista de sesiones guardadas.
-function ultima(ses,e,antes){let b=null;for(const s of ses){if(s.borrada||(antes&&s.fecha>=antes))continue;const x=s.ej.find(y=>norm(y.s)===norm(e.s)&&y.sets.some(z=>z.r));if(x&&(!b||s.fecha>b.fecha))b={fecha:s.fecha,sets:x.sets.filter(z=>z.r),rir:x.rir}}return b}
+function ultima(ses,e,antes){let b=null;for(const s of ses){if(s.borrada||(antes&&s.fecha>=antes))continue;const x=s.ej.find(y=>mismo(y,e)&&y.sets.some(z=>z.r));if(x&&(!b||s.fecha>b.fecha))b={fecha:s.fecha,sets:x.sets.filter(z=>z.r),rir:x.rir}}return b}
 const PIERNA=/Leg|Squat|Deadlift|Calf|Adductor/;
 function plan(e,f,ses){
  if(f<NORMAL)return{n:2,r:e.r0,w:e.w0,rir:"3",por:"Semana de reinicio"};
- const sem=Math.floor((mk(f)-mk(NORMAL))/6048e5+.01),rir=e.rir==="2-3"||sem<1?"2-3":sem<2?"2":"1-2";
+ const sem=Math.floor((mk(f)-mk(NORMAL))/6048e5+.01),rir=e.rir==="2-3"||sem<1?"2-3":sem<2?"2":e.rir||"1-2";
  const u=ultima(ses,e,f);
  if(!u||u.fecha<NORMAL){const w=e.w1??(u?u.sets[0].w:null);return{n:e.n,r:e.lo,w,rir,por:w===null?"Encuentra la carga con ese RIR":"Primera semana completa"}}
- const w=Math.max(...u.sets.map(s=>s.w)),min=Math.min(...u.sets.map(s=>s.r)),inc=PIERNA.test(e.s)&&!/Raise/.test(e.s)?10:5,full=u.sets.length>=e.n;
+ const w=Math.max(...u.sets.map(s=>s.w)),min=Math.min(...u.sets.map(s=>s.r)),inc=(e.pierna??(PIERNA.test(e.s)&&!/Raise/.test(e.s)))?10:5,full=u.sets.length>=e.n;
  if(w===0)return{n:e.n,r:Math.min(e.hi,min+1),w:0,rir,por:min>=e.hi?"Ya completas el rango: alarga el recorrido o baja más lento":"Busca 1 repetición más"};
  if(full&&min>=e.hi)return{n:e.n,r:e.lo,w:w+inc,rir,por:"Subes "+inc+" lb: completaste "+e.n+" × "+e.hi};
  // Baja cerca de 5%, y con pesos chicos al menos un escalón de 5 lb: si no, el redondeo dejaba la misma carga
@@ -178,4 +192,4 @@ function leeSemana(h,hoy,desde){h=String(h||"");for(let i=0;i<2&&/%[0-9a-f]{2}/i
  // Si el atajo lee menos días de pasos, el más viejo llega a medias: ese no se usa
  const T=m[1].split(";").map(r=>r.trim().split("_")).filter(q=>q.length===10),co=T.map(q=>n(q[1])||n(q[2])||n(q[3])),ul=co.reduce((a,x,i)=>x?i:a,-1);if(ul>0&&ul<T.length-1){const q=T[ul][0],f=q.slice(0,4)+"-"+q.slice(4,6)+"-"+q.slice(6,8);if(D[f])delete D[f].v.pasos}
  if(!Object.keys(D).length)return null;for(const c of m[2]?leeCardio(m[2]):[])if(c.f&&D[c.f])D[c.f].cardio.push({t:c.t,m:c.m,de:c.de});return D}
-if(typeof module!=="undefined")module.exports={leeCampo,restaSemana,restaPasos,promPasos,LIMITE,leeSemana,horaC,leeCardio,duraC,uneCardio,huella,leeSalud,filaDia,leeStrong,aLb,plan,filasSesion,RUT,fechaDe,diaDe,lunes,add,norm};
+if(typeof module!=="undefined")module.exports={FIJA,usaRutina,deRutina,nomS,diaS,claveS,mismo,leeCampo,restaSemana,restaPasos,promPasos,LIMITE,leeSemana,horaC,leeCardio,duraC,uneCardio,huella,leeSalud,filaDia,leeStrong,aLb,plan,filasSesion,RUT,fechaDe,diaDe,lunes,add,norm};
