@@ -58,4 +58,15 @@ function camino(s,r,t){if(r.obj!=="bajar")return null;const w=t.p7?Math.round(t.
  const ini=pesajes(s)[0],de=ini&&ini.p>m?ini:null,X={...s,d:{...s.d,peso:w}},sem=b=>{if(b>-.02/7)return null;const i=proyecta(X,r,r.kcal-b*r.dens,156).findIndex(x=>x<=m);return i<0?null:i};
  const R={w,m,falta:w-m,real:!t.falta,ini:de,hecho:de?Math.max(0,de.p-w):0,av:de?Math.min(1,Math.max(0,(de.p-w)/(de.p-m))):0,plan:sem(r.sem/7)};
  if(R.real){R.sem=sem(t.b);const a=sem(t.b-t.err/7),b=sem(t.b+t.err/7);R.min=a;R.max=b}else R.sem=R.plan;return R}
-if(typeof module!=="undefined")module.exports={camino,tendencia,sugiere,pesajes,comido,dnum,dfec};
+// Gasto real por periodos seguidos de 14 días. El día 15 es el día 1 del siguiente, y su pesaje de la mañana cierra el anterior.
+// El peso al inicio y al final sale de una recta por todos los pesajes: se equivoca menos que restar dos pesajes sueltos
+const DPER=14,MINK=10;
+function periodos(s,hoy,dens,desde){const H=dnum(hoy),I=dnum(desde),P=pesajes(s).filter(x=>x.f<=hoy),K=(s.dz||[]).filter(z=>z.k>=800&&z.f<hoy).map(z=>[dnum(z.f),z.k]),L=[];
+ for(let a=I;a<=H;a+=DPER){const z=a+DPER-1,k=K.filter(([d])=>d>=a&&d<=z).map(x=>x[1]),W=P.filter(x=>dnum(x.f)>=a&&dnum(x.f)<=z+1),X=W.map(x=>dnum(x.f)-a),n=W.length;
+  const q={n:L.length+1,de:dfec(a),a:dfec(z),sale:dfec(z+1),dia:Math.min(H-a+1,DPER),fin:H>z,nk:k.length,k:k.length?k.reduce((x,y)=>x+y)/k.length:null,np:n,p0:W[0]||null,p1:W.at(-1)||null,falta:[],v:null};
+  if(q.fin){if(k.length<MINK)q.falta.push("comida");if(n<MINP||X[0]>3||X.at(-1)<DPER-4)q.falta.push("peso");
+   if(!q.falta.length){const mx=X.reduce((x,y)=>x+y)/n,my=W.reduce((x,w)=>x+w.p,0)/n,sx=X.reduce((x,y)=>x+(y-mx)**2,0),b=X.reduce((x,y,i)=>x+(y-mx)*(W[i].p-my),0)/sx,sd=Math.max(Math.sqrt(X.reduce((x,y,i)=>x+(W[i].p-my-b*(y-mx))**2,0)/(n-2)),.4);
+    q.ini=my-b*mx;q.cierra=q.ini+b*DPER;q.v=gastoReal(q.k,q.ini,q.cierra,DPER,dens);q.m=Math.max(50,Math.round(sd/Math.sqrt(sx)*dens/50)*50)}}
+  L.push(q)}
+ return L}
+if(typeof module!=="undefined")module.exports={periodos,camino,tendencia,sugiere,pesajes,comido,dnum,dfec};

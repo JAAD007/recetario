@@ -144,15 +144,16 @@ function salud(pegado){if(!st.db||!st.listo)return;if(typeof pegado!=="string"&&
 // Una corrida actualiza los últimos 7 días. Lo que escribiste a mano no se toca
 function saludSemana(h,pega){const D=leeSemana(h,hoy(),WEB?ENLACE.inicio:""),H=hoy();if(!D)return aviso("Llegó un texto de Salud, pero no lo pude leer. Corre el atajo otra vez.");
  suelta();if(!pega&&Object.values(st.D).some(d=>d.auto&&d.auto.de===huella(h))){limpiaLiga();return aviso("Esos datos ya estaban guardados.",4000)}
- const cam=Object.keys(D).sort().filter(f=>llena(f,D[f].v,null,pega,D[f].cardio));llena(H,{},h,pega);if(!pega)limpiaLiga();st.fecha=H;st.dsel=0;st.ed=null;st.tab="hoy";cierra();pinta();
+ const p0=(st.D[H]||{}).peso,p1=((D[H]||{}).v||{}).peso,cam=Object.keys(D).sort().filter(f=>llena(f,D[f].v,null,pega,D[f].cardio));llena(H,{},h,pega);if(!pega)limpiaLiga();st.fecha=H;st.dsel=0;st.ed=null;st.tab="hoy";cierra();pinta();
  const v=(D[H]||{v:{}}).v,no=[v.peso==null&&"peso",v.pasos==null&&"pasos",v.sueno==null&&"sueño",!MAC.some(c=>v[c]!=null)&&"comida"].filter(Boolean),n=cam.map(f=>f===H?"hoy":f===add(H,-1)?"ayer":DL[mk(f).getDay()].toLowerCase()+" "+mk(f).getDate()),y=n.length>1?n.slice(0,-1).join(", ")+" y "+n.at(-1):n[0];
- aviso((y?"Salud: actualicé "+y+".":"Salud: todo estaba al día.")+(no.length?" Hoy sin datos: "+no.join(", ")+".":""))}
+ aviso((y?"Salud: actualicé "+y+".":"Salud: todo estaba al día.")+(no.length?" Hoy sin datos: "+no.join(", ")+".":"")+(p0!=null&&p1!=null&&p0!==p1?` Dejé tu primer peso de hoy, ${n1(p0)} kg.`:""))}
 const limpiaLiga=()=>{if(WEB)history.replaceState(null,"",location.pathname)};
 addEventListener("hashchange",()=>salud());
 $("pega-s").addEventListener("input",e=>{clearTimeout(st.tp);st.tp=setTimeout(()=>{const t=e.target.value;if(!t.trim())return;e.target.value="";e.target.blur();salud(t)},250)});
 // Solo llena lo vacío o lo que ya venía de Salud; nunca pisa lo que escribiste.
+// El peso que vale es el de la mañana: el primero que llega en el día se queda, aunque después te peses otra vez
 function llena(f,V,de,pega,K){const a=st.D[f]||{},v={...a,auto:{...a.auto},sync:false};let n=0;if(de){v.auto.de=huella(de);v.auto.via=pega?"pega":"liga"}
- for(const c in V)if((a[c]==null||(a.auto&&a.auto[c]===a[c]))&&a[c]!==V[c]){v[c]=v.auto[c]=V[c];n++}
+ for(const c in V)if((a[c]==null||(c!=="peso"&&a.auto&&a.auto[c]===a[c]))&&a[c]!==V[c]){v[c]=v.auto[c]=V[c];n++}
  if(K&&K.length){v.cardio=uneCardio(a.cardio,K);if(JSON.stringify(v.cardio)!==JSON.stringify(a.cardio))n++}
  if(n||de)guarda("dias/"+f,v);return n}
 
