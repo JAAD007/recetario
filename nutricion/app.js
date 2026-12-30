@@ -53,10 +53,11 @@ const ch=(g,o,s)=>`<div class="chips">${Object.entries(o).map(([v,t])=>`<button 
 const det=(k,t,h)=>`<details data-d="${k}" ${st.ab[k]?"open":""}><summary>${t}</summary><div>${h}</div></details>`;
 
 /* ---------- tarjetas: lo principal abierto y lo demás a un toque ---------- */
-const ABRE=new Set(["sem7","meta","gasto","mkcal","llega","mac","rep","sug","camino","sobre","grasa","evi"]),abierta=k=>st.sec[k]??ABRE.has(k);
-const bd=(k,t,h)=>`<section class="s"><h2 class="bh"><button data-a="sec" data-k="${k}" aria-expanded="${abierta(k)}" aria-controls="s-${k}"><span class="t">${t}</span><span class="v" data-l="h.${k}"></span></button></h2><div class="cu" id="s-${k}" ${abierta(k)?"":"hidden"}>${h}</div></section>`;
-const entra=()=>{st.sec={}};
-const nota=(t,x)=>t+(x?`<small>${x}</small>`:""),mas3=q=>`C&nbsp;${q.c} · G&nbsp;${q.g} · P&nbsp;${q.p}&nbsp;g`;
+// Todas entran contraídas. Solo se abre sola la que buscabas: la sugerencia, o tus datos cuando faltan
+const abierta=k=>st.sec[k]??k==="sug";
+const bd=(k,t,h)=>`<section class="s"><h2 class="bh"><button class="pleg" data-a="sec" data-k="${k}" aria-expanded="${abierta(k)}" aria-controls="s-${k}"><span class="t">${t}</span><span class="v re" data-l="h.${k}"></span></button></h2><div class="cu" id="s-${k}" ${abierta(k)?"":"hidden"}>${h}</div></section>`;
+const entra=()=>{st.sec=falta(S.d).length?{sobre:true}:{}};
+const nota=(t,x)=>`<b>${t}</b>${x?` · ${x}`:""}`,mas3=q=>`C&nbsp;${q.c} · G&nbsp;${q.g} · P&nbsp;${q.p}&nbsp;g`;
 const junto=()=>{const r=calcula(S),q=macros(r,S.x),t=tendencia(S,hoy()),C=consolida(S,r,q,hoy());return{r,q,t,C}};
 // El dato principal de cada franja
 const H={
@@ -66,11 +67,11 @@ const H={
  camino(){return nota(kg(tendencia(S,hoy()).p7||S.d.peso),S.m.pesoMeta?"meta "+kg(S.m.pesoMeta):"")},
  lle(){const{C}=junto();return C.pend.length?C.pend.length===1?"Hoy falta "+C.pend[0]:`Hoy faltan ${C.pend.length}`:"✓ Completo"},
  sobre(){const f=falta(S.d);return f.length?"Falta "+esc(f[0]):nota(`${S.d.edad} años, ${n0(S.d.est)} cm`,kg(S.d.peso))},
- grasa(){const r=calcula(S);return r?nota(n1(r.bf)+"%",catG(r)):""},
+ grasa(){const r=calcula(S);return r?nota(n1(r.bf)+"%",catG(r)):"Faltan tus medidas"},
  prog(){const n=["cadera","pecho","brazoR","brazoF","muslo"].filter(k=>S.d[k]).length;return n?n+(n===1?" medida":" medidas"):"Opcional"},
  dia(){return nota(n0(S.d.pasos)+" pasos",`${S.d.sueno} h de sueño`)},
  ejer(){return nota(`${S.d.pd} ${+S.d.pd===1?"día":"días"} de pesas`,`${S.d.cd} de cardio`)},
- gasto(){const r=calcula(S);return n0(Math.round(r.gasto/10)*10)+" kcal"},
+ gasto(){const r=calcula(S);return nota(n0(Math.round(r.gasto/10)*10)+" kcal",r.real?"medido con tus datos":"estimado")},
  obj(){return META[calcula(S).obj]},
  mkcal(){const r=calcula(S);return nota(n0(r.kcal)+" kcal",Math.abs(r.saldo)<=50?"mantienes tu peso":sg(r.sem,"kg/semana"))},
  llega(){const r=calcula(S),m=S.m.pesoMeta??pesoSug(S,r),i=proyecta(S,r).findIndex(x=>x<=m);return nota(kg(m),m<S.d.peso&&i>=0?cuando(i):"")},
@@ -78,10 +79,10 @@ const H={
  calc(){return FORM[calcula(S).b.usa].split(/ \(| o /)[0]},
  mac(){return H.meta()},
  cmac(){return S.x.p!==null||S.x.g!==null?"A tu medida":PRE[S.x.pre]},
- rep(){return S.x.n+" comidas"},
+ rep(){const r=calcula(S);return nota(S.x.n+" comidas",reparto(macros(r,S.x),S.x).map(c=>n0(c.k)).join(", ")+" kcal")},
  evi(){const{r,q}=junto(),R=revisa(S,r,q),m=R.filter(x=>x.e==="mal").length;return nota(`${R.filter(x=>x.e==="ok").length} de ${R.length} bien`,m?`${m} de atención`:"")},
  con(){const{r,q}=junto();return consejos(r,q).length+" consejos"},
- sol(){return RESP.length+" revisados"},cuid(){return""},fue(){return Object.keys(DOI).length+" estudios"}
+ sol(){return RESP.length+" revisados"},cuid(){return nota("Embarazo, riñón, diabetes o medicamentos")},cop(){return nota("Calorías, macros y comidas","como texto")},pas(){return nota("Copiar o pegar","si no usas la sincronización")},carg(){return nota("Desde un archivo de respaldo")},cero(){return nota("Borrar","tu plan, tus medidas y tus metas de comida")},fue(){return Object.keys(DOI).length+" estudios"}
 };
 const catG=r=>{const G=gall(S.d);return r.bf<G[0]?"Bajo en grasa":r.bf<G[1]?"Rango saludable":r.bf<G[2]?"Arriba de lo saludable":"Grasa alta"};
 
@@ -106,7 +107,7 @@ const V={
  comidas(){const r=calcula(S),q=macros(r,S.x);return reparto(q,S.x).map((c,i)=>`<div class="com"><div class="fila"><b>${c.t}</b><span class="mut">${n0(c.k)} kcal</span></div>${gs(c)}<div class="chips">${[0,1,2].map(k=>`<button data-a="tam" data-i="${i}" data-v="${k}" class="${S.x.peso[i]===k?"on":""}" aria-pressed="${S.x.peso[i]===k}">${TAM[k+1][0]}</button>`).join("")}<button class="liga" data-a="ideas" data-i="${i}" style="min-height:40px;margin-left:auto">Ejemplos</button></div></div>`).join("")}
 };
 const gs=c=>`<div class="gs">${M3.map(([k,t,col])=>`<span><i style="background:${col}"></i>${t==="Carbohidratos"?"Carbos":t} ${c[k]} g</span>`).join("")}</div>`;
-const vivo=()=>document.querySelectorAll("[data-l]").forEach(e=>{const k=e.dataset.l;if(k.startsWith("h.")){const c=k.slice(2);e.innerHTML=calcula(S)||["sobre","grasa","prog","dia","ejer"].includes(c)?H[c]():"";return}const f=V[k];if(f)e.innerHTML=calcula(S)||e.dataset.l==="horas"||e.dataset.l==="cuerpo"||e.dataset.l==="cambios"?f():""});
+const FIJAS=["cop","pas","carg","cero"],vivo=()=>document.querySelectorAll("[data-l]").forEach(e=>{const k=e.dataset.l;if(k.startsWith("h.")){const c=k.slice(2);e.innerHTML=calcula(S)||["sobre","grasa","prog","dia","ejer"].concat(FIJAS).includes(c)?(h=>!h||h.startsWith("<b>")?h:`<b>${h}</b>`)(H[c]()):"";return}const f=V[k];if(f)e.innerHTML=calcula(S)||e.dataset.l==="horas"||e.dataset.l==="cuerpo"||e.dataset.l==="cambios"?f():""});
 const L=(k,t="div")=>`<${t} data-l="${k}"></${t}>`;
 const sg=(x,u)=>`${x>=.05?"+":x<=-.05?"−":""}${n1(Math.abs(x))} ${u}`;
 function cambio(){const R=Object.keys(NMED).map(q=>{const a=serie(q);return a.length>1?{q,f:a[0][0],D:a.at(-1)[1]-a[0][1],d:dnum(a.at(-1)[0])-dnum(a[0][0])}:null}).filter(Boolean),hay=S.h.length||S.dz.length;if(!R.length)return hay?`<p class="mut" style="margin-top:12px">Mídete de nuevo en 2 a 4 semanas y aquí verás tus cambios.</p>`:"";
@@ -194,10 +195,7 @@ const P={
   +bd("meta","Tu meta diaria",`${macC(META[r.obj],`${frase(r)}${r.propia?S.m.aj?". Meta ajustada a tu peso":". Es tu propia meta":""}`,q,r.kcal)}<h3>También cada día</h3><div class="cua" style="--n:${metaP()?3:2}"><div class="tile"><small>Fibra</small><b>${fibra(r.kcal)} g</b><small>verduras, fruta, frijoles</small></div><div class="tile"><small>Agua</small><b>${n1(agua(S.d))} L</b><small>contando la de la comida</small></div>${metaP()?`<div class="tile"><small>Pasos</small><b>${n0(metaP())}</b><small>tu meta diaria</small></div>`:""}</div>`)
   +bd("lle","Lo que llegó cada día",`${L("lle")}<div class="fte" id="fte"></div>`)},
  sug(){return calcula(S)?bd("sug","Esta semana",L("res"))+bd("camino","Tu camino",`${L("tend")}<button class="liga" data-a="pesos">Ver o corregir mis pesajes</button>`):sin()},
- op(){return`<section class="s"><div class="cu" style="padding-top:16px"><h2>Copiar mi plan</h2><p class="mut">Calorías, macros y comidas como texto.</p><button data-a="texto" style="width:100%;margin-top:12px">Copiar mi plan</button></div></section>
-<section class="s"><div class="cu" style="padding-top:16px"><h2>Pasar a otro dispositivo</h2><p class="mut">Si ya usas la sincronización, no hace falta.</p><button data-a="saca" style="width:100%;margin-top:12px">Copiar mis datos</button><label for="rp" class="campo">Pega aquí los datos que copiaste<textarea id="rp" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:5px"></textarea></label><button data-a="trae" style="width:100%;margin-top:10px">Traer datos</button><p id="rpm" role="status" class="er" style="margin-top:8px"></p></div></section>
-<section class="s"><div class="cu" style="padding-top:16px"><h2>Cargar solo tu nutrición</h2><p class="mut">De un archivo de respaldo. Para traer todo, usa Respaldo en un archivo, en Más.</p>${archivo("Elegir archivo")}</div></section>
-<section class="s"><div class="cu" style="padding-top:16px"><h2>Empezar de cero</h2><p class="mut">Borra tu plan, tus medidas y tus metas de comida.</p><button data-a="borra" style="width:100%;margin-top:12px;color:var(--av)">Borrar mis datos</button></div></section>`},
+ op(){return bd("cop","Copiar mi plan",`<p class="mut">Calorías, macros y comidas como texto.</p><button data-a="texto" style="width:100%;margin-top:12px">Copiar mi plan</button>`)+bd("pas","Pasar a otro dispositivo",`<p class="mut">Si ya usas la sincronización, no hace falta.</p><button data-a="saca" style="width:100%;margin-top:12px">Copiar mis datos</button><label for="rp" class="campo">Pega aquí los datos que copiaste<textarea id="rp" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:5px"></textarea></label><button data-a="trae" style="width:100%;margin-top:10px">Traer datos</button><p id="rpm" role="status" class="er" style="margin-top:8px"></p>`)+bd("carg","Cargar solo tu nutrición",`<p class="mut">De un archivo de respaldo. Para traer todo, usa Respaldo en un archivo, en Más.</p>${archivo("Elegir archivo")}`)+bd("cero","Empezar de cero",`<p class="mut">Borra tu plan, tus medidas y tus metas de comida.</p><button data-a="borra" style="width:100%;margin-top:12px;color:var(--av)">Borrar mis datos</button>`)},
  datos(){const d=S.d,M=d.sexo==="M";return bd("sobre","Sobre ti",`${ch("sexo",{H:"Hombre",M:"Mujer"},d.sexo)}<div class="dos" style="margin-top:16px">${num("edad","Edad","años")}${num("est","Estatura","cm")}${num("peso","Peso","kg")}</div>`)
   +bd("grasa","Tu grasa corporal",`<p class="mut">Con estas medidas estimo tu grasa y tus calorías.</p><div class="dos" style="margin-top:12px">${num("cintura","Cintura","cm")}${num("cuello","Cuello","cm")}${M?num("cadera","Cadera","cm"):""}</div><button class="liga" data-a="medir">Cómo medirte</button>${L("cuerpo")}`)
   +bd("prog","Medidas de progreso",`<p class="mut">Son opcionales y no cambian tus calorías. Ayudan a ver si pierdes grasa o músculo.</p><div class="dos" style="margin-top:12px">${M?"":num("cadera","Cadera","cm")}${num("pecho","Pecho","cm")}${num("brazoR","Brazo relajado","cm")}${num("brazoF","Brazo flexionado","cm")}${num("muslo","Muslo","cm")}</div>${L("cambios")}`)
@@ -247,8 +245,11 @@ function consejos(r,q){const L=[],d=S.d,baja=r.saldo<-50;
  L.push(["Corrige con tu peso real","Toda fórmula puede fallar 10% o más. Después de 2 o 3 semanas, usa «Medir mi gasto real», en Comida, Calorías.","var(--t3)",["fra","one"],FU]);return L}
 
 /* ---------- pintar ---------- */
-function pinta(arriba){st.dia=hoy();document.body.dataset.v=st.v;const m=MEN[st.v];$("cab").innerHTML=m?`<div class="volver"><a class="btn" data-a="volver" href="../registro/#${m}" aria-label="Volver">‹</a><h1 id="tit">${SEC[st.v]}</h1></div>`:'<h1 id="tit">Comida</h1>';MENU.marca(m||"comida");
- const y=$("pan").scrollTop;$("c").innerHTML=P[st.v]();vivo();fte();$("pan").scrollTop=arriba?0:y}
+function pinta(arriba){st.dia=hoy();document.body.dataset.v=st.v;const m=MEN[st.v];$("cab").innerHTML=m?`<div class="volver"><a class="btn" data-a="volver" href="../registro/#${m}" aria-label="Volver">‹</a><h1 id="tit">${SEC[st.v]}</h1></div>`:'<h1 id="tit">Comida</h1>';$("cab").insertAdjacentHTML("beforeend",'<button class="todo" data-a="todo" id="todo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path class="ab" d="M7 6l5 5 5-5M7 13l5 5 5-5"/><path class="ce" d="M7 11l5-5 5 5M7 18l5-5 5 5"/></svg></button>');MENU.marca(m||"comida");
+ const y=$("pan").scrollTop;$("c").innerHTML=P[st.v]();vivo();fte();ponTodo();$("pan").scrollTop=arriba?0:y}
+// Abrir o contraer todas las secciones de la pantalla
+const secs=()=>[...document.querySelectorAll("#c [data-a=sec]")].map(b=>b.dataset.k);
+function ponTodo(){const b=$("todo"),K=secs(),v=K.length>0&&K.every(abierta);b.hidden=K.length<2;b.setAttribute("aria-pressed",v);b.setAttribute("aria-label",v?"Contraer todas las secciones":"Abrir todas las secciones")}
 // Cambia de pantalla sin salir de la página; el botón Atrás del teléfono funciona
 function va(v,atras){if(!atras){st.movi=true;history.pushState(null,"",location.pathname+DIR[v])}st.v=v;entra();pinta(1);const c=$("c");c.classList.remove("entra");void c.offsetWidth;c.classList.add("entra")}
 addEventListener("popstate",()=>{if($("dlg").open){$("dlg").close();return history.pushState(null,"",location.pathname+DIR[st.v])}const v=porDir();if(v!==st.v)va(v,1)});
@@ -277,7 +278,7 @@ async function copiar(x,ok){try{await navigator.clipboard.writeText(x);$("dlg").
 
 /* ---------- acciones ---------- */
 const A={
- ir:b=>va(b.v),volver(b,ev){if(!st.movi&&document.referrer.startsWith(location.origin)&&history.length>1){ev.preventDefault();history.back()}},sec(b){const k=b.k,v=!abierta(k),e=$("s-"+k);st.sec[k]=v;e.hidden=!v;e.previousElementSibling.firstElementChild.setAttribute("aria-expanded",v)},cierra(){$("dlg").close()},pesos,diario:()=>diario(true),
+ ir:b=>va(b.v),todo(){const K=secs(),v=!K.every(abierta);for(const k of K)st.sec[k]=v;pinta()},volver(b,ev){if(!st.movi&&document.referrer.startsWith(location.origin)&&history.length>1){ev.preventDefault();history.back()}},sec(b){const k=b.k,v=!abierta(k),e=$("s-"+k);st.sec[k]=v;e.hidden=!v;e.previousElementSibling.firstElementChild.setAttribute("aria-expanded",v);ponTodo()},cierra(){$("dlg").close()},pesos,diario:()=>diario(true),
  pesa(){const m=pesaje(hoy(),nn($("i-hoy").value),"e-hoy");if(m)listo(m,"Peso guardado.")},otro(){const f=$("n-f").value;if(!/^\d{4}-\d\d-\d\d$/.test(f)||f>hoy()){$("e-n").textContent="Elige una fecha de hoy o antes.";return}if(f<(pesajes.desde||"")){$("e-n").textContent=`Tu registro de peso empieza el ${fecha(pesajes.desde)}.`;return}const m=pesaje(f,nn($("n-p").value),"e-n");if(m){$("dlg").close();listo(m,"Pesaje agregado.")}},
  siesta:b=>{const m=pesaje(b.f,+b.p,"e-hoy",true);if($("dlg").open)$("dlg").close();if(m)listo(m,"Peso guardado.")},
  quita:b=>{const a=copia(S);anota("peso",b.f,null);sigue();guarda();pesos();vivo();avisa("Pesaje borrado",()=>{S=a;cam();if($("dlg").open)pesos()})},
