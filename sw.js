@@ -1,13 +1,13 @@
-// Primero la red, para mostrar siempre la última versión. Si no hay conexión, usa la copia guardada.
-const COPIA='recetario-f5f950252b';
-const ARCHIVOS=['./','manifest.webmanifest','icono-180.png','icono-192.png','icono-512.png','nube.js?v=f5f950252b','barlow-400.woff2','barlow-500.woff2','barlow-600.woff2','barlow-condensed-600.woff2','barlow-condensed-700.woff2'];
-self.addEventListener('install',ev=>{self.skipWaiting();ev.waitUntil(caches.open(COPIA).then(c=>c.addAll(ARCHIVOS)))});
+// Abre al instante la copia guardada, con o sin conexión. El navegador busca una versión nueva cada vez que entras.
+const COPIA='recetario-66b8faaaac';
+const ARCHIVOS=['./','manifest.webmanifest','icono-180.png','icono-192.png','nube.js?v=66b8faaaac','letra.woff2'];
+self.addEventListener('install',ev=>{self.skipWaiting();ev.waitUntil(caches.open(COPIA).then(c=>c.addAll(ARCHIVOS.map(f=>new Request(f,{cache:'reload'})))))});
 self.addEventListener('activate',ev=>ev.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('recetario-')&&k!==COPIA).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+const guardado=r=>caches.open(COPIA).then(c=>c.match(r));
 self.addEventListener('fetch',ev=>{
  const url=new URL(ev.request.url);
+ // Las carpetas de la otra app tienen lo suyo y aquí no se tocan
  if(ev.request.method!=='GET'||url.origin!==location.origin||/\/(rutinas|nutricion|registro)\//.test(url.pathname))return;
- ev.respondWith(fetch(ev.request.mode==='navigate'?url.href:ev.request,{cache:'no-cache'}).then(r=>{
-  if(r.ok){const copia=r.clone();ev.waitUntil(caches.open(COPIA).then(c=>c.put(ev.request.mode==='navigate'?'./':ev.request,copia)))}
-  return r;
- }).catch(()=>caches.match(ev.request.mode==='navigate'?'./':ev.request).then(r=>r||Response.error())));
+ if(ev.request.mode!=='navigate'){ev.respondWith(guardado(ev.request).then(r=>r||fetch(ev.request)).catch(()=>Response.error()));return}
+ ev.respondWith(guardado('./').then(r=>r||fetch(ev.request)).catch(()=>Response.error()));
 });

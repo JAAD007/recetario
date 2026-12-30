@@ -1,12 +1,12 @@
 {
-  "name": "Recetario de Jesús",
+  "name": "Recetario Jesús",
   "short_name": "Recetario",
   "lang": "es-MX",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#14161a",
-  "theme_color": "#14161a",
+  "background_color": "#0d0d0c",
+  "theme_color": "#0d0d0c",
   "icons": [
     {
       "src": "icono-192.png",
