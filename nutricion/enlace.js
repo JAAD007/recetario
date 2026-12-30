@@ -35,6 +35,8 @@ const cardio=hoy=>{const D=lee().dias,[a,b,c]=hoy.split("-").map(Number),u=Date.
 // Tu meta de pasos es una sola: la que escribes en Registro, en Mis metas
 const metaPasos=()=>{try{const v=+JSON.parse(localStorage.getItem(K)).ajustes.metas.pasos;return v>=1000&&v<=50000?v:null}catch{return null}};
 const ponMetaPasos=v=>{try{const o=JSON.parse(localStorage.getItem(K)||"{}")||{};o.ajustes=o.ajustes||{};o.ajustes.metas={...o.ajustes.metas,pasos:v||0};localStorage.setItem(K,JSON.stringify(o))}catch{}};
+// Días del mes en que empezó tu registro, pero anteriores a él, que marcaste a mano: entreno y cardio
+const antes=A=>{const L=v=>[...new Set((Array.isArray(v)?v:[]).map(Number))].filter(n=>Number.isInteger(n)&&n>=1&&n<+inicio.slice(8)).sort((a,b)=>a-b);A=A&&typeof A==="object"?A:{};return{e:L(A.e),c:L(A.c)}};
 // Los planes que has tenido: desde cuándo, qué días de la semana y cuántos cardios por semana
 const planes=L=>(Array.isArray(L)?L:[]).filter(x=>Array.isArray(x)&&F.test(x[0])&&/^[1-7]{0,14}$/.test(x[1])&&x[2]>=0&&x[2]<=14).map(x=>[x[0],String(x[1]),+x[2]]).sort((a,b)=>a[0]<b[0]?-1:1).slice(-40);
 // La rutina que elegiste entrenar en una fecha, aunque el calendario diga otra. La comparten Registro y Rutinas en este aparato
@@ -56,4 +58,4 @@ function records(s,todas){const R=[];if(!s||!s.ej)return R;const A=todas.filter(
 // Lo que resume una sesión: series, volumen (peso por repeticiones) y la vez anterior que hiciste ese mismo día de tu rutina
 const volumenS=s=>Math.round(s.ej.reduce((a,x)=>a+sets(x).reduce((b,z)=>b+z.w*z.r,0),0));
 function cierre(s,todas){const n=norm(nomSes(s)),a=todas.filter(o=>o.fecha<s.fecha&&o.ej.length&&norm(nomSes(o))===n).sort((x,y)=>x.fecha<y.fecha?1:-1)[0];return{se:s.ej.reduce((k,x)=>k+sets(x).length,0),ej:s.ej.length,vol:volumenS(s),R:records(s,todas),a:a?{f:a.fecha,vol:volumenS(a)}:null}}
-return{planes,e1,records,cierre,ses,ponDia,nom,mismo,conocido,rutina,nomDia,nomSes,cambiaSes,cargas,norm,historia,objetivo,K,EL,elegida,elige,inicio,metaPasos,ponMetaPasos,cardio,dias,entrenos,ultima,reciente,conectado,get icono(){return navigator.standalone===true&&!conectado()},oye}})();
+return{antes,planes,e1,records,cierre,ses,ponDia,nom,mismo,conocido,rutina,nomDia,nomSes,cambiaSes,cargas,norm,historia,objetivo,K,EL,elegida,elige,inicio,metaPasos,ponMetaPasos,cardio,dias,entrenos,ultima,reciente,conectado,get icono(){return navigator.standalone===true&&!conectado()},oye}})();
