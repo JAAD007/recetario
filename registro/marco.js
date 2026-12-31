@@ -23,6 +23,9 @@ window.NUEVA=(()=>{if(!("serviceWorker" in navigator)||!(location.protocol==="ht
  document.addEventListener("visibilitychange",vuelve);addEventListener("pageshow",e=>{if(e.persisted)vuelve()});
  for(const t of["pointerdown","keydown"])addEventListener(t,()=>{toco=true;if(window.DENTRO)try{arriba().toca()}catch{}},{capture:true,passive:true});
  return{libre,quieto,avisa,busca,revisa,toca(){toco=true}}})();
+// Chrome ofrece instalar a la página, no solo en su menú. Se guarda la oferta para el botón de Más. Solo en la dirección propia de las rutinas
+window.INSTALA=window.DENTRO||/^\/recetario\//.test(location.pathname)?null:(()=>{let o=null;const avisa=()=>dispatchEvent(new Event("instalable"));addEventListener("beforeinstallprompt",e=>{e.preventDefault();o=e;avisa()});addEventListener("appinstalled",()=>{o=null;avisa()});
+ return{puede:()=>!!o,async pide(){const e=o;o=null;let r="";try{await e.prompt();r=(await e.userChoice).outcome}catch{}avisa();return r}}})();
 window.MENU={marca(k){for(const a of document.querySelectorAll("#menu a"))a.dataset.m===k?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")}};
 // Al cerrar el teclado, Safari puede dejar la página corrida
 document.addEventListener("focusout",()=>setTimeout(()=>{if(!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)){scrollTo(0,0);if(window.DENTRO)window.top.scrollTo(0,0)}},80));
