@@ -1,6 +1,6 @@
 // Abre al instante la copia guardada, con o sin conexión. El navegador busca una versión nueva cada vez que entras.
-const COPIA='rutinas-416beb7b25';
-const ARCHIVOS=["./", "marco.js?v=416beb7b25", "enlace.js?v=416beb7b25", "nube.js?v=416beb7b25", "cargas.js?v=416beb7b25", "ejercicios.js?v=416beb7b25", "logica.js?v=416beb7b25", "figuras.js?v=416beb7b25", "imagenes.js?v=416beb7b25", "cuerpo.js?v=416beb7b25", "app.js?v=416beb7b25", "manifest.webmanifest", "mancuerna-180.png", "mancuerna-192.png", "letra.woff2"];
+const COPIA='rutinas-bb402a64a6';
+const ARCHIVOS=["./", "marco.js?v=bb402a64a6", "enlace.js?v=bb402a64a6", "nube.js?v=bb402a64a6", "cargas.js?v=bb402a64a6", "ejercicios.js?v=bb402a64a6", "logica.js?v=bb402a64a6", "figuras.js?v=bb402a64a6", "imagenes.js?v=bb402a64a6", "cuerpo.js?v=bb402a64a6", "app.js?v=bb402a64a6", "manifest.webmanifest", "mancuerna-180.png", "mancuerna-192.png", "letra.woff2"];
 self.addEventListener('install',ev=>{self.skipWaiting();ev.waitUntil(caches.open(COPIA).then(c=>c.addAll(ARCHIVOS.map(f=>new Request(f,{cache:'reload'})))))});
 self.addEventListener('activate',ev=>ev.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('rutinas-')&&k!==COPIA).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 const guardado=r=>caches.open(COPIA).then(c=>c.match(r));
